@@ -33,8 +33,8 @@ FIX = "test/release-preflight"
 # (fixture dir, version, expect success?, text the output must contain)
 CASES = [
     ("absent", "9.8.7", True, "declares no release preflight"),
-    ("passes", "9.8.7", True, "fixture: preflight ok for 9.8.7"),
-    ("passes", "1.2.3", False, "expected version 9.8.7"),       # the version really arrives as $1
+    ("passes", "9.8.8", True, "fixture: preflight ok for 9.8.8"),
+    ("passes", "1.2.3", False, "expected version 9.8.8"),       # the version really arrives as $1
     ("passes", "", False, "empty version"),
     ("fails", "9.8.7", False, "fixture: refusing release 9.8.7"),
     ("not-executable", "9.8.7", False, "is not executable"),

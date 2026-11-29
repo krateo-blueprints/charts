@@ -17,7 +17,9 @@ name: release-preflight
 #     exit code is this job's.
 #
 # The hook runs on the caller's checkout, at the commit that triggered the caller (the tag's commit on
-# a tag push), with read-only contents permission and no secrets.
+# a tag push) or, when the caller passes `ref`, at that commit (a caller that packages a commit other than
+# the one it ran on, e.g. a pre-release built from a dispatch, passes the same commit here), with
+# read-only contents permission and no secrets.
 #
 # Before the hook, the version itself is checked against rule 13's pattern, the one publish-chart.yaml
 # refuses at index time: a plain X.Y.Z, no `v`, no leading zeros, no -prerelease, no +build. publish-chart
@@ -49,6 +51,11 @@ on:
         type: boolean
         required: false
         default: false
+      ref:
+        description: "the commit to check out and run the hook on: a full SHA, or empty for the caller's own commit (github.sha). A caller that packages a commit other than the one it ran on passes the same one here, so the hook inspects what is pushed."
+        type: string
+        required: false
+        default: ""
 
 jobs:
   preflight:
@@ -60,6 +67,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # Empty is the checkout action's own default, the caller's commit; a caller that packages another
+          # commit passes it, so the hook reads the tree that is pushed.
+          ref: ${{ inputs.ref }}
 
       # Inputs reach the script through env, never interpolated into it: a version string is caller
       # data, and `${{ }}` inside `run:` would splice it into the shell source.

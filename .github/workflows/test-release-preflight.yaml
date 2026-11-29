@@ -10,7 +10,7 @@ name: test-release-preflight
 #     dangling link. A failing case can't run as a failing job here without turning this
 #     repository's CI red, so refusals are checked at the step.
 #   - call-passes / call-absent / call-prerelease: real calls through `uses:`, which prove the wiring
-#     (checkout, inputs, working-directory, allow-prerelease).
+#     (checkout, inputs, working-directory, allow-prerelease, ref).
 #   - publish-after-preflight: `needs:` both calls, the shape PUBLISHING.md rule 12 asks of a
 #     caller's publishing job.
 
@@ -56,8 +56,26 @@ jobs:
   call-passes:
     uses: ./.github/workflows/release-preflight.yaml
     with:
+      version: "9.8.8"
+      working-directory: test/release-preflight/passes
+
+  # `ref` is the commit the hook runs on. The `passes` fixture accepts 9.8.8 now and accepted 9.8.7 at dfd2fde
+  # (the commit before `ref` existed, on main for good), so each call passes only if it read ITS commit's tree:
+  # 9.8.7 at dfd2fde passes, and the same call on this commit's own tree would be refused (run-cases.py).
+  call-ref-older-commit:
+    uses: ./.github/workflows/release-preflight.yaml
+    with:
       version: "9.8.7"
       working-directory: test/release-preflight/passes
+      ref: dfd2fde56249748002d2ce46613279c3ea2ff5b5
+
+  # An explicit ref equal to the caller's own commit is the same as none.
+  call-ref-own-commit:
+    uses: ./.github/workflows/release-preflight.yaml
+    with:
+      version: "9.8.8"
+      working-directory: test/release-preflight/passes
+      ref: ${{ github.sha }}
 
   call-absent:
     uses: ./.github/workflows/release-preflight.yaml
@@ -76,6 +94,8 @@ jobs:
   publish-after-preflight:
     needs:
       - call-passes
+      - call-ref-older-commit
+      - call-ref-own-commit
       - call-absent
       - call-prerelease
     runs-on: ubuntu-latest
