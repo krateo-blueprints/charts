@@ -1,7 +1,9 @@
 #!/bin/sh
-# Fixture: passes only when called with exactly 9.8.7, which proves the version arrives as $1.
-if [ "$1" != "9.8.7" ]; then
-  echo "fixture: expected version 9.8.7 as \$1, got '$1'"
+# Fixture: passes only when called with exactly 9.8.8, which proves the version arrives as $1.
+# It accepted 9.8.7 until the commit that added the `ref` input; test-release-preflight.yaml checks out that
+# older commit (dfd2fde) and calls it with 9.8.7, which passes only if the hook that ran is the OLD one.
+if [ "$1" != "9.8.8" ]; then
+  echo "fixture: expected version 9.8.8 as \$1, got '$1'"
   exit 3
 fi
 echo "fixture: preflight ok for $1"
