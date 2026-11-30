@@ -1685,6 +1685,25 @@ entries:
     version: 0.17.0
   child-parent-sso:
   - apiVersion: v2
+    created: "2026-11-30T16:40:49.566230059Z"
+    description: The child authn's OIDCConfig for signing in through the parent platform's
+      Keycloak as a public client, and admin rights in the child for the instance's
+      parent group.
+    digest: 745ba82b5835287cf0f6ff6651543340a8e68b9466b123ee8ba593aa6a512a2b
+    home: https://krateo.io
+    keywords:
+    - krateo
+    - selfservice
+    - authn
+    - oidc
+    name: child-parent-sso
+    sources:
+    - https://github.com/krateo-blueprints/krateo-selfservice-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/child-parent-sso-0.2.81/child-parent-sso-0.2.81.tgz
+    version: 0.2.81
+  - apiVersion: v2
     created: "2026-11-30T13:35:11.633728589Z"
     description: The child authn's OIDCConfig for signing in through the parent platform's
       Keycloak as a public client, and admin rights in the child for the instance's
@@ -5156,6 +5175,23 @@ entries:
     version: 1.3.1
   selfservice-status:
   - apiVersion: v2
+    created: "2026-11-30T16:40:49.666301351Z"
+    description: RESTAction that gives a SelfserviceKrateo composition its portal
+      URL, plan and trial deadline.
+    digest: cb4eed64d8cb361d46a523042ce283b65a7dedc5b3c6f508ef9ac5b5d5815b57
+    home: https://krateo.io
+    keywords:
+    - krateo
+    - selfservice
+    - restaction
+    name: selfservice-status
+    sources:
+    - https://github.com/krateo-blueprints/krateo-selfservice-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/selfservice-status-0.2.81/selfservice-status-0.2.81.tgz
+    version: 0.2.81
+  - apiVersion: v2
     created: "2026-11-30T13:35:11.74591141Z"
     description: RESTAction that gives a SelfserviceKrateo composition its portal
       URL, plan and trial deadline.
@@ -5783,4 +5819,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/operators/wafv2-chart-1.4.2.tgz
     version: 1.4.2
-generated: "2026-11-30T16:22:23.922562795Z"
+generated: "2026-11-30T16:40:49.665992786Z"
