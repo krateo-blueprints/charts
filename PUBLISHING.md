@@ -614,8 +614,13 @@ No release reported any of this.
 
     The refusal names the chart and the files, never the content. An empty input fails, as for every
     rule of the gate. **One exception to "What is never done" below:** on 2026-12-01 Diego removed
-    15 chart versions from the index, with their archives. A chart that carries agent prompts is
-    removed, not superseded.
+    15 chart versions from the index, with their archives. A chart refused by this rule is removed,
+    not superseded -- whether it is refused for an agent prompt or as part of the krateo-agentiko
+    agent stack. **Four of the fifteen carry no prompt and no Agent with a `systemMessage`**:
+    kagent 0.1.4 ships only upstream sample Agents, and kagent-crds 0.1.3, fetch-mcp-server 0.1.1
+    and clickhouse-mcp-server 0.1.7 carry neither. They are removed under the krateo-agentiko
+    ground alone, which is sufficient by itself; do not read the list as evidence that every entry
+    carried a prompt.
     - `blueprints`: krateo-autopilot 0.1.28, kagent 0.1.4, fetch-mcp-server 0.1.1,
       clickhouse-mcp-server 0.1.7, krateo-ansible-to-operator-agent 0.1.4,
       krateo-code-analysis-agent 0.1.4, krateo-tf-provider-to-operator-agent 0.1.4,
