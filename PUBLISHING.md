@@ -614,9 +614,15 @@ No release reported any of this.
 
     The refusal names the chart and the files, never the content. An empty input fails, as for every
     rule of the gate. **One exception to "What is never done" below:** on 2026-12-01 Diego removed
-    krateo-autopilot 0.1.28, kagent 0.1.4, fetch-mcp-server 0.1.1 and clickhouse-mcp-server 0.1.7
-    (`blueprints`) and kagent-crds 0.1.3 (`operators`) from the index, with their archives. A chart
-    that carries agent prompts is removed, not superseded.
+    15 chart versions from the index, with their archives. A chart that carries agent prompts is
+    removed, not superseded.
+    - `blueprints`: krateo-autopilot 0.1.28, kagent 0.1.4, fetch-mcp-server 0.1.1,
+      clickhouse-mcp-server 0.1.7, krateo-ansible-to-operator-agent 0.1.4,
+      krateo-code-analysis-agent 0.1.4, krateo-tf-provider-to-operator-agent 0.1.4,
+      krateo-tf-to-helm-agent 0.1.4.
+    - `operators`: kagent-crds 0.1.3, krateo-authn-agent 0.1.7, krateo-clickstack-agent 0.1.6,
+      krateo-core-provider-agent 0.1.8, krateo-frontend-agent 0.1.6, krateo-installer-agent 0.1.12,
+      krateo-snowplow-agent 0.1.7.
 
 ## Scope
 
