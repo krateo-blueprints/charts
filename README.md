@@ -27,6 +27,7 @@ before 2026-11-07 keep their original URLs, so no existing release asset may be 
 - **`main`**: `.github/workflows/chart-defaults.yaml`, the reusable rule-15 check: every `default` in a chart's `values.schema.json` equals the value at that path in `values.yaml`, so a Composition and `helm install` agree. Callers pin it and set `working-directory`. Self-tested by `test-chart-defaults.yaml`.
 - **`main`**: `.github/workflows/pinned-uses.yaml`, the reusable rule-9 check: every non-local reusable-workflow `uses:` in a caller is pinned to a 40-hex commit with a `# X.Y.Z` (or `# main YYYY-MM-DD`) comment. It also checks rule 14: the shared chart-push action (krateo-platformops/.github) is pinned by commit SHA with a version comment, and no workflow runs a bare `helm push` or `oras push`. Callers run it from their lint, pinned the same way. Self-tested by `test-pinned-uses.yaml`.
 - **`main`**: `.github/workflows/test-publish-chart.yaml` runs the publisher's content gate against archives it packages, including the pre-releases rule 13 refuses.
+- **`main`**: `retracted-versions.yaml`, the retraction declaration consumers read from the repository root. `retracted: []` states that no published version is retracted; the entry schema is documented in the file.
 
 There is no reindex workflow. The old one rebuilt both indexes from the tarballs on gh-pages only,
 which would have dropped every entry stored anywhere else. Indexes are only ever merged.
