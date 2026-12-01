@@ -3823,6 +3823,27 @@ entries:
   keycloak-operator:
   - apiVersion: v2
     appVersion: 26.6.3
+    created: "2026-12-01T06:50:56.050623708Z"
+    description: 'Thin wrapper packaging the upstream Keycloak Operator: its Deployment,
+      RBAC and the two official CRDs (Keycloak, KeycloakRealmImport). Ships no Krateo
+      logic — it exists so the keycloak blueprint''s Keycloak CRs have a controller
+      to reconcile them.'
+    digest: b6c140c0a1ad02291242ccbedf2a5b2eb0683c6c16312b08ad83a53e14a6b14a
+    home: https://www.keycloak.org/
+    keywords:
+    - keycloak
+    - identity
+    - operator
+    name: keycloak-operator
+    sources:
+    - https://github.com/krateo-blueprints/krateo-keycloak-blueprint
+    - https://github.com/keycloak/keycloak-k8s-resources
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/keycloak-operator-0.4.2/keycloak-operator-0.4.2.tgz
+    version: 0.4.2
+  - apiVersion: v2
+    appVersion: 26.6.3
     created: "2026-11-15T08:43:40.410861537Z"
     description: 'Thin wrapper packaging the upstream Keycloak Operator: its Deployment,
       RBAC and the two official CRDs (Keycloak, KeycloakRealmImport). Ships no Krateo
@@ -5875,4 +5896,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/operators/wafv2-chart-1.4.2.tgz
     version: 1.4.2
-generated: "2026-11-30T21:45:44.087751034Z"
+generated: "2026-12-01T06:50:56.048077694Z"
