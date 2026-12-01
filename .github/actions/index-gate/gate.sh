@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The krateo-blueprints index's content gate (PUBLISHING.md rules 1, 2, 3 and 13): does each packaged chart
+# The krateo-blueprints index's content gate (PUBLISHING.md rules 1, 2, 3, 13 and 16): does each packaged chart
 # belong in the channel it is published to, and is its archive complete? ONE definition, used by publish-chart
 # (at index time) and by krateo-platformops/.github release-oci (before anything is pushed), so a chart that
 # would be refused by the index is refused before it reaches the registry, by the same rules.
@@ -42,6 +42,42 @@ for tgz in "${archives[@]}"; do
   name="$(yq -r '.name' <<< "$chart_yaml")"
   version="$(yq -r '.version' <<< "$chart_yaml")"
   echo "checking ${name} ${version} for ${CHANNEL}"
+  # Agent prompts are never public, and the index is public (PUBLISHING.md rule 5). Three refusals, each
+  # on every channel and before any other rule can `continue` past the chart: an archive that carries a
+  # prompt file, an archive whose templates define a kagent Agent with a systemMessage, and a chart whose
+  # source repository is in the krateo-agentiko organisation. Each names the chart, never the content.
+  # PROMPT-GUARD-1 prompt files (any depth, so a vendored subchart counts too)
+  prompt_files="$(grep -Ei '(^|/)prompts[^/]*\.(ya?ml|md)$' <<< "$members" || true)"
+  if [ -n "$prompt_files" ]; then
+    echo "::error::$name ${version}: the archive carries agent prompt files ($(tr '\n' ' ' <<< "$prompt_files" | sed 's/ $//')); agent prompts are never indexed"
+    fail=1
+  fi
+  # PROMPT-GUARD-2 a kagent Agent with a systemMessage, in a template or a CRD-directory manifest. One YAML
+  # document at a time (split on ---): an Agent is `kind: Agent` at column 0, so the CustomResourceDefinition of
+  # Agent (whose names.kind is indented, and which has a systemMessage property) is not one.
+  agent_with_prompt=""
+  while IFS= read -r member; do
+    [ -n "$member" ] || continue
+    if awk 'function flush() { if (agent && sm) hit = 1; agent = 0; sm = 0 }
+            /^---/ { flush(); next }
+            /^kind:[ \t]*["\x27]?Agent["\x27]?[ \t]*(#.*)?$/ { agent = 1 }
+            /^[ \t]*systemMessage(From)?[ \t]*:/ { sm = 1 }
+            END { flush(); exit hit ? 0 : 1 }' < <(tar -xzO -f "$tgz" "$member"); then
+      agent_with_prompt="${agent_with_prompt} ${member}"
+    fi
+  done < <(grep -E '\.(ya?ml|tpl)$' <<< "$members" || true)
+  if [ -n "$agent_with_prompt" ]; then
+    echo "::error::$name ${version}: a template defines an Agent with a systemMessage (${agent_with_prompt# }); agent prompts are never indexed"
+    fail=1
+  fi
+  # PROMPT-GUARD-3 the krateo-agentiko organisation's charts (the publishing repository, and every repository
+  # the chart names as its own: sources, home, krateo.io/source-repo)
+  agentiko_refs="$({ echo "$SRC"; yq -r '(.sources // []) + [.home // ""] + [.annotations."krateo.io/source-repo" // ""] | .[]' <<< "$chart_yaml"; } \
+    | grep -Ei '^(https?://github\.com/|git@github\.com:)?krateo-agentiko/' || true)"
+  if [ -n "$agentiko_refs" ]; then
+    echo "::error::$name ${version}: it comes from the krateo-agentiko organisation ($(tr '\n' ' ' <<< "$agentiko_refs" | sed 's/ $//')); those charts are never indexed"
+    fail=1
+  fi
   if [ "$(basename "$tgz")" != "${name}-${version}.tgz" ]; then
     echo "::error::$(basename "$tgz"): Chart.yaml says ${name} ${version}"; fail=1; continue
   fi

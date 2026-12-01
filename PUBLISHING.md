@@ -601,6 +601,23 @@ No release reported any of this.
       shape among them, the warn-only cases, two real `uses:` calls (enforcing on an aligned chart,
       warn-only on the nova shape), and each rule block replaced in turn.
 
+16. **Agent prompts and krateo-agentiko charts are never indexed.** The index is public (rule 5), and
+    Diego's rule (2026-12-01) is that agent prompts are never public. `index-gate`'s `gate.sh` refuses,
+    in every channel, a chart that:
+    - **carries a prompt file:** any archive member named `prompts*.yaml`, `prompts*.yml` or
+      `prompts*.md`, at any depth (a vendored subchart counts);
+    - **defines an Agent with a prompt:** a `.yaml`, `.yml` or `.tpl` member with a document whose
+      top-level `kind:` is `Agent` and which has a `systemMessage` or `systemMessageFrom` key. This is a
+      text check of the archive, not a render. The CustomResourceDefinition of Agent is not refused;
+    - **comes from krateo-agentiko:** the publishing repository, or any of `Chart.yaml` `sources`,
+      `home` or the `krateo.io/source-repo` annotation, is in the `krateo-agentiko` organisation.
+
+    The refusal names the chart and the files, never the content. An empty input fails, as for every
+    rule of the gate. **One exception to "What is never done" below:** on 2026-12-01 Diego removed
+    krateo-autopilot 0.1.28, kagent 0.1.4, fetch-mcp-server 0.1.1 and clickhouse-mcp-server 0.1.7
+    (`blueprints`) and kagent-crds 0.1.3 (`operators`) from the index, with their archives. A chart
+    that carries agent prompts is removed, not superseded.
+
 ## Scope
 
 This standard covers every repository in the krateo-blueprints organisation. builder-scaffold also
@@ -613,7 +630,7 @@ only when `github.repository_owner` is `krateo-blueprints`.
 - **Deleting a per-chart release or a stored tarball.** About 1,247 entries indexed before this
   standard resolve through per-chart releases in the callers' repositories, and the rest resolve
   here or on gh-pages. Deleting one breaks that version for everyone.
-- **Removing or editing an index entry.** Diego decided on 2026-11-07 that the 2026-08-19 backfill's
+- **Removing or editing an index entry**, except under rule 16. Diego decided on 2026-11-07 that the 2026-08-19 backfill's
   stale or misfiled entries are superseded, not removed. Examples are nova 0.1.0,
   hyperdx-provider 0.1.2 in `blueprints` and hetzner-object-storage-kog 0.1.0 in `operators`. The
   next release under this standard adds a newer version, which the Marketplace offers first.
