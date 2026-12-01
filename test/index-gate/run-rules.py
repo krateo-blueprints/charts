@@ -35,7 +35,7 @@ def chart(**over):
     """The fields of one chart; `over` changes them."""
     c = dict(name="demo", version="1.2.3", sources=[URL], icon="https://example.com/i.png", keywords=["k"],
              kind=None, schema=True, cd=True, cd_url="oci://ghcr.io/krateo-blueprints/charts/demo",
-             cd_version="1.2.3", rename=None)
+             cd_version="1.2.3", rename=None, files={}, home=None, src=None)
     c.update(over)
     return c
 
@@ -50,6 +50,8 @@ def package(tmp, c):
         y.append("keywords:\n" + "".join(f"  - {k}\n" for k in c["keywords"]))
     if c["sources"]:
         y.append("sources:\n" + "".join(f"  - {s}\n" for s in c["sources"]))
+    if c["home"]:
+        y.append(f"home: {c['home']}\n")
     if c["kind"]:
         y.append(f"annotations:\n  krateo.io/kind: {c['kind']}\n")
     open(os.path.join(d, "Chart.yaml"), "w").write("".join(y))
@@ -59,6 +61,9 @@ def package(tmp, c):
         open(os.path.join(d, "compositiondefinition.yaml"), "w").write(
             "apiVersion: core.krateo.io/v1alpha1\nkind: CompositionDefinition\nmetadata:\n  name: demo\nspec:\n"
             f"  chart:\n    url: {c['cd_url']}\n    version: {c['cd_version']}\n")
+    for rel, text in c["files"].items():
+        os.makedirs(os.path.dirname(os.path.join(d, rel)), exist_ok=True)
+        open(os.path.join(d, rel), "w").write(text)
     dist = os.path.join(tmp, "dist")
     os.makedirs(dist, exist_ok=True)
     subprocess.run(["helm", "package", d, "--destination", dist], check=True, capture_output=True, text=True)
@@ -72,7 +77,7 @@ def run(gate_text, channel, *charts):
             package(tmp, c)
         g = os.path.join(tmp, "gate.sh")
         open(g, "w").write(gate_text)
-        env = dict(os.environ, SRC=SRC, CHANNEL=channel)
+        env = dict(os.environ, SRC=(charts[0]["src"] if charts and charts[0]["src"] else SRC), CHANNEL=channel)
         if shutil.which("gtar"):
             b = os.path.join(tmp, "bin")
             os.makedirs(b)
@@ -87,6 +92,14 @@ def run(gate_text, channel, *charts):
         return r.returncode == 0, errors
 
 
+# Placeholder text only: these fixtures stand for agent prompt files, they are not any.
+AGENT = "apiVersion: kagent.dev/v1alpha2\nkind: Agent\nmetadata:\n  name: demo\nspec:\n  declarative:\n    systemMessage: placeholder\n"
+AGENT_CRD = ("apiVersion: apiextensions.k8s.io/v1\nkind: CustomResourceDefinition\nmetadata:\n  name: agents.kagent.dev\n"
+             "spec:\n  names:\n    kind: Agent\n  versions:\n    - schema:\n        openAPIV3Schema:\n          properties:\n"
+             "            systemMessage:\n              type: string\n")
+PROMPT = {"files/prompts-eng.yaml": "placeholder: true\n"}
+ORG = "https://github.com/krateo-agentiko/example-repo"
+
 ACCEPTED = [
     ("a complete blueprint", "blueprints", chart()),
     ("a page set", "pages", chart(kind="page-set")),
@@ -95,6 +108,16 @@ ACCEPTED = [
     ("sources with a trailing slash", "blueprints", chart(sources=[URL + "/"])),
     # release-oci hands the gate every chart of a release at once.
     ("two charts in one release", "blueprints", chart(), chart(name="other", cd_url="oci://ghcr.io/krateo-blueprints/charts/other")),
+    # Controls for the prompt and krateo-agentiko rules: near misses that must pass, so a refusal below is the rule
+    # and not a pattern that matches anything agent-shaped.
+    ("the CustomResourceDefinition of Agent (a systemMessage property, names.kind Agent)", "operators",
+     chart(schema=False, cd=False, icon=None, keywords=[], files={"templates/crd.yaml": AGENT_CRD})),
+    ("an Agent without a systemMessage, then another kind that has the key", "operators",
+     chart(schema=False, cd=False, icon=None, keywords=[], files={"templates/a.yaml": "kind: Agent\nspec: {}\n---\nkind: ConfigMap\ndata:\n  systemMessage: x\n"})),
+    ("files named like prompts but not prompt files", "blueprints",
+     chart(files={"files/promptsheet.json": "{}\n", "docs/prompts.txt": "x\n", "files/myprompts.yaml": "x: 1\n"})),
+    ("a repository named krateo-agentiko under another owner", "blueprints",
+     chart(sources=[URL, "https://github.com/someone/krateo-agentiko/tree/main", "https://github.com/someone/krateo-agentiko-docs"])),
     ("sources listing the repository second", "blueprints", chart(sources=["https://example.com/upstream", URL])),
 ]
 
@@ -104,7 +127,26 @@ RULE2 = 'if [ "$CHANNEL" != "$want_channel" ]; then'
 SOURCES = ('|| { echo "::error::$name: Chart.yaml sources: must list ${src_url}, the repository that builds it"; fail=1; }', "|| true")
 CD_URL = ('[ "$cd_url" = "$want_url" ] ||', "true ||")
 CD_VER = ('[ "$cd_ver" = "$version" ] ||', "true ||")
+PG1 = ('if [ -n "$prompt_files" ]; then', "if false; then")
+PG2 = ('if [ -n "$agent_with_prompt" ]; then', "if false; then")
+PG3 = ('if [ -n "$agentiko_refs" ]; then', "if false; then")
 REFUSED = [
+    ("a prompt file in files/ (blueprints)", "blueprints", chart(files=PROMPT), "agent prompt files", PG1),
+    ("a prompt file in files/ (operators)", "operators", chart(schema=False, cd=False, files=PROMPT), "agent prompt files", PG1),
+    ("a prompt markdown file", "blueprints", chart(files={"docs/prompts-system.md": "x\n"}), "agent prompt files", PG1),
+    ("a prompt file in a vendored subchart", "blueprints", chart(files={"charts/sub/Chart.yaml": "apiVersion: v2\nname: sub\nversion: 0.0.1\n", "charts/sub/files/prompts.yml": "x: 1\n"}), "agent prompt files", PG1),
+    ("an uppercase prompt file name", "blueprints", chart(files={"files/Prompts-ENG.YAML": "x: 1\n"}), "agent prompt files", PG1),
+    ("an Agent template with a systemMessage", "blueprints", chart(files={"templates/agent.yaml": AGENT}), "defines an Agent with a systemMessage", PG2),
+    ("an Agent after another document in one template", "blueprints",
+     chart(files={"templates/agent.yaml": "kind: ConfigMap\n---\n" + AGENT}), "defines an Agent with a systemMessage", PG2),
+    ("an Agent with systemMessageFrom", "blueprints",
+     chart(files={"templates/agent.yaml": "kind: Agent\nspec:\n  declarative:\n    systemMessageFrom:\n      name: x\n"}), "defines an Agent with a systemMessage", PG2),
+    ("sources in the krateo-agentiko organisation", "blueprints", chart(sources=[URL, ORG]), "krateo-agentiko organisation", PG3),
+    ("home in the krateo-agentiko organisation", "blueprints", chart(home=ORG), "krateo-agentiko organisation", PG3),
+    ("built by a krateo-agentiko repository", "blueprints",
+     chart(src="krateo-agentiko/example-repo", sources=[ORG]), "krateo-agentiko organisation", PG3),
+    ("built by a krateo-agentiko repository, in another letter case", "blueprints",
+     chart(src="Krateo-Agentiko/Example-Repo", sources=["https://github.com/Krateo-Agentiko/Example-Repo"]), "krateo-agentiko organisation", PG3),
     ("sources names the repository's OLD name (renamed)", "blueprints", chart(sources=[OLD_URL]), "sources: must list", SOURCES),
     ("sources is missing", "blueprints", chart(sources=[]), "sources: must list", SOURCES),
     ("sources names a repository this one's name begins", "blueprints", chart(sources=[URL + "-two"]), "sources: must list", SOURCES),

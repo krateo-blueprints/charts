@@ -116,7 +116,7 @@ jobs:
       # .github/actions/index-gate/gate.sh. Pinned by commit like any reusable (rule 9).
       - name: Index gate
         id: gate
-        uses: krateo-blueprints/charts/.github/actions/index-gate@f7efb919f4c8fbe37b01520e37790ab4b7404e63 # the gate that names what it checked
+        uses: krateo-blueprints/charts/.github/actions/index-gate@96f48415c8ed1560617e74db371ab1b9b6d1f5da # the gate that refuses agent prompts (rule 16)
 
       - name: Content gate (right channel, complete archive)
         run: bash "${{ steps.gate.outputs.path }}" dist
