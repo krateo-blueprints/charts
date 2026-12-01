@@ -1,0 +1,35 @@
+# Retracted versions: this repository has retracted NONE. An empty list is a statement.
+#
+# `retracted: []` declares that no published version is retracted. An ABSENT file means
+# "no information", which a consumer cannot tell apart from "nothing retracted". The file
+# exists, and is empty on purpose, so the two cases stop being indistinguishable.
+#
+# A consumer that pins a chart fetches this file from the root of the default branch and
+# refuses a pin on any version listed here. Do not move or rename it.
+#
+# A published chart version cannot be withdrawn: it stays in the registry and looks like any
+# other release. This list is how a bad release is marked where a pinning consumer will see it.
+#
+# Entry schema, for whoever adds the first real entry:
+#
+#   retracted:
+#     - version: X.Y.Z                # EITHER a single version ...
+#       versions: [X.Y.Z, X.Y.W]      # ... OR a non-empty explicit list. Never both, neither empty.
+#       charts: [chart-name]          # the charts this repository publishes that are affected
+#       use: A.B.C                    # the version to pin INSTEAD
+#       reason: >-                    # what was MEASURED, then separately what was INFERRED
+#         ...
+#
+# (`version` and `versions` are alternatives; they are shown together above only to name
+# them. An entry with both, or with an empty one, is malformed.)
+#
+# A range is written as the explicit list of its versions, never as bounds.
+#
+# The reason must separate what was measured (which behaviour, on which version, how it was
+# observed) from what is only inferred. A reader deciding whether to override the retraction
+# needs to know which half they are overriding.
+#
+# A version that is merely SUPERSEDED by a better one does NOT belong here. Listing it would
+# claim it is worse than the version it replaced. This list is for versions that must not be
+# pinned, not for old ones.
+retracted: []
