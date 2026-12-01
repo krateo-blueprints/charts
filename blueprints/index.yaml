@@ -56161,35 +56161,6 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/keystone-0.2.0.tgz
     version: 0.2.0
-  krateo-ansible-to-operator-agent:
-  - annotations:
-      krateo.io/category: generator
-      krateo.io/display-name: Ansible to Operator Agent
-      krateo.io/maturity: beta
-      krateoSupportedVersion: '>= 2.5.1'
-    apiVersion: v2
-    appVersion: 0.1.4
-    created: "2026-08-19T04:26:00.149898843Z"
-    description: Converts Ansible playbooks and roles into Kubernetes operators using
-      the Operator SDK Ansible Operator path.
-    digest: 775a78b675b1859565ed03edf790c29ecd18a842ce17cb704f7829bf25168a3b
-    home: https://krateo.io
-    icon: https://raw.githubusercontent.com/krateoplatformops/krateo/main/docs/media/logo.svg
-    keywords:
-    - krateo
-    - platformops
-    - kagent
-    - ai-agent
-    - codegen
-    - ansible
-    - operator
-    name: krateo-ansible-to-operator-agent
-    sources:
-    - https://github.com/braghettos/krateo-codegen-agents/tree/SOURCE_REF
-    type: application
-    urls:
-    - https://krateo-blueprints.github.io/charts/blueprints/krateo-ansible-to-operator-agent-0.1.4.tgz
-    version: 0.1.4
   krateo-authn:
   - annotations:
       krateo.io/category: security
@@ -56217,34 +56188,6 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/krateo-authn-0.22.13.tgz
     version: 0.22.13
-  krateo-code-analysis-agent:
-  - annotations:
-      krateo.io/category: generator
-      krateo.io/display-name: Code Analysis Agent
-      krateo.io/maturity: beta
-      krateoSupportedVersion: '>= 2.5.1'
-    apiVersion: v2
-    appVersion: 0.1.4
-    created: "2026-08-19T04:26:00.150995261Z"
-    description: Traces Krateo components to their GitHub source repositories, searches
-      code for error patterns, reads source files, and checks recent commits for regressions.
-    digest: f626ef17a635746e9214873797aaf9ed5d4169fade6d2f8a10682c2efe54c135
-    home: https://krateo.io
-    icon: https://raw.githubusercontent.com/krateoplatformops/krateo/main/docs/media/logo.svg
-    keywords:
-    - krateo
-    - platformops
-    - kagent
-    - ai-agent
-    - codegen
-    - code-analysis
-    name: krateo-code-analysis-agent
-    sources:
-    - https://github.com/braghettos/krateo-codegen-agents/tree/SOURCE_REF
-    type: application
-    urls:
-    - https://krateo-blueprints.github.io/charts/blueprints/krateo-code-analysis-agent-0.1.4.tgz
-    version: 0.1.4
   krateo-core-provider:
   - annotations:
       krateo.io/category: application
@@ -56879,63 +56822,6 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/krateo-snowplow-1.0.21.tgz
     version: 1.0.21
-  krateo-tf-provider-to-operator-agent:
-  - annotations:
-      krateo.io/category: generator
-      krateo.io/display-name: Terraform Provider to Operator Agent
-      krateo.io/maturity: beta
-      krateoSupportedVersion: '>= 2.5.1'
-    apiVersion: v2
-    appVersion: 0.1.4
-    created: "2026-08-19T04:26:00.154248381Z"
-    description: Translates Terraform providers into Kubernetes operators, or recommends
-      existing ones (ACK, Config Connector, ASO, Crossplane).
-    digest: f23e4af9588e944584a4483f66fe132a3ed5098d1ac6f9f5c14694903c995b41
-    home: https://krateo.io
-    icon: https://raw.githubusercontent.com/krateoplatformops/krateo/main/docs/media/logo.svg
-    keywords:
-    - krateo
-    - platformops
-    - kagent
-    - ai-agent
-    - codegen
-    - terraform
-    - operator
-    name: krateo-tf-provider-to-operator-agent
-    sources:
-    - https://github.com/braghettos/krateo-codegen-agents/tree/SOURCE_REF
-    type: application
-    urls:
-    - https://krateo-blueprints.github.io/charts/blueprints/krateo-tf-provider-to-operator-agent-0.1.4.tgz
-    version: 0.1.4
-  krateo-tf-to-helm-agent:
-  - annotations:
-      krateo.io/category: generator
-      krateo.io/display-name: Terraform to Helm Agent
-      krateo.io/maturity: beta
-      krateoSupportedVersion: '>= 2.5.1'
-    apiVersion: v2
-    appVersion: 0.1.4
-    created: "2026-08-19T04:26:00.154473945Z"
-    description: Translates Terraform configurations into Helm charts.
-    digest: 3be076fc78bf8c83b144e9108bc3990115a03147a6145726f3220a0a45c19ffd
-    home: https://krateo.io
-    icon: https://raw.githubusercontent.com/krateoplatformops/krateo/main/docs/media/logo.svg
-    keywords:
-    - krateo
-    - platformops
-    - kagent
-    - ai-agent
-    - codegen
-    - terraform
-    - helm
-    name: krateo-tf-to-helm-agent
-    sources:
-    - https://github.com/braghettos/krateo-codegen-agents/tree/SOURCE_REF
-    type: application
-    urls:
-    - https://krateo-blueprints.github.io/charts/blueprints/krateo-tf-to-helm-agent-0.1.4.tgz
-    version: 0.1.4
   kubernetes-cluster:
   - annotations:
       krateo.io/category: compute
