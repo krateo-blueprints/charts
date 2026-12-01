@@ -34,7 +34,7 @@ on:
         default: charts-dist
     secrets:
       PUBLISH_TOKEN:
-        description: "classic PAT with the 'repo' scope (classic tokens have no granular contents:write); passed as CHARTS_PUBLISH_TOKEN by the caller"
+        description: "classic PAT with the 'repo' scope (classic tokens have no granular contents:write); passed as PACKAGES_TOKEN by the caller"
         required: true
 
 # One group for every channel: all of them push the same gh-pages branch. A group only orders runs
@@ -69,7 +69,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${GH_TOKEN}" ]; then
-            echo "::error::PUBLISH_TOKEN is empty. Pass secrets.CHARTS_PUBLISH_TOKEN (PUBLISHING.md rule 7)."
+            echo "::error::PUBLISH_TOKEN is empty. Pass secrets.PACKAGES_TOKEN (PUBLISHING.md rule 7)."
             exit 1
           fi
           # A token that carries whitespace or a control character (typically a trailing newline from
@@ -79,7 +79,7 @@ jobs:
           # and git refused the clone URL. Refuse it here, by name, before anything is written.
           case "${GH_TOKEN}" in
             *[[:space:]]*|*[[:cntrl:]]*)
-              echo "::error::PUBLISH_TOKEN contains whitespace or a control character, usually a trailing newline. Re-save the org secret CHARTS_PUBLISH_TOKEN by pasting the token at the prompt of 'gh secret set CHARTS_PUBLISH_TOKEN --org krateo-blueprints --visibility all' (not piped from echo)."
+              echo "::error::PUBLISH_TOKEN contains whitespace or a control character, usually a trailing newline. Re-save the org secret PACKAGES_TOKEN by pasting the token at the prompt of 'gh secret set PACKAGES_TOKEN --org krateo-blueprints --visibility all' (not piped from echo)."
               exit 1 ;;
           esac
           if ! push="$(gh api repos/krateo-blueprints/charts --jq .permissions.push 2>&1)"; then
