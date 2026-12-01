@@ -32951,32 +32951,6 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/cinder-0.2.0.tgz
     version: 0.2.0
-  clickhouse-mcp-server:
-  - annotations:
-      krateo.io/category: database
-      krateo.io/display-name: ClickHouse MCP Server
-      krateo.io/maturity: beta
-      krateoSupportedVersion: '>= 2.5.1'
-    apiVersion: v2
-    appVersion: 0.2.0
-    created: "2026-08-19T04:26:00.093490258Z"
-    description: ClickHouse MCP server exposing SQL query tools over SSE for AI agents.
-    digest: 4001c81dfe8e1b05cb82c240b520612d4a8f36c3bcc04e553f31cb4062f25b31
-    home: https://krateo.io
-    icon: https://raw.githubusercontent.com/krateoplatformops/krateo/main/docs/media/logo.svg
-    keywords:
-    - clickhouse
-    - mcp
-    - database
-    - sql
-    - krateo
-    name: clickhouse-mcp-server
-    sources:
-    - https://github.com/braghettos/krateo-clickhouse-mcp-server-chart
-    type: application
-    urls:
-    - https://krateo-blueprints.github.io/charts/blueprints/clickhouse-mcp-server-0.1.7.tgz
-    version: 0.1.7
   clickhouse-operator:
   - annotations:
       krateo.io/category: database
@@ -36548,36 +36522,6 @@ entries:
     urls:
     - https://github.com/krateo-blueprints/event-site/releases/download/event-site-0.1.0/event-site-0.1.0.tgz
     version: 0.1.0
-  fetch-mcp-server:
-  - annotations:
-      krateo.io/category: generator
-      krateo.io/display-name: Fetch MCP Server
-      krateo.io/maturity: beta
-      krateoSupportedVersion: '>= 2.5.1'
-    apiVersion: v2
-    appVersion: latest
-    created: "2026-08-19T04:26:00.108108766Z"
-    description: 'Tokenless HTTP fetch MCP server (mcp/fetch): GETs a URL and returns
-      its content as markdown, so kagent agents can read their version-pinned docs/llms.txt
-      from public raw.githubusercontent.com URLs with NO token/auth. Packaged as a
-      Krateo composition — ships a kagent MCPServer CR that kmcp runs and exposes
-      over HTTP. No credentials; reads public URLs only.'
-    digest: 5286879505e3f7dddd6558a039255b9bb42ec0232b0c36ef20ca989acadc6b90
-    home: https://krateo.io
-    icon: https://raw.githubusercontent.com/krateoplatformops/krateo/main/docs/media/logo.svg
-    keywords:
-    - krateo
-    - kagent
-    - mcp
-    - fetch
-    - http
-    name: fetch-mcp-server
-    sources:
-    - https://github.com/braghettos/krateo-installer-charts
-    type: application
-    urls:
-    - https://krateo-blueprints.github.io/charts/blueprints/fetch-mcp-server-0.1.1.tgz
-    version: 0.1.1
   freezer:
   - annotations:
       helm.sh/hook-weight: "-5"
@@ -53916,43 +53860,6 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/ironic-0.2.0.tgz
     version: 0.2.0
-  kagent:
-  - annotations:
-      krateo.io/category: application
-      krateo.io/display-name: kagent
-      krateo.io/maturity: beta
-      krateoSupportedVersion: '>= 2.5.1'
-    apiVersion: v2
-    appVersion: 0.9.9
-    created: "2026-08-19T04:26:00.144336456Z"
-    dependencies:
-    - alias: kagentapp
-      name: kagent
-      repository: oci://ghcr.io/kagent-dev/kagent/helm
-      version: 0.9.9
-    description: 'kagent agentic operator (controller + tool server) for the Krateo
-      stack, packaged as a Krateo composition. Thin dependency-WRAPPER over the UNFORKED
-      upstream kagent chart; its default values disable kagent''s bundled sample agents
-      + sample MCP servers (they collide with krateo-autopilot''s agents and add pods).
-      Depends (via the installer''s component graph) on the kagent-crds composition,
-      so the kagent.dev CRDs are established before the operator''s CRs render — no
-      crds/ pre-install needed. Clean teardown: the composition''s helm release is
-      uninstalled by core-provider on delete. No fork of upstream.'
-    digest: cdefd268f95722f5ef12502f67c738aeae0a0ecd251193ec3a28f0fb0a75b598
-    home: https://krateo.io
-    icon: https://raw.githubusercontent.com/krateoplatformops/krateo/main/docs/media/logo.svg
-    keywords:
-    - kagent
-    - ai-agent
-    - krateo
-    name: kagent
-    sources:
-    - https://github.com/kagent-dev/kagent
-    - https://github.com/braghettos/krateo-kagent-chart
-    type: application
-    urls:
-    - https://krateo-blueprints.github.io/charts/blueprints/kagent-0.1.4.tgz
-    version: 0.1.4
   keycloak:
   - annotations:
       krateo.io/category: security
@@ -56254,35 +56161,6 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/keystone-0.2.0.tgz
     version: 0.2.0
-  krateo-ansible-to-operator-agent:
-  - annotations:
-      krateo.io/category: generator
-      krateo.io/display-name: Ansible to Operator Agent
-      krateo.io/maturity: beta
-      krateoSupportedVersion: '>= 2.5.1'
-    apiVersion: v2
-    appVersion: 0.1.4
-    created: "2026-08-19T04:26:00.149898843Z"
-    description: Converts Ansible playbooks and roles into Kubernetes operators using
-      the Operator SDK Ansible Operator path.
-    digest: 775a78b675b1859565ed03edf790c29ecd18a842ce17cb704f7829bf25168a3b
-    home: https://krateo.io
-    icon: https://raw.githubusercontent.com/krateoplatformops/krateo/main/docs/media/logo.svg
-    keywords:
-    - krateo
-    - platformops
-    - kagent
-    - ai-agent
-    - codegen
-    - ansible
-    - operator
-    name: krateo-ansible-to-operator-agent
-    sources:
-    - https://github.com/braghettos/krateo-codegen-agents/tree/SOURCE_REF
-    type: application
-    urls:
-    - https://krateo-blueprints.github.io/charts/blueprints/krateo-ansible-to-operator-agent-0.1.4.tgz
-    version: 0.1.4
   krateo-authn:
   - annotations:
       krateo.io/category: security
@@ -56310,61 +56188,6 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/krateo-authn-0.22.13.tgz
     version: 0.22.13
-  krateo-autopilot:
-  - annotations:
-      krateo.io/category: generator
-      krateo.io/display-name: Krateo Autopilot
-      krateo.io/maturity: beta
-      krateoSupportedVersion: '>= 2.5.1'
-    apiVersion: v2
-    appVersion: 0.1.0
-    created: "2026-08-19T04:26:00.150664004Z"
-    description: Installs all Krateo Autopilot agents, MCP servers, model configs,
-      and prompts
-    digest: fae3a8cbb5142945f422c26cd9dc43612491ab3dc12c23c24b7f9c073e98722b
-    home: https://krateo.io
-    icon: https://raw.githubusercontent.com/krateoplatformops/krateo/main/docs/media/logo.svg
-    keywords:
-    - krateo
-    - autopilot
-    - kagent
-    - ai
-    - orchestrator
-    name: krateo-autopilot
-    sources:
-    - https://github.com/braghettos/krateo-autopilot/tree/SOURCE_REF
-    type: application
-    urls:
-    - https://krateo-blueprints.github.io/charts/blueprints/krateo-autopilot-0.1.28.tgz
-    version: 0.1.28
-  krateo-code-analysis-agent:
-  - annotations:
-      krateo.io/category: generator
-      krateo.io/display-name: Code Analysis Agent
-      krateo.io/maturity: beta
-      krateoSupportedVersion: '>= 2.5.1'
-    apiVersion: v2
-    appVersion: 0.1.4
-    created: "2026-08-19T04:26:00.150995261Z"
-    description: Traces Krateo components to their GitHub source repositories, searches
-      code for error patterns, reads source files, and checks recent commits for regressions.
-    digest: f626ef17a635746e9214873797aaf9ed5d4169fade6d2f8a10682c2efe54c135
-    home: https://krateo.io
-    icon: https://raw.githubusercontent.com/krateoplatformops/krateo/main/docs/media/logo.svg
-    keywords:
-    - krateo
-    - platformops
-    - kagent
-    - ai-agent
-    - codegen
-    - code-analysis
-    name: krateo-code-analysis-agent
-    sources:
-    - https://github.com/braghettos/krateo-codegen-agents/tree/SOURCE_REF
-    type: application
-    urls:
-    - https://krateo-blueprints.github.io/charts/blueprints/krateo-code-analysis-agent-0.1.4.tgz
-    version: 0.1.4
   krateo-core-provider:
   - annotations:
       krateo.io/category: application
@@ -56999,63 +56822,6 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/krateo-snowplow-1.0.21.tgz
     version: 1.0.21
-  krateo-tf-provider-to-operator-agent:
-  - annotations:
-      krateo.io/category: generator
-      krateo.io/display-name: Terraform Provider to Operator Agent
-      krateo.io/maturity: beta
-      krateoSupportedVersion: '>= 2.5.1'
-    apiVersion: v2
-    appVersion: 0.1.4
-    created: "2026-08-19T04:26:00.154248381Z"
-    description: Translates Terraform providers into Kubernetes operators, or recommends
-      existing ones (ACK, Config Connector, ASO, Crossplane).
-    digest: f23e4af9588e944584a4483f66fe132a3ed5098d1ac6f9f5c14694903c995b41
-    home: https://krateo.io
-    icon: https://raw.githubusercontent.com/krateoplatformops/krateo/main/docs/media/logo.svg
-    keywords:
-    - krateo
-    - platformops
-    - kagent
-    - ai-agent
-    - codegen
-    - terraform
-    - operator
-    name: krateo-tf-provider-to-operator-agent
-    sources:
-    - https://github.com/braghettos/krateo-codegen-agents/tree/SOURCE_REF
-    type: application
-    urls:
-    - https://krateo-blueprints.github.io/charts/blueprints/krateo-tf-provider-to-operator-agent-0.1.4.tgz
-    version: 0.1.4
-  krateo-tf-to-helm-agent:
-  - annotations:
-      krateo.io/category: generator
-      krateo.io/display-name: Terraform to Helm Agent
-      krateo.io/maturity: beta
-      krateoSupportedVersion: '>= 2.5.1'
-    apiVersion: v2
-    appVersion: 0.1.4
-    created: "2026-08-19T04:26:00.154473945Z"
-    description: Translates Terraform configurations into Helm charts.
-    digest: 3be076fc78bf8c83b144e9108bc3990115a03147a6145726f3220a0a45c19ffd
-    home: https://krateo.io
-    icon: https://raw.githubusercontent.com/krateoplatformops/krateo/main/docs/media/logo.svg
-    keywords:
-    - krateo
-    - platformops
-    - kagent
-    - ai-agent
-    - codegen
-    - terraform
-    - helm
-    name: krateo-tf-to-helm-agent
-    sources:
-    - https://github.com/braghettos/krateo-codegen-agents/tree/SOURCE_REF
-    type: application
-    urls:
-    - https://krateo-blueprints.github.io/charts/blueprints/krateo-tf-to-helm-agent-0.1.4.tgz
-    version: 0.1.4
   kubernetes-cluster:
   - annotations:
       krateo.io/category: compute

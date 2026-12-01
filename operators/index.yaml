@@ -3845,33 +3845,6 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/operators/kafka-chart-1.8.0.tgz
     version: 1.8.0
-  kagent-crds:
-  - apiVersion: v2
-    appVersion: 0.9.9
-    created: "2026-08-19T04:26:00.336137912Z"
-    dependencies:
-    - alias: crds
-      name: kagent-crds
-      repository: oci://ghcr.io/kagent-dev/kagent/helm
-      version: 0.9.9
-    description: kagent.dev (+ kmcp) CRDs for the Krateo agentic stack, packaged as
-      a Krateo composition. Thin dependency-WRAPPER over the UNFORKED upstream kagent-crds
-      chart — its CRDs ship in templates/, so the composition's helm release owns
-      them and `helm uninstall` (on teardown) deletes them cleanly (no crds/ leftover).
-      The kagent composition depends on this one being Ready, so the CRDs are installed
-      AND established before any kagent CR renders — replacing the old crds/ pre-install
-      hack with composition dependency ordering. No fork of upstream.
-    digest: 62c3a8a96eea44099df0a606098f45373fbbf6b3ef487a73e7710d5850c5a20c
-    home: https://krateo.io
-    icon: https://github.com/krateoplatformops/krateo/blob/main/docs/media/logo.svg
-    name: kagent-crds
-    sources:
-    - https://github.com/kagent-dev/kagent
-    - https://github.com/braghettos/krateo-kagent-chart
-    type: application
-    urls:
-    - https://krateo-blueprints.github.io/charts/operators/kagent-crds-0.1.3.tgz
-    version: 0.1.3
   keycloak-operator:
   - apiVersion: v2
     appVersion: 26.6.3
@@ -4154,32 +4127,6 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/operators/kms-chart-1.3.2.tgz
     version: 1.3.2
-  krateo-authn-agent:
-  - apiVersion: v2
-    appVersion: 0.1.7
-    created: "2026-08-19T04:26:00.33823103Z"
-    description: Federated specialist agent for Krateo authn. A kagent Agent that
-      manages authentication (LDAP, OIDC, OAuth 2.0, basic auth) and is the dedicated
-      expert on the authn component — it knows the authn codebase (braghettos/krateo-authn)
-      and the chart that packages it (braghettos/krateo-authn-chart). Registered on
-      the krateo-autopilot orchestrator via the extraAgents hook.
-    digest: 391f8a3c85c8d3ffdf1c3258e341edac761f7d179c7277eceab479f423062c54
-    home: https://krateo.io
-    icon: https://github.com/krateoplatformops/krateo/blob/main/docs/media/logo.svg
-    keywords:
-    - krateo
-    - platformops
-    - kagent
-    - ai-agent
-    - authn
-    name: krateo-authn-agent
-    sources:
-    - https://github.com/braghettos/krateo-authn
-    - https://github.com/braghettos/krateo-authn-chart/tree/SOURCE_REF
-    type: application
-    urls:
-    - https://krateo-blueprints.github.io/charts/operators/krateo-authn-agent-0.1.7.tgz
-    version: 0.1.7
   krateo-authn-crd:
   - apiVersion: v2
     created: "2026-08-19T04:26:00.338387681Z"
@@ -4226,57 +4173,6 @@ entries:
     urls:
     - https://github.com/krateo-blueprints/krateo-azure-blueprint/releases/download/krateo-azure-aso-0.1.3/krateo-azure-aso-0.1.3.tgz
     version: 0.1.3
-  krateo-clickstack-agent:
-  - apiVersion: v2
-    appVersion: 0.1.6
-    created: "2026-08-19T04:26:00.33864851Z"
-    description: 'The Krateo observability expert: troubleshoots Krateo/K8s issues
-      by querying the ClickStack telemetry backend (ClickHouse+OTel+HyperDX). Grounds
-      in braghettos/krateo-clickstack-chart (deployment/CRDs/wiring) and braghettos/krateo-otel-collector
-      (internals) at the deployed version.'
-    digest: 1fb877438d4b8d5651181576c3ca52026658368d01403c0c61673188bf647058
-    home: https://krateo.io
-    icon: https://github.com/krateoplatformops/krateo/blob/main/docs/media/logo.svg
-    keywords:
-    - krateo
-    - platformops
-    - kagent
-    - ai-agent
-    - clickstack
-    - observability
-    name: krateo-clickstack-agent
-    sources:
-    - https://github.com/braghettos/krateo-clickstack-chart/tree/SOURCE_REF
-    - https://github.com/braghettos/krateo-otel-collector
-    type: application
-    urls:
-    - https://krateo-blueprints.github.io/charts/operators/krateo-clickstack-agent-0.1.6.tgz
-    version: 0.1.6
-  krateo-core-provider-agent:
-  - apiVersion: v2
-    appVersion: 0.1.8
-    created: "2026-08-19T04:26:00.338887568Z"
-    description: 'The Krateo blueprints/composition-engine expert: manages CompositionDefinitions,
-      compositions and the marketplace. Knows braghettos/krateo-core-provider + braghettos/krateo-core-provider-chart.'
-    digest: e9f427c8909a86f40334dc230e8914a0ca6d628e0b44c59d356f6ea21982b608
-    home: https://krateo.io
-    icon: https://github.com/krateoplatformops/krateo/blob/main/docs/media/logo.svg
-    keywords:
-    - krateo
-    - platformops
-    - kagent
-    - ai-agent
-    - core-provider
-    - blueprint
-    - composition
-    name: krateo-core-provider-agent
-    sources:
-    - https://github.com/braghettos/krateo-core-provider
-    - https://github.com/braghettos/krateo-core-provider-chart/tree/SOURCE_REF
-    type: application
-    urls:
-    - https://krateo-blueprints.github.io/charts/operators/krateo-core-provider-agent-0.1.8.tgz
-    version: 0.1.8
   krateo-core-provider-crd:
   - apiVersion: v2
     created: "2026-08-19T04:26:00.339048465Z"
@@ -4318,31 +4214,6 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/operators/krateo-core-provider-target-0.36.24.tgz
     version: 0.36.24
-  krateo-frontend-agent:
-  - apiVersion: v2
-    appVersion: 0.1.6
-    created: "2026-08-19T04:26:00.339397813Z"
-    description: 'The Krateo frontend expert: authors Composable Portal widget CRDs
-      (Table, Page, Button, NavMenu, Route, Panel, ...) and knows the SPA. Knows braghettos/krateo-frontend
-      + braghettos/krateo-frontend-chart.'
-    digest: c2979b50634b8a3f8add096c8bfdc51a5255305ffc8b9de6443086c330d5bf41
-    home: https://krateo.io
-    icon: https://github.com/krateoplatformops/krateo/blob/main/docs/media/logo.svg
-    keywords:
-    - krateo
-    - platformops
-    - kagent
-    - ai-agent
-    - frontend
-    - portal
-    name: krateo-frontend-agent
-    sources:
-    - https://github.com/braghettos/krateo-frontend
-    - https://github.com/braghettos/krateo-frontend-chart/tree/SOURCE_REF
-    type: application
-    urls:
-    - https://krateo-blueprints.github.io/charts/operators/krateo-frontend-agent-0.1.6.tgz
-    version: 0.1.6
   krateo-frontend-crd:
   - apiVersion: v2
     created: "2026-08-19T04:26:00.339924742Z"
@@ -4457,24 +4328,6 @@ entries:
     urls:
     - https://github.com/krateo-blueprints/krateo-gcp-blueprint/releases/download/krateo-gcp-configconnector-crds-0.1.3/krateo-gcp-configconnector-crds-0.1.3.tgz
     version: 0.1.3
-  krateo-installer-agent:
-  - apiVersion: v2
-    appVersion: 0.1.12
-    created: "2026-08-19T04:26:00.34027418Z"
-    description: Federated specialist agent for the Krateo PlatformOps installer.
-      A kagent Agent that installs, configures and evolves the platform by editing
-      the Installer CR, registered on the krateo-autopilot orchestrator via the extraAgents
-      hook (the single entry point). Packaged as a Krateo composition; published to
-      oci://ghcr.io/braghettos/krateo/krateo-installer-agent.
-    digest: 015a15a2346992d4e9f30ae6c983ab21a2127b033d417aabedc31b8878a0504e
-    home: https://krateo.io
-    name: krateo-installer-agent
-    sources:
-    - https://github.com/braghettos/krateo-installer/tree/SOURCE_REF
-    type: application
-    urls:
-    - https://krateo-blueprints.github.io/charts/operators/krateo-installer-agent-0.1.12.tgz
-    version: 0.1.12
   krateo-oasgen-provider-crd:
   - apiVersion: v2
     created: "2026-08-19T04:26:00.340445167Z"
@@ -4521,33 +4374,6 @@ entries:
     urls:
     - https://github.com/krateo-blueprints/charts/releases/download/krateo-private-ca-0.1.0/krateo-private-ca-0.1.0.tgz
     version: 0.1.0
-  krateo-snowplow-agent:
-  - apiVersion: v2
-    appVersion: 0.1.7
-    created: "2026-08-19T04:26:00.340764688Z"
-    description: 'Federated specialist agent for the Krateo snowplow component — the
-      expert on snowplow''s full role: it implements RESTActions (the CRD) AND is
-      the portal content/composition API that populates widgets at runtime when a
-      client (frontend SPA or curl) reads /call?resource=. Knows the snowplow codebase
-      (braghettos/krateo-snowplow) + its chart (braghettos/krateo-snowplow-chart).
-      Registered on krateo-autopilot via the extraAgents hook.'
-    digest: a64d4086bc1e936be865c118280f28b0b5a37c877e1e399c8cbf10842122c7ef
-    home: https://krateo.io
-    icon: https://github.com/krateoplatformops/krateo/blob/main/docs/media/logo.svg
-    keywords:
-    - krateo
-    - platformops
-    - kagent
-    - ai-agent
-    - snowplow
-    name: krateo-snowplow-agent
-    sources:
-    - https://github.com/braghettos/krateo-snowplow
-    - https://github.com/braghettos/krateo-snowplow-chart/tree/SOURCE_REF
-    type: application
-    urls:
-    - https://krateo-blueprints.github.io/charts/operators/krateo-snowplow-agent-0.1.7.tgz
-    version: 0.1.7
   krateo-snowplow-crd:
   - apiVersion: v2
     created: "2026-08-19T04:26:00.340950014Z"
