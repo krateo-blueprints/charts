@@ -3845,33 +3845,6 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/operators/kafka-chart-1.8.0.tgz
     version: 1.8.0
-  kagent-crds:
-  - apiVersion: v2
-    appVersion: 0.9.9
-    created: "2026-08-19T04:26:00.336137912Z"
-    dependencies:
-    - alias: crds
-      name: kagent-crds
-      repository: oci://ghcr.io/kagent-dev/kagent/helm
-      version: 0.9.9
-    description: kagent.dev (+ kmcp) CRDs for the Krateo agentic stack, packaged as
-      a Krateo composition. Thin dependency-WRAPPER over the UNFORKED upstream kagent-crds
-      chart — its CRDs ship in templates/, so the composition's helm release owns
-      them and `helm uninstall` (on teardown) deletes them cleanly (no crds/ leftover).
-      The kagent composition depends on this one being Ready, so the CRDs are installed
-      AND established before any kagent CR renders — replacing the old crds/ pre-install
-      hack with composition dependency ordering. No fork of upstream.
-    digest: 62c3a8a96eea44099df0a606098f45373fbbf6b3ef487a73e7710d5850c5a20c
-    home: https://krateo.io
-    icon: https://github.com/krateoplatformops/krateo/blob/main/docs/media/logo.svg
-    name: kagent-crds
-    sources:
-    - https://github.com/kagent-dev/kagent
-    - https://github.com/braghettos/krateo-kagent-chart
-    type: application
-    urls:
-    - https://krateo-blueprints.github.io/charts/operators/kagent-crds-0.1.3.tgz
-    version: 0.1.3
   keycloak-operator:
   - apiVersion: v2
     appVersion: 26.6.3
