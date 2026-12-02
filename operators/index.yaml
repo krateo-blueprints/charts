@@ -275,6 +275,33 @@ entries:
     version: 1.0.0
   azuredevops-provider-kog:
   - annotations:
+      org.opencontainers.image.ref.name: 0.24.0
+      org.opencontainers.image.revision: 5597b788289d0e3be5941ad905e93acd74617073
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/azuredevops-provider-kog
+      org.opencontainers.image.version: 0.24.0
+    apiVersion: v2
+    appVersion: 0.24.0
+    created: "2026-12-02T02:24:28.449322015Z"
+    description: 'Krateo KOG provider (oasgen-provider 1.8.1) exposing Azure DevOps
+      (projects, Git repositories, pipelines, permissions, service connections, variable
+      groups, artifact feeds, teams, groups and users) as azuredevops.krateo.io Kubernetes
+      kinds. Every kind is native: the chart ships only RestDefinitions and trimmed
+      OpenAPI specs, with no controller image and no proxy plugin.'
+    digest: 9e2e9149e4b11cc6f695e30a49881165b1eb41856df10970da9395136b477a7a
+    home: https://github.com/krateo-blueprints/azuredevops-provider-kog
+    keywords:
+    - krateo
+    - kog
+    - oasgen-provider
+    - azure-devops
+    name: azuredevops-provider-kog
+    sources:
+    - https://github.com/krateo-blueprints/azuredevops-provider-kog
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/azuredevops-provider-kog-0.24.0/azuredevops-provider-kog-0.24.0.tgz
+    version: 0.24.0
+  - annotations:
       org.opencontainers.image.ref.name: 0.23.0
       org.opencontainers.image.revision: 7996a8cb04c55031d1b5cd8018e6e26a3a3c536d
       org.opencontainers.image.source: https://github.com/krateo-blueprints/azuredevops-provider-kog
@@ -896,6 +923,31 @@ entries:
     - https://github.com/krateo-blueprints/charts/releases/download/azuredevops-provider-kog-0.1.0/azuredevops-provider-kog-0.1.0.tgz
     version: 0.1.0
   azuredevops-provider-kog-config:
+  - annotations:
+      org.opencontainers.image.ref.name: 0.24.0
+      org.opencontainers.image.revision: 5597b788289d0e3be5941ad905e93acd74617073
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/azuredevops-provider-kog
+      org.opencontainers.image.version: 0.24.0
+    apiVersion: v2
+    appVersion: 0.24.0
+    created: "2026-12-02T02:24:28.530809227Z"
+    description: The per-kind <Kind>Configuration objects for azuredevops-provider-kog,
+      all naming one Secret that holds an Azure DevOps PAT. A separate chart because
+      these CRDs exist only after oasgen-provider has processed the azuredevops-provider-kog
+      RestDefinitions. Holds no credential.
+    digest: b7bf9d85198f6772595b7d766f3936eb623a35ff154412c725619e467fcaee77
+    home: https://github.com/krateo-blueprints/azuredevops-provider-kog
+    keywords:
+    - krateo
+    - kog
+    - azure-devops
+    name: azuredevops-provider-kog-config
+    sources:
+    - https://github.com/krateo-blueprints/azuredevops-provider-kog
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/azuredevops-provider-kog-config-0.24.0/azuredevops-provider-kog-config-0.24.0.tgz
+    version: 0.24.0
   - annotations:
       org.opencontainers.image.ref.name: 0.23.0
       org.opencontainers.image.revision: 7996a8cb04c55031d1b5cd8018e6e26a3a3c536d
@@ -5838,4 +5890,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/operators/wafv2-chart-1.4.2.tgz
     version: 1.4.2
-generated: "2026-12-01T20:32:45.945481784Z"
+generated: "2026-12-02T02:24:28.530511228Z"
