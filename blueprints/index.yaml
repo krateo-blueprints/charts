@@ -73071,6 +73071,28 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/portal-1.2.3.tgz
     version: 1.2.3
+  postgresql-cluster:
+  - annotations:
+      krateo.io/source-repo: krateo-blueprints/postgresql-cluster
+    apiVersion: v2
+    appVersion: "18.6"
+    created: "2026-12-03T08:28:01.266102499Z"
+    description: Krateo blueprint for a standalone PostgreSQL cluster backed by CloudNativePG.
+    digest: 8e36520cf4d6da16198d4d2bd93bcb8bcd27509d5e5437ea93278fd28ebe74e5
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - postgresql
+    - postgres
+    - database
+    - cloudnativepg
+    - cnpg
+    name: postgresql-cluster
+    sources:
+    - https://github.com/krateo-blueprints/postgresql-cluster
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/postgresql-cluster-0.1.0/postgresql-cluster-0.1.0.tgz
+    version: 0.1.0
   powerdns:
   - annotations:
       krateo.io/category: application
@@ -84188,4 +84210,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-03T06:06:44.572092945Z"
+generated: "2026-12-03T08:28:01.265654629Z"
