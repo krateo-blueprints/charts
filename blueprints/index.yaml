@@ -32951,6 +32951,24 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/cinder-0.2.0.tgz
     version: 0.2.0
+  claude-api:
+  - annotations:
+      krateo.io/source-repo: krateo-blueprints/claude-api
+    apiVersion: v2
+    created: "2026-12-04T08:49:24.538204223Z"
+    description: Krateo blueprint packaging the Claude API (Managed Agents, Workspaces,
+      Workspace Members) as RestDefinitions for oasgen-provider.
+    digest: 67db824f295d02a67fe1d6078cecc0f1477c7938546c8c405083d44215490dde
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - blueprint
+    name: claude-api
+    sources:
+    - https://github.com/krateo-blueprints/claude-api
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/claude-api-0.1.0/claude-api-0.1.0.tgz
+    version: 0.1.0
   clickhouse-operator:
   - annotations:
       krateo.io/category: database
@@ -84232,4 +84250,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-03T09:12:01.386924913Z"
+generated: "2026-12-04T08:49:24.537709834Z"
