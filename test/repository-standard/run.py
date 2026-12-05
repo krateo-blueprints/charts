@@ -554,6 +554,14 @@ def warned_in(out):
     return sorted(set(re.findall(r"^\s+(R\d+):.*\(advisory\)$", out, re.M)))
 
 
+def no_org_secret(wf, doc):
+    block = re.search(r"# \[rule:R11\].*?# \[/rule:R11\]", wf, re.S)
+    entry = re.search(r"\*\*R11[. (].*?(?=\n### |\n## )", doc, re.S)
+    i = doc.find("other than `none` passes")
+    texts = (block.group(0) if block else "", entry.group(0) if entry else "", doc[i:i + 300] if i >= 0 else "")
+    return bool(block and entry and i >= 0) and not any(n in t for t in texts for n in ("CHARTS_PUBLISH_TOKEN", "PACKAGES_TOKEN"))
+
+
 def main():
     global API_URL
     API_URL = start_fake_api()
@@ -639,17 +647,28 @@ def main():
             bad.append(label); print(textwrap.indent(out, "      "))
     # No org secret name appears anywhere in R11's block (comments, messages) or its REPOSITORY.md entry: which
     # secret feeds the input is an organisation decision, and a name written here would go stale like a message.
-    label = "R11's rule block and REPOSITORY.md entry name no org secret"
     wf = open(WF).read()
-    block = re.search(r"# \[rule:R11\].*?# \[/rule:R11\]", wf, re.S)
     doc = open(os.path.join(HERE, "..", "..", "REPOSITORY.md")).read()
-    entry = re.search(r"\*\*R11\..*?(?=\n### |\n## )", doc, re.S)
-    names = ("CHARTS_PUBLISH_TOKEN", "PACKAGES_TOKEN")
-    ok = bool(block and entry) and not any(n in t for t in (block.group(0) if block else "", entry.group(0) if entry else "") for n in names) \
-        and not any(n in doc[doc.find("other than `none` passes"):][:300] for n in names)
+    label = "R11's rule block and REPOSITORY.md entry name no org secret"
+    ok = no_org_secret(wf, doc)
     print(f"{'ok  ' if ok else 'FAIL'} text: {label}")
     if not ok:
         bad.append(label)
+    # The text test must be able to fail: plant each name where it is forbidden and require it to be caught.
+    for what, name, w2, d2 in (
+        ("a comment inside R11's block", "PACKAGES_TOKEN",
+         wf.replace("# [rule:R11]\n", "# [rule:R11]\n          # source: PACKAGES_TOKEN\n", 1), doc),
+        ("R11's REPOSITORY.md entry", "CHARTS_PUBLISH_TOKEN", wf,
+         doc.replace("**R11. ", "**R11 (CHARTS_PUBLISH_TOKEN). ", 1)),
+        ("the REPOSITORY.md sentence on the channel table", "CHARTS_PUBLISH_TOKEN", wf,
+         doc.replace("other than `none` passes `charts_publish_token`", "other than `none` passes `charts_publish_token` (CHARTS_PUBLISH_TOKEN)", 1)),
+    ):
+        lab = f"text test catches {name} planted in {what}"
+        applied = (w2 != wf) or (d2 != doc)
+        ok = applied and not no_org_secret(w2, d2)
+        print(f"{'ok  ' if ok else 'FAIL'} mutation: {lab}")
+        if not ok:
+            bad.append(lab)
     # Each rule block, deleted, must let every case written for it pass.
     blocks = sorted(set(re.findall(r"# \[rule:(R\d+)\]", check)))
     for rule in blocks:
@@ -700,7 +719,7 @@ def main():
     if bad:
         print(f"\n{len(bad)} expectation(s) failed")
         sys.exit(1)
-    print(f"\nall {len(PASSES) + len(CASES) + len(NO_R5) + len(WARN_R5) + len(R9_NOTICES) + len(R10_OUT) + len(R11_OUT) + len(VOIDS) + len(BREAKS) + 2} cases and {len(blocks)} rule deletions hold")
+    print(f"\nall {len(PASSES) + len(CASES) + len(NO_R5) + len(WARN_R5) + len(R9_NOTICES) + len(R10_OUT) + len(R11_OUT) + len(VOIDS) + len(BREAKS) + 5} cases and {len(blocks)} rule deletions hold")
 
 
 if __name__ == "__main__":
