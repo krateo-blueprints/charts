@@ -655,14 +655,15 @@ def main():
     if not ok:
         bad.append(label)
     # The text test must be able to fail: plant each name where it is forbidden and require it to be caught.
-    for what, name, w2, d2 in (
-        ("a comment inside R11's block", "PACKAGES_TOKEN",
-         wf.replace("# [rule:R11]\n", "# [rule:R11]\n          # source: PACKAGES_TOKEN\n", 1), doc),
-        ("R11's REPOSITORY.md entry", "CHARTS_PUBLISH_TOKEN", wf,
-         doc.replace("**R11. ", "**R11 (CHARTS_PUBLISH_TOKEN). ", 1)),
-        ("the REPOSITORY.md sentence on the channel table", "CHARTS_PUBLISH_TOKEN", wf,
-         doc.replace("other than `none` passes `charts_publish_token`", "other than `none` passes `charts_publish_token` (CHARTS_PUBLISH_TOKEN)", 1)),
-    ):
+    plants = (
+        ("a comment inside R11's block", lambda n: (wf.replace("# [rule:R11]\n", "# [rule:R11]\n          # source: " + n + "\n", 1), doc)),
+        ("R11's REPOSITORY.md entry", lambda n: (wf, doc.replace("**R11. ", "**R11 (" + n + "). ", 1))),
+        ("the REPOSITORY.md sentence on the channel table", lambda n: (wf, doc.replace(
+            "other than `none` passes `charts_publish_token`", "other than `none` passes `charts_publish_token` (" + n + ")", 1))),
+    )
+    # Every name in every region: a check split per name or per region would go unseen by a single plant.
+    for what, name, w2, d2 in [(what, n, *plant(n)) for what, plant in plants
+                               for n in ("CHARTS_PUBLISH_TOKEN", "PACKAGES_TOKEN")]:
         lab = f"text test catches {name} planted in {what}"
         applied = (w2 != wf) or (d2 != doc)
         ok = applied and not no_org_secret(w2, d2)
@@ -719,7 +720,7 @@ def main():
     if bad:
         print(f"\n{len(bad)} expectation(s) failed")
         sys.exit(1)
-    print(f"\nall {len(PASSES) + len(CASES) + len(NO_R5) + len(WARN_R5) + len(R9_NOTICES) + len(R10_OUT) + len(R11_OUT) + len(VOIDS) + len(BREAKS) + 5} cases and {len(blocks)} rule deletions hold")
+    print(f"\nall {len(PASSES) + len(CASES) + len(NO_R5) + len(WARN_R5) + len(R9_NOTICES) + len(R10_OUT) + len(R11_OUT) + len(VOIDS) + len(BREAKS) + 8} cases and {len(blocks)} rule deletions hold")
 
 
 if __name__ == "__main__":
