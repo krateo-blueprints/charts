@@ -495,27 +495,21 @@ jobs:
           # `none`. R10 does not check secrets and R5 only checks that index_channel is present, so without this a
           # caller can pass both and still be refused when the release runs.
           # THE BASIS is the callee's documented contract, not an inference from its steps. In
-          # krateo-platformops/.github .github/workflows/release-oci.yaml at commit 7da11cb60cee (2.0.0),
-          # line 184, the secret's own description reads:
-          #     "CHARTS_PUBLISH_TOKEN, required for any index_channel but none. Checked for presence and shape
-          #      only, never used here."
-          # (the header says the same at line 134: "charts_publish_token: secrets.CHARTS_PUBLISH_TOKEN for any
-          # channel but none"; at 5da099340d33 (3.5.1) the description is line 425.) The steps then enforce it:
-          #   * line 183-185: secrets.charts_publish_token is declared `required: false`, so the schema accepts a
-          #     caller that omits it; the requirement is in the steps, which is why R10 cannot see it.
-          #   * line 201: the index-preflight job reads it as CHARTS_PUBLISH_TOKEN.
-          #   * line 210-213: `if [ "${INDEX_CHANNEL}" = none ]` then "no token needed", exit 0.
-          #   * line 224-227: otherwise `if [ -z "${CHARTS_PUBLISH_TOKEN}" ]` is an ::error and exit 1, "Nothing is
-          #     pushed". Line 228-231 refuses a token containing whitespace, which is shape and out of R11's reach.
-          # The SAME contract at 3.8.0 (commit b963a32a7dc9), where the source of the secret changed: line 542-544
-          # declares `charts_publish_token` still `required: false`, with the description "A token with write
-          # access to the chart index registry (PACKAGES_TOKEN by convention). Required for any index_channel but
-          # none (auto included)."; the header, line 409-413, says "charts_publish_token: secrets.PACKAGES_TOKEN
-          # for any channel but none" and "Do not copy CHARTS_PUBLISH_TOKEN from an older caller"; the worked
-          # example at line 447 is `charts_publish_token: ${{ secrets.PACKAGES_TOKEN }}`; the steps keep the
-          # `none` exemption (line 656, 694). So the INPUT NAME is stable and the SOURCE SECRET is not: the
-          # remediation text takes the source from the callee's own header AT THE PINNED COMMIT
-          # (r11_source_secret) and names none when the header gives no single answer. It is never hard-coded.
+          # krateo-platformops/.github .github/workflows/release-oci.yaml the secret `charts_publish_token` is
+          # declared under on.workflow_call.secrets as `required: false` and described as required for any
+          # index_channel but none: line 183-185 (description at 184) at 7da11cb60cee (2.0.0), line 424-426 at
+          # 5da099340d33 (3.5.1), line 542-544 at b963a32a7dc9 (3.8.0). The schema therefore accepts a caller that
+          # omits it, and the requirement lives in the steps, which is why R10 cannot see it:
+          #   * 2.0.0 line 210-213: `if [ "${INDEX_CHANNEL}" = none ]` then "no token needed", exit 0.
+          #   * 2.0.0 line 224-227: otherwise an empty token is an ::error and exit 1, "Nothing is pushed". Line
+          #     228-231 refuses a token containing whitespace, which is shape and out of R11's reach.
+          #   * 3.8.0 keeps the `none` exemption (line 656, 694).
+          # WHICH ORG SECRET FEEDS THE INPUT IS NOT R11's BUSINESS and the rule does not read it. It is an
+          # organisation decision, and the callee has changed its own recommendation between versions (its header
+          # prose, e.g. 3.8.0 line 409-413, 447, is the current convention). Parsing that prose would make this
+          # rule depend on another repository's wording, so the failure text names no org secret and points at the
+          # callee's header at the pinned commit. What R11 does read is structured: the keys of
+          # on.workflow_call.secrets.
           # Deliberate choices, repeated in the output line:
           #   * A caller whose callee does not declare a secret named `charts_publish_token` at its pinned commit
           #     (a rename) is VOID, "the callee's secret contract changed", never a fail and never a pass.
@@ -537,18 +531,6 @@ jobs:
           R11_PROBE = ("krateo-platformops", ".github", ".github/workflows/release-oci.yaml",
                        "7da11cb60cee5cbfc7d9e8c9328692807b43cefd")  # 2.0.0, as R10's probe
           R11_SECRET = "charts_publish_token"
-
-          R11_EXAMPLE = re.compile(r"charts_publish_token:\s*(?:\$\{\{\s*)?secrets\.([A-Za-z_][A-Za-z0-9_]*)")
-
-          def r11_source_secret(owner, repo, file, ref):
-              # The secret the callee's own text, at the commit read, says to pass as charts_publish_token (its
-              # `charts_publish_token: secrets.X` / `${{ secrets.X }}` example): 2.0.0 and 3.5.1 say
-              # CHARTS_PUBLISH_TOKEN, 3.8.0 says PACKAGES_TOKEN. Exactly one distinct answer, else None. A
-              # pass-through of its own input (the lowercase secrets.charts_publish_token; the uppercase
-              # CHARTS_PUBLISH_TOKEN IS a real source name) is not a source.
-              found = {n for n in R11_EXAMPLE.findall(_texts[(f"{owner}/{repo}", file, ref)])
-                       if n != R11_SECRET}
-              return found.pop() if len(found) == 1 else None
 
           def r11_channel(with_block):
               # -> None when absent, else the value as written.
@@ -628,7 +610,7 @@ jobs:
                           r11_chan += 1
                           r11_expr += "${{" in ch
                       if r11_flagged(spec.get("with"), spec.get("secrets")):
-                          r11_fails.append((fn, job, ch, commit, r11_source_secret(owner, repo, file, ref)))
+                          r11_fails.append((fn, job, ch, commit))
               print(f"  R11 publish token: {r11_scope} release-oci call(s) whose callee declares index_channel, "
                     f"{r11_chan} with a channel ({r11_expr} an expression, treated as not `none`: the token is "
                     f"required), {r11_none} `none`, {r11_absent} without index_channel (R5's); {r11_old} pinned where "
@@ -636,14 +618,14 @@ jobs:
                     f"`{R11_SECRET}` (VOID); {len(r11_unread)} could not be read; control "
                     f"probe {'passed' if r11_probe_ok else 'FAILED'} ({r11_probe_detail}); the token is checked by "
                     f"name, not validity")
-              for fn, job, ch, commit, src in r11_fails:
+              for fn, job, ch, commit in r11_fails:
                   kind = "an expression (treated as not `none`)" if "${{" in ch else f"`{ch}`"
                   fail("R11", f".github/workflows/{fn}:{job} calls release-oci with index_channel {kind} and passes no "
                        f"`{R11_SECRET}` (callee commit {commit[:12]}); the release is refused before anything is pushed. "
-                       f"Decide the value: either pass `{R11_SECRET}` under the job's `secrets:` (" + 
-                       (f"from `secrets.{src}`, the source release-oci documents at {commit[:12]}" if src else
-                        f"from the source secret release-oci documents at {commit[:12]}") +
-                       f"; or use `secrets: inherit`), or set `index_channel: none` if this repo's charts "
+                       f"Decide the value: either pass `{R11_SECRET}` under the job's `secrets:` (from the org secret your "
+                       f"organisation designates for chart index publishing; release-oci's header at {commit[:12]} "
+                       f"documents the current convention), or use `secrets: inherit`, or set `index_channel: none` if "
+                       f"this repo's charts "
                        f"are installed by the installer and never indexed")
               if not r11_probe_ok:
                   void("R11", f"the control probe (krateo-platformops/.github release-oci.yaml at a fixed commit must "

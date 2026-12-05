@@ -128,7 +128,7 @@ The release-oci version depends on the channel:
 
 2.0.0 indexes only the charts a run pushed, so re-running a release that pushed and then failed to index
 cannot finish it. 2.1.0 indexes every chart of the release, pushed or already published. A channel
-other than `none` passes `charts_publish_token` (its source is the secret that release-oci documents at the version pinned: `CHARTS_PUBLISH_TOKEN` at 3.5.1, `PACKAGES_TOKEN` at 3.8.0, so read the header of the version you pin), and `blueprints`
+other than `none` passes `charts_publish_token` (from the org secret your organisation designates for chart index publishing; the header of the release-oci version you pin documents the current convention), and `blueprints`
 or `pages` also sets `oci_repo: oci://ghcr.io/krateo-blueprints/charts` explicitly.
 
 **The calling job grants what release-oci needs**, because a called workflow can't have more than its

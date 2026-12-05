@@ -64,7 +64,7 @@ V200 = callee(chart_version=OPT, app_version=OPT, oci_repo=OPT, chart_root=OPT, 
               index_channel={"required": "true", "type": "string"}, preflight_working_directory=OPT)
 # release-oci declares its token as an optional secret (required only in the steps, for a channel other than none).
 V200 = V200.replace("jobs:\n", "    secrets:\n      charts_publish_token:\n        required: false\n" + "jobs:\n", 1)
-# release-oci's header names the source of the token, and it changed: CHARTS_PUBLISH_TOKEN at 2.0.0 and 3.5.1
+# release-oci's header prose names a source for the token, and it changed: CHARTS_PUBLISH_TOKEN at 2.0.0 and 3.5.1
 # (header line 134 / 354), PACKAGES_TOKEN at 3.8.0 (header line 409 and the worked example at 447, with "Do not
 # copy CHARTS_PUBLISH_TOKEN"). These excerpts are the callee's own wording, so the extraction is tested on it.
 H200 = ("#   2. call this workflow with index_channel (and charts_publish_token: secrets.CHARTS_PUBLISH_TOKEN for any\n"
@@ -74,8 +74,6 @@ H380 = ("#   2. call this workflow with index_channel (and charts_publish_token:
         "#      The secret is PACKAGES_TOKEN, which exists in all three organisations. Do not copy CHARTS_PUBLISH_TOKEN\n"
         "#      from an older caller: that secret is being deleted.\n"
         "#                charts_publish_token: ${{ secrets.PACKAGES_TOKEN }}\n")
-H_AMBIG = H200 + "#   charts_publish_token: ${{ secrets.OTHER_TOKEN }}\n"
-H_PASSTHROUGH = "#   workflow_call passes charts_publish_token: ${{ secrets.charts_publish_token }} on\n"
 BARE = "on:\n  workflow_call:\njobs:\n  x:\n    runs-on: ubuntu-latest\n"
 
 # What the fake GitHub API serves for the case being run: reset before each case, edited by `serve`.
@@ -452,21 +450,16 @@ R11_OUT = [
      release_at(C101, V101, "1.0.1", chan("blueprints")), 0,
      ["0 release-oci call(s) whose callee declares index_channel", "1 pinned where index_channel is not declared (not examined)",
       "control probe passed (commit 7da11cb60cee)"]),
-    ("remediation names the source secret the callee documents at 2.0.0",
+    # The source secret is an org decision and release-oci only documents a convention in prose, which changed
+    # between versions (CHARTS_PUBLISH_TOKEN, later PACKAGES_TOKEN). The rule must not read or repeat it.
+    ("the remediation names the decision and the pinned header, and no org secret, at 2.0.0",
      release_at(C200, H200 + V200, "2.0.0", chan("blueprints")), 1,
-     ["from `secrets.CHARTS_PUBLISH_TOKEN`, the source release-oci documents at " + C200[:12]]),
-    ("remediation names the source secret the callee documents at 3.8.0, and never the old one",
+     ["from the org secret your organisation designates for chart index publishing; release-oci's header at "
+      + C200[:12] + " documents the current convention), or use `secrets: inherit`, or set `index_channel: none`"]),
+    ("the remediation names the decision and the pinned header, and no org secret, at 3.8.0",
      release_at(C380, H380 + V200, "3.8.0", chan("blueprints")), 1,
-     ["from `secrets.PACKAGES_TOKEN`, the source release-oci documents at " + C380[:12]]),
-    ("no source in the callee's header: no secret is named, the text points at the pinned commit",
-     release_at(C200, V200, "2.0.0", chan("blueprints")), 1,
-     ["from the source secret release-oci documents at " + C200[:12]]),
-    ("two different sources in the header: none is guessed",
-     release_at(C200, H_AMBIG + V200, "2.0.0", chan("blueprints")), 1,
-     ["from the source secret release-oci documents at " + C200[:12]]),
-    ("a pass-through of its own input is not a source",
-     release_at(C200, H_PASSTHROUGH + V200, "2.0.0", chan("blueprints")), 1,
-     ["from the source secret release-oci documents at " + C200[:12]]),
+     ["from the org secret your organisation designates for chart index publishing; release-oci's header at "
+      + C380[:12] + " documents the current convention), or use `secrets: inherit`"]),
     ("the conforming repository: one call, `none`", lambda r: None, 0,
      ["1 release-oci call(s) whose callee declares index_channel, 0 with a channel", "1 `none`", "control probe passed"]),
 ]
@@ -611,7 +604,9 @@ def main():
             bad.append(label); print(textwrap.indent(out, "      "))
     for label, mutate, want_rc, subs in R11_OUT:
         rc, out = run(check, NAME, mutate)
-        ok = rc == want_rc and all(x in out for x in subs)
+        r11_line = [l for l in out.splitlines() if l.lstrip().startswith("R11:")]
+        ok = rc == want_rc and all(x in out for x in subs) and \
+            not any(n in l for l in r11_line for n in ("CHARTS_PUBLISH_TOKEN", "PACKAGES_TOKEN"))
         print(f"{'ok  ' if ok else 'FAIL'} R11 output: {label}")
         if not ok:
             bad.append(label); print(textwrap.indent(out, "      "))
