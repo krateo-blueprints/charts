@@ -246,7 +246,9 @@ jobs:
               echo "::error::${tgz}: unreadable chart: expected exactly one top-level directory"; return 1
             fi
             top="$tops"
-            if ! yaml="$(tar -xzOf "$tgz" "${top}/Chart.yaml" 2>/dev/null)" || [ -z "$yaml" ]; then
+            # helm writes members as `<dir>/...`; an archive built with `tar .` writes `./<dir>/...`.
+            yaml="$(tar -xzOf "$tgz" "${top}/Chart.yaml" 2>/dev/null || tar -xzOf "$tgz" "./${top}/Chart.yaml" 2>/dev/null || true)"
+            if [ -z "$yaml" ]; then
               echo "::error::${tgz}: unreadable chart: no ${top}/Chart.yaml"; return 1
             fi
             CHART_NAME="$(yq -r '.name // ""' <<< "$yaml" 2>/dev/null)" || CHART_NAME=""
