@@ -266,7 +266,7 @@ jobs:
       # run 37413276858, 2026-10-06). There is no context for "the repo this workflow lives in", so the
       # index repository is named. The tarballs are stored in this same repository's Releases, above.
       # Merge into the index and push, from a fresh clone, retrying when another publish landed in
-      # between. Every channel and every caller pushes this one gh-pages branch. acmp's 0.2.58 ran its
+      # between. Every channel and every caller pushes this one gh-pages branch. a consumer's 0.2.58 release ran its
       # blueprints and operators channels in parallel: both cloned before either pushed, and the second
       # push was refused ("fetch first"), leaving operators unindexed. The index is merged, never
       # rebuilt, so redoing the merge on the newer index loses nobody's entry.
