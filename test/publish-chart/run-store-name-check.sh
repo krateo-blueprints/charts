@@ -20,7 +20,10 @@ expect() {
   fi
 }
 expect accept "valid foo-1.2.3"                         foo-1.2.3            foo        1.2.3
-expect accept "pre-release and build foo-1.2.3-rc.1+b5" foo-1.2.3-rc.1+b5    foo        1.2.3-rc.1+b5
+expect accept "pre-release + build (spec-derived, no real instance) foo-1.2.3-rc.1+b5" foo-1.2.3-rc.1+b5    foo        1.2.3-rc.1+b5
+expect accept "real GHCR chart, hyphen inside the pre-release (measured)" openstack-nova-operator-kog-0.1.13-dev.g8278479 openstack-nova-operator-kog 0.1.13-dev.g8278479
+expect accept "real GHCR chart, main.g<sha> pre-release (measured)" openstack-cinder-provider-kog-0.1.0-main.gefc5369 openstack-cinder-provider-kog 0.1.0-main.gefc5369
+expect refuse "bare 1.14.2 (this repo's own tag)"       1.14.2               ""         1.14.2
 expect accept "hyphenated name my-chart-0.1.0"          my-chart-0.1.0       my-chart   0.1.0
 expect refuse "bare 1.15.0 (empty chart name)"          1.15.0               ""         1.15.0
 expect refuse "-1.2.3 (empty chart name)"               -1.2.3               ""         1.2.3
