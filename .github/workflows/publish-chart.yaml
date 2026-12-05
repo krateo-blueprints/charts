@@ -266,7 +266,7 @@ jobs:
       # run 37413276858, 2026-10-06). There is no context for "the repo this workflow lives in", so the
       # index repository is named. The tarballs are stored in this same repository's Releases, above.
       # Merge into the index and push, from a fresh clone, retrying when another publish landed in
-      # between. Every channel and every caller pushes this one gh-pages branch. acmp's 0.2.58 ran its
+      # between. Every channel and every caller pushes this one gh-pages branch. a consumer's 0.2.58 release ran its
       # blueprints and operators channels in parallel: both cloned before either pushed, and the second
       # push was refused ("fetch first"), leaving operators unindexed. The index is merged, never
       # rebuilt, so redoing the merge on the newer index loses nobody's entry.
@@ -328,24 +328,53 @@ jobs:
           # Everything is missing until a served index has been read: an index that can never be fetched
           # must not read as one that lacks nothing.
           missing=("${want[@]}")
-          for attempt in $(seq 1 20); do
-            curl -fsSL --connect-timeout 10 --max-time 30 "${REPO_URL}/index.yaml?nocache=$(date +%s)" -o served.yaml || { sleep 30; continue; }
+          # One bounded loop for both checks, so the deadline is the same: each attempt reads the served
+          # index (curl busts caches, helm cannot), then pulls what is still unpulled the way the Marketplace
+          # does. While Pages rebuilds, helm can fail to read a repo whose index curl already sees, so only a
+          # served-state error ("not a valid chart repository", HTTP 5xx, a timeout) retries. A readable repo
+          # that reports the chart or version absent is the real defect and fails at once.
+          attempts="${PUBLISH_POLL_ATTEMPTS:-20}"; interval="${PUBLISH_POLL_INTERVAL:-30}"
+          mkdir -p pulled
+          pending=("${want[@]}"); unreadable=""
+          for attempt in $(seq 1 "$attempts"); do
+            curl -fsSL --connect-timeout 10 --max-time 30 "${REPO_URL}/index.yaml?nocache=$(date +%s)" -o served.yaml || { sleep "$interval"; continue; }
             missing=()
             for nv in "${want[@]}"; do
               n="${nv%%=*}"; v="${nv#*=}"
               yq -e ".entries.\"${n}\"[] | select(.version == \"${v}\")" served.yaml >/dev/null 2>&1 || missing+=("$nv")
             done
-            [ "${#missing[@]}" -eq 0 ] && break
-            echo "attempt ${attempt}: not served yet: ${missing[*]}"
-            sleep 30
+            if [ "${#missing[@]}" -ne 0 ]; then
+              echo "attempt ${attempt}: not served yet: ${missing[*]}"
+              sleep "$interval"; continue
+            fi
+            left=(); unreadable=""
+            for nv in "${pending[@]}"; do
+              n="${nv%%=*}"; v="${nv#*=}"
+              if out="$(env -u GH_TOKEN helm pull "$n" --version "$v" --repo "$REPO_URL" --destination pulled 2>&1)"; then
+                continue
+              fi
+              echo "$out"
+              if grep -Eiq 'not a valid chart repository|HTTP 5[0-9][0-9]|[^0-9]5[0-9][0-9] [A-Z]|timeout|timed out|connection (reset|refused)|unexpected EOF|TLS handshake' <<< "$out"; then
+                unreadable="$out"; left+=("$nv")
+              elif grep -Eiq 'not found|no chart version found|no chart name found' <<< "$out"; then
+                echo "::error::chart ${n} version ${v} absent from a readable index at ${REPO_URL}"
+                exit 1
+              else
+                echo "::error::helm pull ${n} version ${v} failed for a reason that is not a served-state error"
+                exit 1
+              fi
+            done
+            pending=("${left[@]}")
+            [ "${#pending[@]}" -eq 0 ] && break
+            echo "attempt ${attempt}: helm cannot read the repo yet: ${pending[*]}"
+            sleep "$interval"
           done
           if [ "${#missing[@]}" -gt 0 ]; then
             echo "::error::the served ${CHANNEL} index still lacks: ${missing[*]}"
             exit 1
           fi
-          mkdir -p pulled
-          for nv in "${want[@]}"; do
-            n="${nv%%=*}"; v="${nv#*=}"
-            env -u GH_TOKEN helm pull "$n" --version "$v" --repo "$REPO_URL" --destination pulled
-          done
+          if [ -n "$unreadable" ]; then
+            echo "::error::repo index not readable by helm after $(( attempts * interval ))s (${REPO_URL}); still unpulled: ${pending[*]}"
+            exit 1
+          fi
           echo "the Marketplace can install all ${#want[@]} chart(s) from ${REPO_URL}"
