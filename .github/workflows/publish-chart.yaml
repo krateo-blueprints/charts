@@ -231,6 +231,30 @@ jobs:
           # must be exactly `<chart name>-<chart version>` from the Chart.yaml inside the archive,
           # with a valid chart name and a full SemVer 2.0 version. Test: test/publish-chart/run-store-name-check.sh,
           # which sources this block from this file.
+          # The chart's own name and version, from the archive and not from its file name: the one
+          # top-level directory is found by listing the members, so a renamed tarball is caught by
+          # check_base's comparison and not by a failed read. Anything unreadable fails closed with
+          # its own message ("unreadable chart"), distinct from a mismatch.
+          read_chart() {
+            local tgz="$1" members tops top yaml
+            CHART_NAME="" CHART_VERSION=""
+            if ! members="$(tar -tzf "$tgz" 2>/dev/null)"; then
+              echo "::error::${tgz}: unreadable chart: not a readable .tgz"; return 1
+            fi
+            tops="$(printf '%s\n' "$members" | sed 's#^\./##; s#/.*##' | sed '/^$/d' | sort -u)"
+            if [ -z "$tops" ] || [ "$(printf '%s\n' "$tops" | wc -l | tr -d ' ')" != 1 ]; then
+              echo "::error::${tgz}: unreadable chart: expected exactly one top-level directory"; return 1
+            fi
+            top="$tops"
+            if ! yaml="$(tar -xzOf "$tgz" "${top}/Chart.yaml" 2>/dev/null)" || [ -z "$yaml" ]; then
+              echo "::error::${tgz}: unreadable chart: no ${top}/Chart.yaml"; return 1
+            fi
+            CHART_NAME="$(yq -r '.name // ""' <<< "$yaml" 2>/dev/null)" || CHART_NAME=""
+            CHART_VERSION="$(yq -r '.version // ""' <<< "$yaml" 2>/dev/null)" || CHART_VERSION=""
+            if [ -z "$CHART_NAME" ] || [ -z "$CHART_VERSION" ]; then
+              echo "::error::${tgz}: unreadable chart: Chart.yaml has an empty name or version"; return 1
+            fi
+          }
           check_base() {
             local base="$1" name="$2" version="$3" tgz="$4"
             local name_re='^[a-z0-9]+(-[a-z0-9]+)*$'
@@ -249,9 +273,8 @@ jobs:
           # [/name-check]
           for tgz in dist/*.tgz; do
             base="$(basename "$tgz" .tgz)"
-            cname="$(tar -xzO --wildcards --no-wildcards-match-slash -f "$tgz" '*/Chart.yaml' | yq -r '.name // ""')"
-            cversion="$(tar -xzO --wildcards --no-wildcards-match-slash -f "$tgz" '*/Chart.yaml' | yq -r '.version // ""')"
-            check_base "$base" "$cname" "$cversion" "$tgz" || exit 1
+            read_chart "$tgz" || exit 1
+            check_base "$base" "$CHART_NAME" "$CHART_VERSION" "$tgz" || exit 1
             # INVARIANT: every release that reaches the --clobber below has notes naming its owner.
             # The only releases without a `from <repo>@` line are this repository's own pure-semver
             # tags (1.9.2 ... 1.15.0), and `base` can never equal one of those: check_base requires
