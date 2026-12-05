@@ -10,11 +10,15 @@ generated repository trees:
     repository, so it must not trip R2; a top-level charts/<name>/ IS one, in the wrong place, and must;
   - R9 reads a response file (REPO_API) the cases write: an absent security_and_analysis field is one
     notice and never a pass, and a repository that does not publish gets nothing;
+  - R10 and R5's index_channel read the callee of every remote `uses:` AT THE COMMIT it pins, through the
+    GitHub API; the cases point GITHUB_API_URL at a local fake that serves the commits and contents
+    endpoints, so the real fetch path runs. The fake serves release-oci at its real 1.0.1, 1.1.0 and
+    2.0.0 input sets (index_channel is declared, and required, only from 2.0.0);
   - then every marked rule block (`# [rule:Rn]` ... `# [/rule:Rn]`) is deleted in turn, and each case
     that block exists for must flip to passing. Every rule has at least one case.
 Exit 0 only if every expectation holds.
 """
-import json, os, re, shutil, subprocess, sys, tempfile, textwrap
+import base64, http.server, json, os, re, shutil, subprocess, sys, tempfile, textwrap, threading, urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WF = os.path.join(HERE, "..", "..", ".github", "workflows", "repository-standard.yaml")
@@ -32,6 +36,94 @@ USES = {
 SHA = "0" * 40
 DOCS = ["index.md", "overview.md", "configuration.md", "usage.md", "api.md", "examples.md", "log.md",
         "release.md", "llms.txt"]
+
+
+RO = USES["release"][0]
+RO_REPO, RO_FILE = "krateo-platformops/.github", ".github/workflows/release-oci.yaml"
+C101, C110, C200, C210 = "1" * 40, "3" * 40, "4" * 40, "5" * 40
+PROBE_COMMIT = "7da11cb60cee5cbfc7d9e8c9328692807b43cefd"
+
+
+def callee(**inputs):
+    """A callee's workflow text; each keyword is an input, its value the spec lines (`required: true`...)."""
+    out = "on:\n  workflow_call:\n"
+    if inputs:
+        out += "    inputs:\n"
+        for name, spec in inputs.items():
+            out += f"      {name}:\n" + "".join(f"        {k}: {v}\n" for k, v in spec.items())
+    return out + "jobs:\n  x:\n    runs-on: ubuntu-latest\n"
+
+
+OPT = {"required": "false", "default": "x", "type": "string"}
+# release-oci's real input sets (read from krateo-platformops/.github at 1.0.1, 1.1.0 and 2.0.0).
+V101 = callee(chart_version=OPT, app_version=OPT, oci_repo=OPT, chart_root=OPT)
+V110 = callee(chart_version=OPT, app_version=OPT, oci_repo=OPT, chart_root=OPT, dry_run=OPT, preflight_working_directory=OPT)
+V200 = callee(chart_version=OPT, app_version=OPT, oci_repo=OPT, chart_root=OPT, dry_run=OPT,
+              index_channel={"required": "true", "type": "string"}, preflight_working_directory=OPT)
+BARE = "on:\n  workflow_call:\njobs:\n  x:\n    runs-on: ubuntu-latest\n"
+
+# What the fake GitHub API serves for the case being run: reset before each case, edited by `serve`.
+FIX = {}
+
+
+def reset_fixtures():
+    FIX.clear()
+    FIX.update(commits={}, files={(RO_FILE, PROBE_COMMIT): V200}, down=set(), commit_down=set())
+
+
+def serve(path, commit, text):
+    """Make `path` read as `text` at `commit`."""
+    FIX["files"][(path, commit)] = text
+
+
+def default_text(path):
+    # Unless a case says otherwise: release-oci reads as 2.0.0 (index_channel required), anything else
+    # as a callee with no inputs.
+    return V200 if path == RO_FILE else BARE
+
+
+class FakeAPI(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def reply(self, code, body):
+        data = json.dumps(body).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):
+        u = urllib.parse.urlparse(self.path)
+        m = re.fullmatch(r"/repos/([^/]+)/([^/]+)/commits/(.+)", u.path)
+        if m:
+            ref = urllib.parse.unquote(m.group(3))
+            if ref in FIX["commit_down"]:
+                return self.reply(403, {"message": "API rate limit exceeded"})
+            if ref in FIX["commits"]:
+                return self.reply(200, {"sha": FIX["commits"][ref]})
+            if re.fullmatch(r"[0-9a-f]{40}", ref):
+                return self.reply(200, {"sha": ref})
+            return self.reply(404, {"message": "No commit found"})
+        m = re.fullmatch(r"/repos/([^/]+)/([^/]+)/contents/(.+)", u.path)
+        if m:
+            path = urllib.parse.unquote(m.group(3))
+            commit = urllib.parse.parse_qs(u.query).get("ref", [""])[0]
+            if path in FIX["down"]:
+                return self.reply(404, {"message": "Not Found"})
+            text = FIX["files"].get((path, commit), default_text(path))
+            return self.reply(200, {"encoding": "base64", "content": base64.b64encode(text.encode()).decode()})
+        self.reply(404, {"message": "unknown " + u.path})
+
+
+def start_fake_api():
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), FakeAPI)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return f"http://127.0.0.1:{srv.server_address[1]}"
+
+
+API_URL = ""
 
 
 def extract_check():
@@ -229,12 +321,114 @@ R9_NOTICES = [
 ]
 
 
+
+def pin(sha, comment, with_=RELEASE_WITH):
+    """A release-oci caller pinned at `sha`, whose trailing version comment is `comment`."""
+    return f"on:\n  push:\njobs:\n  j0:\n    uses: {RO}@{sha} # {comment}\n{with_}"
+
+
+NO_IC = "    permissions:\n      contents: read\n      packages: write\n"
+
+
+def release_at(commit, text, comment, with_=RELEASE_WITH):
+    return lambda r: (serve(RO_FILE, commit, text), write(r, ".github/workflows/release-oci.yaml", pin(commit, comment, with_)))
+
+
+SEC = ".github/workflows/security.yml"
+SEC_NEED = callee(scan_level={"required": "true", "type": "string"})
+SEC_SOFT = callee(scan_level={"required": "true", "default": "high", "type": "string"})
+A, B = "a" * 40, "b" * 40
+
+
+def security_at(commit, text):
+    return lambda r: (serve(SEC, commit, text), write(r, ".github/workflows/security.yml", workflow(USES["security"]).replace(SHA, commit)))
+
+
+# index_channel is required of a caller only when the callee AT THE PINNED COMMIT declares it. The trailing
+# `# x.y.z` comment is never read: where it disagrees with the commit, the commit wins.
+CASES += [
+    ("R5 pinned at 2.1.0 whose trailing comment claims 1.0.1: the commit wins, index_channel is missing", "R5", NAME,
+     release_at(C210, V200, "1.0.1", NO_IC)),
+    ("R5 pinned at 2.0.0 without index_channel", "R5", NAME, release_at(C200, V200, "2.0.0", NO_IC)),
+    ("R10 caller omits an input its callee requires", "R10", NAME, security_at(A, SEC_NEED)),
+    ("R10 a second caller of the same callee omits it too, and is named", "R10", NAME, lambda r: (
+        security_at(A, SEC_NEED)(r),
+        write(r, ".github/workflows/second.yaml", workflow(USES["security"]).replace(SHA, A)))),
+]
+
+PASSES += [
+    ("R5 pinned at 1.0.1 (index_channel not declared) passes without it", NAME, release_at(C101, V101, "1.0.1", NO_IC)),
+    ("R5 pinned at 1.1.0 (index_channel not declared) passes without it", NAME, release_at(C110, V110, "1.1.0", NO_IC)),
+    ("R5 pinned at 2.0.0 with index_channel passes", NAME, release_at(C200, V200, "2.0.0")),
+    ("R5 the comment says 2.0.0 but the commit is 1.0.1: the commit wins, passes without index_channel", NAME,
+     release_at(C101, V101, "2.0.0", NO_IC)),
+    ("R10 a caller pinned where its callee does not yet require the input passes (a newer commit does)", NAME, lambda r: (
+        serve(SEC, B, SEC_NEED), security_at(A, BARE)(r))),
+    ("R10 required + default is optional", NAME, security_at(A, SEC_SOFT)),
+    ("R10 the required input is passed", NAME, lambda r: (
+        serve(SEC, A, SEC_NEED),
+        write(r, ".github/workflows/security.yml", workflow(USES["security"], "    with:\n      scan_level: ${{ vars.X }}\n").replace(SHA, A)))),
+    ("R10 a tag ref is peeled to its commit and the callee read there", NAME, lambda r: (
+        FIX["commits"].update({"9.9.9": A}), serve(SEC, A, BARE), serve(SEC, "f" * 40, SEC_NEED),
+        write(r, ".github/workflows/security.yml", workflow(USES["security"]).replace(SHA, "9.9.9")))),
+]
+
+# R10's output line is the denominator: what was examined, what could not be read, what was not examined,
+# and that the control probe ran. (case, mutation, substrings the output must contain)
+R10_OUT = [
+    ("a repository whose call sites require nothing at all passes, and the probe proves the parse path", lambda r: (
+        serve(RO_FILE, SHA, V101)),
+     ["5 remote `uses:` line(s) examined, 0 could not be read, 0 local ./ call(s) not examined",
+      "0 required input(s) found", "control probe passed (commit 7da11cb60cee)", "secrets are NOT checked",
+      "5 distinct callee fetch(es)"]),
+    ("a local ./ call is counted as not examined, never silently skipped", lambda r: write(
+        r, ".github/workflows/local.yaml", "on:\n  push:\njobs:\n  l:\n    uses: ./.github/workflows/lint.yaml\n"),
+     ["5 remote `uses:` line(s) examined", "1 local ./ call(s) not examined"]),
+    ("the conforming repository: required inputs found, probe passed", lambda r: None,
+     ["1 required input(s) found", "control probe passed (commit 7da11cb60cee)"]),
+]
+
+# VOID: the check could not read what it needed. Exit 2, never 0, and the line says it is not a pass.
+# (case, mutation, rules that must be reported, substrings the output must contain)
+VOIDS = [
+    ("a callee that cannot be read", lambda r: FIX["down"].add(SEC), ["R10"],
+     ["R10: VOID", "NOT a pass", "1 could not be read", "security.yml@" + SHA]),
+    ("a callee fetch that is rate limited", lambda r: FIX["commit_down"].add(SHA), ["R10", "R5"],
+     ["R10: VOID", "HTTP 403", "NOT a pass"]),
+    ("the control probe's callee no longer declares the required input", lambda r: serve(RO_FILE, PROBE_COMMIT, V101), ["R10"],
+     ["R10: VOID", "control probe FAILED", "did not declare required `index_channel`", "NOT a pass"]),
+    ("the control probe's own fetch fails", lambda r: FIX["commit_down"].add(PROBE_COMMIT), ["R10"],
+     ["R10: VOID", "control probe FAILED", "probe fetch/parse failed", "NOT a pass"]),
+    ("release-oci unreadable: R5 cannot decide index_channel, and says so beside R10", lambda r: FIX["down"].add(RO_FILE),
+     ["R10", "R5"], ["R10: VOID", "R5: .github/workflows/release-oci.yaml: cannot read release-oci"]),
+    ("zero remote `uses:` examined", lambda r: [os.remove(os.path.join(r, ".github/workflows", f)) for f in os.listdir(os.path.join(r, ".github/workflows"))],
+     ["R10", "R5", "R8"], ["R10: VOID", "no remote `uses:` line was examined", "NOT a pass"]),
+]
+
+# Rewrites of the check itself: each breaks one thing R10 depends on, and the case must notice.
+# (label, old text, new text, mutation of the tree, rules that must be reported, substrings in the output)
+BREAKS = [
+    ("the comparison is broken (never reports an omission): the falsifier fires first, VOID",
+     "return [n for n in required if n not in passed]", "return []", security_at(A, SEC_NEED),
+     ["R10"], ["R10: VOID", "the falsifier did not fire"]),
+    ("the callee is read at a fixed commit instead of the pinned one: the ref-aware pass case fails",
+     "contents/{file}?ref={commit}", "contents/{file}?ref=" + "b" * 40, lambda r: (serve(SEC, B, SEC_NEED), security_at(A, BARE)(r)),
+     ["R10"], ["omits required input `scan_level`"]),
+    ("a ref that is not peeled to a commit (the ref itself is used): a tag cannot be read",
+     'commit = api_get(f"repos/{owner}/{repo}/commits/{ref}").get("sha")', "commit = ref",
+     lambda r: (FIX["commits"].update({"9.9.9": A}), serve(SEC, A, BARE),
+                write(r, ".github/workflows/security.yml", workflow(USES["security"]).replace(SHA, "9.9.9"))),
+     ["R10"], ["VOID", "did not resolve to a commit sha"]),
+]
+
+
 def run(check, name, mutate):
     root = tempfile.mkdtemp()
     try:
+        reset_fixtures()
         conforming(root)
         mutate(root)
-        env = {"ROOT": root, "REPO_NAME": name, "PATH": os.environ["PATH"]}
+        env = {"ROOT": root, "REPO_NAME": name, "PATH": os.environ["PATH"], "GITHUB_API_URL": API_URL, "GH_TOKEN": "test"}
         if os.path.exists(os.path.join(root, API)):
             env["REPO_API"] = os.path.join(root, API)
         p = subprocess.run([sys.executable, "-I", "-c", check], env=env,
@@ -259,6 +453,8 @@ def warned_in(out):
 
 
 def main():
+    global API_URL
+    API_URL = start_fake_api()
     check = extract_check()
     bad = []
     for label, name, mutate in PASSES:
@@ -298,6 +494,27 @@ def main():
         print(f"{'ok  ' if ok else 'FAIL'} notices: {label} -> {got}")
         if not ok:
             bad.append(label); print(textwrap.indent(out, "      "))
+    for label, name_, mutate, subs in [(a, NAME, b, c) for a, b, c in R10_OUT]:
+        rc, out = run(check, name_, mutate)
+        ok = rc == 0 and all(x in out for x in subs)
+        print(f"{'ok  ' if ok else 'FAIL'} R10 output: {label}")
+        if not ok:
+            bad.append(label); print(textwrap.indent(out, "      "))
+    for label, mutate, rules, subs in VOIDS:
+        rc, out = run(check, NAME, mutate)
+        ok = rc in (1, 2) and rules_in(out) == sorted(rules) and all(x in out for x in subs) and \
+            (rc == 2 if sorted(rules) == ["R10"] else True) and "conforms to the repository standard" not in out
+        print(f"{'ok  ' if ok else 'FAIL'} VOID:     {label} -> exit {rc}, {rules_in(out)}")
+        if not ok:
+            bad.append(label); print(textwrap.indent(out, "      "))
+    for label, old, new, mutate, rules, subs in BREAKS:
+        if check.count(old) != 1:
+            bad.append(label); print(f"FAIL break not applicable ({old!r} found {check.count(old)}x): {label}"); continue
+        rc, out = run(check.replace(old, new), NAME, mutate)
+        ok = rc in (1, 2) and rules_in(out) == sorted(rules) and all(x in out for x in subs)
+        print(f"{'ok  ' if ok else 'FAIL'} broken:   {label} -> exit {rc}, {rules_in(out)}")
+        if not ok:
+            bad.append(label); print(textwrap.indent(out, "      "))
     # Each rule block, deleted, must let every case written for it pass.
     blocks = sorted(set(re.findall(r"# \[rule:(R\d+)\]", check)))
     for rule in blocks:
@@ -312,6 +529,18 @@ def main():
             # Without the block the case passes silently: no failure and, for an advisory rule, no warning.
             ok = rc == 0 and rule not in warned_in(out) and rule not in rules_in(out)
             print(f"{'ok  ' if ok else 'FAIL'} without block {rule}, '{label}' passes silently")
+            if not ok:
+                bad.append(f"without {rule}: {label}"); print(textwrap.indent(out, "      "))
+        for label, mutate, rules, subs in VOIDS if rule == "R10" else []:
+            rc, out = run(cut, NAME, mutate)
+            ok = "R10" not in rules_in(out) and "R10 required inputs" not in out
+            print(f"{'ok  ' if ok else 'FAIL'} without block {rule}, VOID '{label}' goes quiet")
+            if not ok:
+                bad.append(f"without {rule}: {label}"); print(textwrap.indent(out, "      "))
+        for label, mutate, subs in R10_OUT if rule == "R10" else []:
+            rc, out = run(cut, NAME, mutate)
+            ok = rc == 0 and "R10 required inputs" not in out
+            print(f"{'ok  ' if ok else 'FAIL'} without block {rule}, '{label}' prints no R10 line")
             if not ok:
                 bad.append(f"without {rule}: {label}"); print(textwrap.indent(out, "      "))
         for label, name, mutate in WARN_R5 if rule == "R5" else []:
@@ -330,7 +559,7 @@ def main():
     if bad:
         print(f"\n{len(bad)} expectation(s) failed")
         sys.exit(1)
-    print(f"\nall {len(PASSES) + len(CASES) + len(NO_R5) + len(WARN_R5) + len(R9_NOTICES)} cases and {len(blocks)} rule deletions hold")
+    print(f"\nall {len(PASSES) + len(CASES) + len(NO_R5) + len(WARN_R5) + len(R9_NOTICES) + len(R10_OUT) + len(VOIDS) + len(BREAKS)} cases and {len(blocks)} rule deletions hold")
 
 
 if __name__ == "__main__":
