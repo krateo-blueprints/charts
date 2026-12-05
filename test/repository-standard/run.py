@@ -41,6 +41,7 @@ DOCS = ["index.md", "overview.md", "configuration.md", "usage.md", "api.md", "ex
 RO = USES["release"][0]
 RO_REPO, RO_FILE = "krateo-platformops/.github", ".github/workflows/release-oci.yaml"
 C101, C110, C200, C210 = "1" * 40, "3" * 40, "4" * 40, "5" * 40
+C351 = "5da099340d33853b376b04f97f31dc27730fac41"  # release-oci 3.5.1, the pin of oasgen-provider's own caller
 PROBE_COMMIT = "7da11cb60cee5cbfc7d9e8c9328692807b43cefd"
 
 
@@ -60,6 +61,8 @@ V101 = callee(chart_version=OPT, app_version=OPT, oci_repo=OPT, chart_root=OPT)
 V110 = callee(chart_version=OPT, app_version=OPT, oci_repo=OPT, chart_root=OPT, dry_run=OPT, preflight_working_directory=OPT)
 V200 = callee(chart_version=OPT, app_version=OPT, oci_repo=OPT, chart_root=OPT, dry_run=OPT,
               index_channel={"required": "true", "type": "string"}, preflight_working_directory=OPT)
+# release-oci declares its token as an optional secret (required only in the steps, for a channel other than none).
+V200 = V200.replace("jobs:\n", "    secrets:\n      charts_publish_token:\n        required: false\n" + "jobs:\n", 1)
 BARE = "on:\n  workflow_call:\njobs:\n  x:\n    runs-on: ubuntu-latest\n"
 
 # What the fake GitHub API serves for the case being run: reset before each case, edited by `serve`.
@@ -68,7 +71,8 @@ FIX = {}
 
 def reset_fixtures():
     FIX.clear()
-    FIX.update(commits={}, files={(RO_FILE, PROBE_COMMIT): V200}, down=set(), commit_down=set())
+    FIX.update(commits={}, files={(RO_FILE, PROBE_COMMIT): V200}, down=set(), commit_down=set(),
+               commit_after={}, commit_hits={})
 
 
 def serve(path, commit, text):
@@ -99,6 +103,11 @@ class FakeAPI(http.server.BaseHTTPRequestHandler):
         m = re.fullmatch(r"/repos/([^/]+)/([^/]+)/commits/(.+)", u.path)
         if m:
             ref = urllib.parse.unquote(m.group(3))
+            if ref in FIX["commit_after"]:
+                # Served this many times, then rate limited: the first reader gets it, a later reader does not.
+                FIX["commit_hits"][ref] = FIX["commit_hits"].get(ref, 0) + 1
+                if FIX["commit_hits"][ref] > FIX["commit_after"][ref]:
+                    return self.reply(403, {"message": "API rate limit exceeded"})
             if ref in FIX["commit_down"]:
                 return self.reply(403, {"message": "API rate limit exceeded"})
             if ref in FIX["commits"]:
@@ -356,7 +365,36 @@ CASES += [
         write(r, ".github/workflows/second.yaml", workflow(USES["security"]).replace(SHA, A)))),
 ]
 
+def chan(value, secrets=""):
+    return "    permissions:\n      contents: read\n      packages: write\n" + secrets + f"    with:\n      index_channel: {value}\n"
+
+
+TOKEN = "    secrets:\n      charts_publish_token: ${{ secrets.CHARTS_PUBLISH_TOKEN }}\n"
+INHERIT = "    secrets: inherit\n"
+# R11: a channel other than `none` needs charts_publish_token (release-oci 2.0.0 onward, where index_channel exists).
+CASES += [
+    ("R11 a channel and no token", "R11", NAME, release_at(C200, V200, "2.0.0", chan("blueprints"))),
+    ("R11 a channel that is an expression is treated as not none, and no token", "R11", NAME,
+     release_at(C200, V200, "2.0.0", chan("${{ vars.CHANNEL }}"))),
+    ("R11 secrets present but not charts_publish_token", "R11", NAME,
+     release_at(C200, V200, "2.0.0", chan("operators", "    secrets:\n      other: x\n"))),
+]
+
 PASSES += [
+    ("R11 a channel and the token passes", NAME, release_at(C200, V200, "2.0.0", chan("blueprints", TOKEN))),
+    ("R11 a channel with `secrets: inherit` passes: Actions hands the callee every secret of the caller (explicit, not an accident)",
+     NAME, release_at(C200, V200, "2.0.0", chan("pages", INHERIT))),
+    ("R11 an expression channel with the token passes", NAME, release_at(C200, V200, "2.0.0", chan("${{ vars.CHANNEL }}", TOKEN))),
+    ("R11 `none` and no token passes", NAME, release_at(C200, V200, "2.0.0", chan("none"))),
+    ("R11 a quoted \"none\" and no token passes", NAME, release_at(C200, V200, "2.0.0", chan('"none"'))),
+    ("R11 pinned below 2.0.0 (index_channel not declared) is silent even with a channel and no token", NAME,
+     release_at(C101, V101, "1.0.1", chan("blueprints"))),
+    # The live negative control: krateo-platformops/oasgen-provider's own release-oci caller. SHA-pinned to
+    # release-oci 3.5.1, index_channel: none, and NO `secrets:` key at all. It must pass.
+    ("R11 oasgen-provider's shape: pinned to 3.5.1, index_channel none, no secrets key", NAME, release_at(
+        C351, V200, "krateo-platformops/.github 3.5.1",
+        "    permissions:\n      contents: read\n      packages: write\n    with:\n      chart_version: ${{ github.event.inputs.chart_version || '' }}\n"
+        "      dry_run: ${{ github.event.inputs.dry_run || 'false' }}\n      index_channel: none\n")),
     ("R5 pinned at 1.0.1 (index_channel not declared) passes without it", NAME, release_at(C101, V101, "1.0.1", NO_IC)),
     ("R5 pinned at 1.1.0 (index_channel not declared) passes without it", NAME, release_at(C110, V110, "1.1.0", NO_IC)),
     ("R5 pinned at 2.0.0 with index_channel passes", NAME, release_at(C200, V200, "2.0.0")),
@@ -379,7 +417,7 @@ R10_OUT = [
     ("a repository whose call sites require nothing at all passes, and the probe proves the parse path", lambda r: (
         serve(RO_FILE, SHA, V101)),
      ["5 remote `uses:` line(s) examined, 0 could not be read, 0 local ./ call(s) not examined",
-      "0 required input(s) found", "control probe passed (commit 7da11cb60cee)", "secrets are NOT checked",
+      "0 required input(s) found", "control probe passed (commit 7da11cb60cee)", "secrets are NOT checked here",
       "5 distinct callee fetch(es)"]),
     ("a local ./ call is counted as not examined, never silently skipped", lambda r: write(
         r, ".github/workflows/local.yaml", "on:\n  push:\njobs:\n  l:\n    uses: ./.github/workflows/lint.yaml\n"),
@@ -388,19 +426,46 @@ R10_OUT = [
      ["1 required input(s) found", "control probe passed (commit 7da11cb60cee)"]),
 ]
 
+# R11's output line is its denominator too. (case, mutation, exit code, substrings the output must contain)
+R11_OUT = [
+    ("an expression channel: counted as one, treated as not none, and the remediation carries the value decision",
+     release_at(C200, V200, "2.0.0", chan("${{ vars.CHANNEL }}")), 1,
+     ["R11 publish token: 1 release-oci call(s) whose callee declares index_channel, 1 with a channel (1 an expression, "
+      "treated as not `none`: the token is required)", "control probe passed (commit 7da11cb60cee)",
+      "Decide the value: either pass `charts_publish_token`",
+      "or set `index_channel: none` if this repo's charts are installed by the installer and never indexed"]),
+    ("a caller pinned below 2.0.0 is counted as not examined, so the silence has a denominator",
+     release_at(C101, V101, "1.0.1", chan("blueprints")), 0,
+     ["0 release-oci call(s) whose callee declares index_channel", "1 pinned where index_channel is not declared (not examined)",
+      "control probe passed (commit 7da11cb60cee)"]),
+    ("the conforming repository: one call, `none`", lambda r: None, 0,
+     ["1 release-oci call(s) whose callee declares index_channel, 0 with a channel", "1 `none`", "control probe passed"]),
+]
+
 # VOID: the check could not read what it needed. Exit 2, never 0, and the line says it is not a pass.
 # (case, mutation, rules that must be reported, substrings the output must contain)
 VOIDS = [
     ("a callee that cannot be read", lambda r: FIX["down"].add(SEC), ["R10"],
      ["R10: VOID", "NOT a pass", "1 could not be read", "security.yml@" + SHA]),
-    ("a callee fetch that is rate limited", lambda r: FIX["commit_down"].add(SHA), ["R10", "R5"],
+    ("a callee fetch that is rate limited", lambda r: FIX["commit_down"].add(SHA), ["R10", "R5", "R11"],
      ["R10: VOID", "HTTP 403", "NOT a pass"]),
-    ("the control probe's callee no longer declares the required input", lambda r: serve(RO_FILE, PROBE_COMMIT, V101), ["R10"],
+    ("the control probe's callee no longer declares the required input", lambda r: serve(RO_FILE, PROBE_COMMIT, V101), ["R10", "R11"],
      ["R10: VOID", "control probe FAILED", "did not declare required `index_channel`", "NOT a pass"]),
-    ("the control probe's own fetch fails", lambda r: FIX["commit_down"].add(PROBE_COMMIT), ["R10"],
+    ("the control probe's own fetch fails", lambda r: FIX["commit_down"].add(PROBE_COMMIT), ["R10", "R11"],
      ["R10: VOID", "control probe FAILED", "probe fetch/parse failed", "NOT a pass"]),
     ("release-oci unreadable: R5 cannot decide index_channel, and says so beside R10", lambda r: FIX["down"].add(RO_FILE),
-     ["R10", "R5"], ["R10: VOID", "R5: .github/workflows/release-oci.yaml: cannot read release-oci"]),
+     ["R10", "R5", "R11"], ["R10: VOID", "R5: .github/workflows/release-oci.yaml: cannot read release-oci"]),
+    ("R11's probe callee no longer declares charts_publish_token (R10's probe is unaffected)",
+     lambda r: serve(RO_FILE, PROBE_COMMIT, V200.replace("charts_publish_token", "other_token")), ["R11"],
+     ["R11: VOID", "control probe FAILED", "did not declare index_channel and secret `charts_publish_token`", "NOT a pass"]),
+    # The resolver is shared and cached. A caller pinned at the probe's own commit makes R5 fetch that exact
+    # callee first, so R10 and R11's call sites read it from the cache. The API then stops serving it (rate
+    # limit): R11's probe, which fetches under its own key, must fail on its own, and R10, which reads its
+    # probe from the cache, must not.
+    ("R11's probe fails on its own when the callee cannot be re-read, though the cache holds it for R5 and R10",
+     lambda r: (write(r, ".github/workflows/release-oci.yaml", pin(PROBE_COMMIT, "2.0.0")),
+                FIX["commit_after"].update({PROBE_COMMIT: 1})), ["R11"],
+     ["R11: VOID", "control probe FAILED", "probe fetch/parse failed: HTTP 403", "NOT a pass"]),
     ("zero remote `uses:` examined", lambda r: [os.remove(os.path.join(r, ".github/workflows", f)) for f in os.listdir(os.path.join(r, ".github/workflows"))],
      ["R10", "R5", "R8"], ["R10: VOID", "no remote `uses:` line was examined", "NOT a pass"]),
 ]
@@ -411,6 +476,12 @@ BREAKS = [
     ("the comparison is broken (never reports an omission): the falsifier fires first, VOID",
      "return [n for n in required if n not in passed]", "return []", security_at(A, SEC_NEED),
      ["R10"], ["R10: VOID", "the falsifier did not fire"]),
+    ("R11: the token check removed (a caller with a channel and no token is never flagged): the falsifier fires first, VOID",
+     'return isinstance(secrets_block, dict) and R11_SECRET in secrets_block', "return True",
+     release_at(C200, V200, "2.0.0", chan("blueprints")), ["R11"], ["R11: VOID", "the falsifier did not fire"]),
+    ("R11: the `none` exemption removed (every caller without a token is flagged): the falsifier fires first, VOID",
+     'ch is not None and ch != "none" and not', "ch is not None and not",
+     release_at(C200, V200, "2.0.0", chan("none")), ["R11"], ["R11: VOID", "the falsifier did not fire"]),
     ("the callee is read at a fixed commit instead of the pinned one: the ref-aware pass case fails",
      "contents/{file}?ref={commit}", "contents/{file}?ref=" + "b" * 40, lambda r: (serve(SEC, B, SEC_NEED), security_at(A, BARE)(r)),
      ["R10"], ["omits required input `scan_level`"]),
@@ -500,6 +571,12 @@ def main():
         print(f"{'ok  ' if ok else 'FAIL'} R10 output: {label}")
         if not ok:
             bad.append(label); print(textwrap.indent(out, "      "))
+    for label, mutate, want_rc, subs in R11_OUT:
+        rc, out = run(check, NAME, mutate)
+        ok = rc == want_rc and all(x in out for x in subs)
+        print(f"{'ok  ' if ok else 'FAIL'} R11 output: {label}")
+        if not ok:
+            bad.append(label); print(textwrap.indent(out, "      "))
     for label, mutate, rules, subs in VOIDS:
         rc, out = run(check, NAME, mutate)
         ok = rc in (1, 2) and rules_in(out) == sorted(rules) and all(x in out for x in subs) and \
@@ -513,6 +590,18 @@ def main():
         rc, out = run(check.replace(old, new), NAME, mutate)
         ok = rc in (1, 2) and rules_in(out) == sorted(rules) and all(x in out for x in subs)
         print(f"{'ok  ' if ok else 'FAIL'} broken:   {label} -> exit {rc}, {rules_in(out)}")
+        if not ok:
+            bad.append(label); print(textwrap.indent(out, "      "))
+    # The independence case must be able to tell: with R11's probe reading the shared cache (fresh=True
+    # removed), the same tree lets R11 pass quietly, so the probe's own key is what makes it fail.
+    label = "R11: probe on the shared cache would pass the independence tree quietly (so the case discriminates)"
+    if check.count("*R11_PROBE, fresh=True)") != 2:
+        bad.append(label); print("FAIL mutation not applicable: " + label)
+    else:
+        indep = [v for v in VOIDS if v[0].startswith("R11's probe fails on its own")][0]
+        rc, out = run(check.replace("*R11_PROBE, fresh=True)", "*R11_PROBE)"), NAME, indep[1])
+        ok = rc == 0 and "R11" not in rules_in(out) and "control probe passed" in out
+        print(f"{'ok  ' if ok else 'FAIL'} sensitive: {label}")
         if not ok:
             bad.append(label); print(textwrap.indent(out, "      "))
     # Each rule block, deleted, must let every case written for it pass.
@@ -531,9 +620,9 @@ def main():
             print(f"{'ok  ' if ok else 'FAIL'} without block {rule}, '{label}' passes silently")
             if not ok:
                 bad.append(f"without {rule}: {label}"); print(textwrap.indent(out, "      "))
-        for label, mutate, rules, subs in VOIDS if rule == "R10" else []:
+        for label, mutate, rules, subs in [v for v in VOIDS if rule in ("R10", "R11") and rule in v[2]]:
             rc, out = run(cut, NAME, mutate)
-            ok = "R10" not in rules_in(out) and "R10 required inputs" not in out
+            ok = rule not in rules_in(out) and f"{rule} required inputs" not in out and f"{rule} publish token" not in out
             print(f"{'ok  ' if ok else 'FAIL'} without block {rule}, VOID '{label}' goes quiet")
             if not ok:
                 bad.append(f"without {rule}: {label}"); print(textwrap.indent(out, "      "))
@@ -541,6 +630,12 @@ def main():
             rc, out = run(cut, NAME, mutate)
             ok = rc == 0 and "R10 required inputs" not in out
             print(f"{'ok  ' if ok else 'FAIL'} without block {rule}, '{label}' prints no R10 line")
+            if not ok:
+                bad.append(f"without {rule}: {label}"); print(textwrap.indent(out, "      "))
+        for label, mutate, want_rc, subs in R11_OUT if rule == "R11" else []:
+            rc, out = run(cut, NAME, mutate)
+            ok = "R11 publish token" not in out and "R11" not in rules_in(out)
+            print(f"{'ok  ' if ok else 'FAIL'} without block {rule}, '{label}' prints no R11 line")
             if not ok:
                 bad.append(f"without {rule}: {label}"); print(textwrap.indent(out, "      "))
         for label, name, mutate in WARN_R5 if rule == "R5" else []:
@@ -559,7 +654,7 @@ def main():
     if bad:
         print(f"\n{len(bad)} expectation(s) failed")
         sys.exit(1)
-    print(f"\nall {len(PASSES) + len(CASES) + len(NO_R5) + len(WARN_R5) + len(R9_NOTICES) + len(R10_OUT) + len(VOIDS) + len(BREAKS)} cases and {len(blocks)} rule deletions hold")
+    print(f"\nall {len(PASSES) + len(CASES) + len(NO_R5) + len(WARN_R5) + len(R9_NOTICES) + len(R10_OUT) + len(R11_OUT) + len(VOIDS) + len(BREAKS) + 1} cases and {len(blocks)} rule deletions hold")
 
 
 if __name__ == "__main__":

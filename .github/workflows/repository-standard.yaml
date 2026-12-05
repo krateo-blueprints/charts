@@ -163,10 +163,13 @@ jobs:
               return [n for n, s in inputs.items() if s.get("required") is True and "default" not in s]
 
           _callees = {}
+          _texts = {}
 
-          def callee_inputs(owner, repo, file, ref):
+          def callee_inputs(owner, repo, file, ref, fresh=False):
               # -> (commit, {name: spec}); raises FetchError. Cached per (repo, file, ref), failures included.
-              key = (f"{owner}/{repo}", file, ref)
+              # `fresh` gives a control probe its OWN cache key, so it is fetched again and can fail on its own
+              # even when another rule has already cached (or failed to cache) the same callee.
+              key = (f"{owner}/{repo}", file, ref) + (("probe",) if fresh else ())
               if key not in _callees:
                   try:
                       commit = api_get(f"repos/{owner}/{repo}/commits/{ref}").get("sha")
@@ -175,12 +178,23 @@ jobs:
                       doc = api_get(f"repos/{owner}/{repo}/contents/{file}?ref={commit}")
                       if doc.get("encoding") != "base64" or "content" not in doc:
                           raise FetchError(f"{owner}/{repo}/{file}@{commit} returned no base64 content")
-                      _callees[key] = (commit, declared_inputs(base64.b64decode(doc["content"]).decode("utf-8")))
+                      _texts[key] = base64.b64decode(doc["content"]).decode("utf-8")
+                      _callees[key] = (commit, declared_inputs(_texts[key]))
                   except (FetchError, ValueError) as e:
                       _callees[key] = e if isinstance(e, FetchError) else FetchError(str(e))
               if isinstance(_callees[key], Exception):
                   raise _callees[key]
               return _callees[key]
+
+          def callee_secret_names(owner, repo, file, ref, fresh=False):
+              # -> the names under on.workflow_call.secrets of the callee at that ref, from the text callee_inputs
+              # already fetched (same commit, same cache). Raises FetchError, as callee_inputs does.
+              callee_inputs(owner, repo, file, ref, fresh)
+              doc = yaml.safe_load(_texts[(f"{owner}/{repo}", file, ref) + (("probe",) if fresh else ())])
+              on = doc.get(True, doc.get("on")) if isinstance(doc, dict) else None
+              wc = on.get("workflow_call") if isinstance(on, dict) else None
+              sec = wc.get("secrets") if isinstance(wc, dict) else None
+              return sorted(str(k) for k in sec) if isinstance(sec, dict) else []
 
           voided = set()
 
@@ -355,7 +369,7 @@ jobs:
           # logs, no annotations, and only when the workflow fires (release-oci fires on a tag push, so the PR that
           # bumps the ref looks green). Deliberate choices, repeated in the output line:
           #   * `required: true` WITH a `default:` is optional.
-          #   * SECRETS ARE NOT CHECKED: charts_publish_token is required only when index_channel is not `none`,
+          #   * SECRETS ARE NOT CHECKED (R11 checks the one that matters): charts_publish_token is required only when index_channel is not `none`,
           #     a conditional that lives in the callee's steps, not its schema; half-encoding it would be worse
           #     than saying so.
           #   * `./` local calls are counted and reported as not examined (same repository: no ref to bump).
@@ -391,8 +405,8 @@ jobs:
                    "7da11cb60cee5cbfc7d9e8c9328692807b43cefd")  # 2.0.0
           PROBE_INPUT = "index_channel"
           OWNED_BY_R5 = (RO_PATH, "index_channel")
-          SECRETS_NOTE = ("secrets are NOT checked (charts_publish_token is required only when index_channel is not "
-                          "`none`, a conditional the schema cannot express)")
+          SECRETS_NOTE = ("secrets are NOT checked here (charts_publish_token is required only when index_channel is not "
+                          "`none`, a conditional the schema cannot express; R11 reads it)")
 
           def missing_inputs(required, with_block):
               passed = set(with_block) if isinstance(with_block, dict) else set()
@@ -474,6 +488,135 @@ jobs:
               if not r10_calls and not r10_unread:
                   void("R10", "no remote `uses:` line was examined, so nothing was checked. NOT a pass.")
           # [/rule:R10]
+
+          # [rule:R11]
+          # R11 publish token: a caller of release-oci whose callee AT THE PINNED COMMIT declares index_channel
+          # (2.0.0 onward) passes the `charts_publish_token` secret unless its `with.index_channel` is the literal
+          # `none`. R10 does not check secrets and R5 only checks that index_channel is present, so without this a
+          # caller can pass both and still be refused when the release runs.
+          # THE BASIS is the callee's documented contract, not an inference from its steps. In
+          # krateo-platformops/.github .github/workflows/release-oci.yaml at commit 7da11cb60cee (2.0.0),
+          # line 184, the secret's own description reads:
+          #     "CHARTS_PUBLISH_TOKEN, required for any index_channel but none. Checked for presence and shape
+          #      only, never used here."
+          # (the header says the same at line 134: "charts_publish_token: secrets.CHARTS_PUBLISH_TOKEN for any
+          # channel but none"; at 5da099340d33 (3.5.1) the description is line 425.) The steps then enforce it:
+          #   * line 183-185: secrets.charts_publish_token is declared `required: false`, so the schema accepts a
+          #     caller that omits it; the requirement is in the steps, which is why R10 cannot see it.
+          #   * line 201: the index-preflight job reads it as CHARTS_PUBLISH_TOKEN.
+          #   * line 210-213: `if [ "${INDEX_CHANNEL}" = none ]` then "no token needed", exit 0.
+          #   * line 224-227: otherwise `if [ -z "${CHARTS_PUBLISH_TOKEN}" ]` is an ::error and exit 1, "Nothing is
+          #     pushed". Line 228-231 refuses a token containing whitespace, which is shape and out of R11's reach.
+          # Deliberate choices, repeated in the output line:
+          #   * The channel is judged as written. `${{ ... }}` is not knowable here, so it is treated as NOT none
+          #     (the token is required) and counted separately.
+          #   * An absent index_channel is R5's finding; R11 does not report it a second time.
+          #   * `secrets: inherit` SATISFIES the requirement, on purpose and tested: GitHub Actions hands the
+          #     callee every secret of the caller, so CHARTS_PUBLISH_TOKEN reaches it if the repository or
+          #     organisation has it. R11 cannot see whether it does, only that the caller does not withhold it.
+          #   * The token is checked by NAME; whether it is non-empty or valid is
+          #     the callee's own preflight.
+          #   * A callee that does not declare index_channel (pinned below 2.0.0) is out of scope and silent; the
+          #     line counts them so the silence has a denominator.
+          # VOID (never a pass): PyYAML missing, the falsifier not firing, a callee that could not be read, or the
+          # control probe failing. The probe reads release-oci at a fixed COMMIT (not a tag, for R10's reason) and
+          # requires it to declare index_channel and the secret charts_publish_token. It is fetched under its OWN
+          # cache key (callee_inputs fresh=True), so it cannot pass merely because R5 or R10 cached the same
+          # callee, and a failure of it does not poison the entry the call sites read.
+          R11_PROBE = ("krateo-platformops", ".github", ".github/workflows/release-oci.yaml",
+                       "7da11cb60cee5cbfc7d9e8c9328692807b43cefd")  # 2.0.0, as R10's probe
+          R11_SECRET = "charts_publish_token"
+
+          def r11_channel(with_block):
+              # -> None when absent, else the value as written.
+              if not isinstance(with_block, dict) or with_block.get("index_channel") is None:
+                  return None
+              return str(with_block["index_channel"]).strip()
+
+          def r11_has_token(secrets_block):
+              if secrets_block == "inherit":
+                  return True
+              return isinstance(secrets_block, dict) and R11_SECRET in secrets_block
+
+          def r11_flagged(with_block, secrets_block):
+              ch = r11_channel(with_block)
+              return ch is not None and ch != "none" and not r11_has_token(secrets_block)
+
+          def r11_falsifier():
+              # A channel without the token must be flagged; `none` without it, a channel with it, and
+              # `secrets: inherit` must be spared; an expression counts as a channel.
+              return (r11_flagged({"index_channel": "blueprints"}, None)
+                      and r11_flagged({"index_channel": "${{ vars.C }}"}, {"other": 1})
+                      and not r11_flagged({"index_channel": "none"}, None)
+                      and not r11_flagged({"index_channel": "blueprints"}, {R11_SECRET: "x"})
+                      and not r11_flagged({"index_channel": "pages"}, "inherit"))
+
+          r11_scope = r11_none = r11_chan = r11_expr = r11_absent = r11_old = 0
+          r11_fails, r11_unread = [], []
+          if yaml is None:
+              void("R11", "PyYAML is not installed, so nothing was parsed. NOT a pass.")
+          elif not r11_falsifier():
+              void("R11", "the falsifier did not fire: a caller with a channel and no token was not flagged, so "
+                   "this comparison cannot detect one. NOT a pass.")
+          else:
+              try:
+                  _c, _ins = callee_inputs(*R11_PROBE, fresh=True)
+                  r11_probe_ok = "index_channel" in _ins and R11_SECRET in callee_secret_names(*R11_PROBE, fresh=True)
+                  r11_probe_detail = f"commit {_c[:12]}" if r11_probe_ok else f"callee at {_c[:12]} did not declare index_channel and secret `{R11_SECRET}`"
+              except FetchError as e:
+                  r11_probe_ok, r11_probe_detail = False, f"probe fetch/parse failed: {e}"
+              for fn, text in sorted(workflows.items()):
+                  try:
+                      doc = yaml.safe_load(text)
+                  except yaml.YAMLError as e:
+                      r11_unread.append(f".github/workflows/{fn}: cannot parse the caller: {e}")
+                      continue
+                  jobs = doc.get("jobs") if isinstance(doc, dict) else None
+                  for job, spec in (jobs.items() if isinstance(jobs, dict) else []):
+                      u = str(spec.get("uses") or "") if isinstance(spec, dict) else ""
+                      m = REMOTE_USES.match(u)
+                      if not m or f"{m.group(1)}/{m.group(2)}/{m.group(3)}" != RO_PATH:
+                          continue
+                      owner, repo, file, ref = m.groups()
+                      try:
+                          commit, ins = callee_inputs(owner, repo, file, ref)
+                      except FetchError as e:
+                          r11_unread.append(f".github/workflows/{fn}:{job}: {u}: {e}")
+                          continue
+                      if "index_channel" not in ins:
+                          r11_old += 1
+                          continue
+                      r11_scope += 1
+                      ch = r11_channel(spec.get("with"))
+                      if ch is None:
+                          r11_absent += 1
+                      elif ch == "none":
+                          r11_none += 1
+                      else:
+                          r11_chan += 1
+                          r11_expr += "${{" in ch
+                      if r11_flagged(spec.get("with"), spec.get("secrets")):
+                          r11_fails.append((fn, job, ch, commit))
+              print(f"  R11 publish token: {r11_scope} release-oci call(s) whose callee declares index_channel, "
+                    f"{r11_chan} with a channel ({r11_expr} an expression, treated as not `none`: the token is "
+                    f"required), {r11_none} `none`, {r11_absent} without index_channel (R5's); {r11_old} pinned where "
+                    f"index_channel is not declared (not examined); {len(r11_unread)} could not be read; control "
+                    f"probe {'passed' if r11_probe_ok else 'FAILED'} ({r11_probe_detail}); the token is checked by "
+                    f"name, not validity")
+              for fn, job, ch, commit in r11_fails:
+                  kind = "an expression (treated as not `none`)" if "${{" in ch else f"`{ch}`"
+                  fail("R11", f".github/workflows/{fn}:{job} calls release-oci with index_channel {kind} and passes no "
+                       f"`{R11_SECRET}` (callee commit {commit[:12]}); the release is refused before anything is pushed. "
+                       f"Decide the value: either pass `{R11_SECRET}` (under the job's `secrets:`, from the org secret "
+                       f"CHARTS_PUBLISH_TOKEN, or `secrets: inherit`), or set `index_channel: none` if this repo's charts "
+                       f"are installed by the installer and never indexed")
+              if not r11_probe_ok:
+                  void("R11", f"the control probe (krateo-platformops/.github release-oci.yaml at a fixed commit must "
+                       f"declare index_channel and the secret `{R11_SECRET}`) failed, so the fetch/parse path is not "
+                       f"trustworthy and no verdict is readable. NOT a pass.")
+              for x in r11_unread:
+                  void("R11", f"{x}. An unreadable callee cannot be called clean. NOT a pass.")
+          # [/rule:R11]
 
           for w in warnings:
               print(f"  {w}")
