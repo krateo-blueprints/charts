@@ -64,6 +64,9 @@ jobs:
       - name: The availability checks can fail, each for its own reason
         run: /tmp/venv/bin/python test/publish-chart/run-availability.py
 
+      - name: Every channel, pages included, writes only its own index
+        run: /tmp/venv/bin/python test/publish-chart/run-merge-index.py
+
   ownership-guard:
     runs-on: ubuntu-latest
     steps:
