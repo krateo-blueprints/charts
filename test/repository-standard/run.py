@@ -41,6 +41,7 @@ DOCS = ["index.md", "overview.md", "configuration.md", "usage.md", "api.md", "ex
 RO = USES["release"][0]
 RO_REPO, RO_FILE = "krateo-platformops/.github", ".github/workflows/release-oci.yaml"
 C101, C110, C200, C210 = "1" * 40, "3" * 40, "4" * 40, "5" * 40
+C380 = "6" * 40  # a release-oci 3.8.0-shaped callee (the real one is b963a32a7dc9)
 C351 = "5da099340d33853b376b04f97f31dc27730fac41"  # release-oci 3.5.1, the pin of oasgen-provider's own caller
 PROBE_COMMIT = "7da11cb60cee5cbfc7d9e8c9328692807b43cefd"
 
@@ -63,6 +64,16 @@ V200 = callee(chart_version=OPT, app_version=OPT, oci_repo=OPT, chart_root=OPT, 
               index_channel={"required": "true", "type": "string"}, preflight_working_directory=OPT)
 # release-oci declares its token as an optional secret (required only in the steps, for a channel other than none).
 V200 = V200.replace("jobs:\n", "    secrets:\n      charts_publish_token:\n        required: false\n" + "jobs:\n", 1)
+# release-oci's header prose names a source for the token, and it changed: CHARTS_PUBLISH_TOKEN at 2.0.0 and 3.5.1
+# (header line 134 / 354), PACKAGES_TOKEN at 3.8.0 (header line 409 and the worked example at 447, with "Do not
+# copy CHARTS_PUBLISH_TOKEN"). These excerpts are the callee's own wording, so the extraction is tested on it.
+H200 = ("#   2. call this workflow with index_channel (and charts_publish_token: secrets.CHARTS_PUBLISH_TOKEN for any\n"
+        "#      channel but none) and oci_repo set explicitly\n")
+H380 = ("#   2. call this workflow with index_channel (and charts_publish_token: secrets.PACKAGES_TOKEN for any\n"
+        "#      channel but none) and oci_repo set explicitly\n"
+        "#      The secret is PACKAGES_TOKEN, which exists in all three organisations. Do not copy CHARTS_PUBLISH_TOKEN\n"
+        "#      from an older caller: that secret is being deleted.\n"
+        "#                charts_publish_token: ${{ secrets.PACKAGES_TOKEN }}\n")
 BARE = "on:\n  workflow_call:\njobs:\n  x:\n    runs-on: ubuntu-latest\n"
 
 # What the fake GitHub API serves for the case being run: reset before each case, edited by `serve`.
@@ -426,6 +437,7 @@ R10_OUT = [
      ["1 required input(s) found", "control probe passed (commit 7da11cb60cee)"]),
 ]
 
+R11_RENAMED = V200.replace("charts_publish_token", "publish_token")
 # R11's output line is its denominator too. (case, mutation, exit code, substrings the output must contain)
 R11_OUT = [
     ("an expression channel: counted as one, treated as not none, and the remediation carries the value decision",
@@ -438,6 +450,16 @@ R11_OUT = [
      release_at(C101, V101, "1.0.1", chan("blueprints")), 0,
      ["0 release-oci call(s) whose callee declares index_channel", "1 pinned where index_channel is not declared (not examined)",
       "control probe passed (commit 7da11cb60cee)"]),
+    # The source secret is an org decision and release-oci only documents a convention in prose, which changed
+    # between versions (CHARTS_PUBLISH_TOKEN, later PACKAGES_TOKEN). The rule must not read or repeat it.
+    ("the remediation names the decision and the pinned header, and no org secret, at 2.0.0",
+     release_at(C200, H200 + V200, "2.0.0", chan("blueprints")), 1,
+     ["from the org secret your organisation designates for chart index publishing; release-oci's header at "
+      + C200[:12] + " documents the current convention), or use `secrets: inherit`, or set `index_channel: none`"]),
+    ("the remediation names the decision and the pinned header, and no org secret, at 3.8.0",
+     release_at(C380, H380 + V200, "3.8.0", chan("blueprints")), 1,
+     ["from the org secret your organisation designates for chart index publishing; release-oci's header at "
+      + C380[:12] + " documents the current convention), or use `secrets: inherit`"]),
     ("the conforming repository: one call, `none`", lambda r: None, 0,
      ["1 release-oci call(s) whose callee declares index_channel, 0 with a channel", "1 `none`", "control probe passed"]),
 ]
@@ -466,6 +488,15 @@ VOIDS = [
      lambda r: (write(r, ".github/workflows/release-oci.yaml", pin(PROBE_COMMIT, "2.0.0")),
                 FIX["commit_after"].update({PROBE_COMMIT: 1})), ["R11"],
      ["R11: VOID", "control probe FAILED", "probe fetch/parse failed: HTTP 403", "NOT a pass"]),
+    # The input name is assumed for every caller, so a callee that stops declaring it (a rename) cannot be judged:
+    # VOID, never a fail and never a pass, even for a caller with a channel and no token.
+    ("a callee at the pinned commit declares no secret named charts_publish_token: the contract changed",
+     release_at(C200, R11_RENAMED, "2.0.0", chan("blueprints")), ["R11"],
+     ["R11: VOID", "declares secrets ['publish_token'], not `charts_publish_token`", "the callee's secret contract changed",
+      "1 whose callee no longer declares `charts_publish_token` (VOID)", "NOT a pass"]),
+    ("the same renamed callee for a `none` caller is VOID too: R11 cannot judge a contract it does not know",
+     release_at(C200, R11_RENAMED, "2.0.0", chan("none")), ["R11"],
+     ["R11: VOID", "the callee's secret contract changed", "NOT a pass"]),
     ("zero remote `uses:` examined", lambda r: [os.remove(os.path.join(r, ".github/workflows", f)) for f in os.listdir(os.path.join(r, ".github/workflows"))],
      ["R10", "R5", "R8"], ["R10: VOID", "no remote `uses:` line was examined", "NOT a pass"]),
 ]
@@ -523,6 +554,14 @@ def warned_in(out):
     return sorted(set(re.findall(r"^\s+(R\d+):.*\(advisory\)$", out, re.M)))
 
 
+def no_org_secret(wf, doc):
+    block = re.search(r"# \[rule:R11\].*?# \[/rule:R11\]", wf, re.S)
+    entry = re.search(r"\*\*R11[. (].*?(?=\n### |\n## )", doc, re.S)
+    i = doc.find("other than `none` passes")
+    texts = (block.group(0) if block else "", entry.group(0) if entry else "", doc[i:i + 300] if i >= 0 else "")
+    return bool(block and entry and i >= 0) and not any(n in t for t in texts for n in ("CHARTS_PUBLISH_TOKEN", "PACKAGES_TOKEN"))
+
+
 def main():
     global API_URL
     API_URL = start_fake_api()
@@ -573,7 +612,9 @@ def main():
             bad.append(label); print(textwrap.indent(out, "      "))
     for label, mutate, want_rc, subs in R11_OUT:
         rc, out = run(check, NAME, mutate)
-        ok = rc == want_rc and all(x in out for x in subs)
+        r11_line = [l for l in out.splitlines() if l.lstrip().startswith("R11:")]
+        ok = rc == want_rc and all(x in out for x in subs) and \
+            not any(n in l for l in r11_line for n in ("CHARTS_PUBLISH_TOKEN", "PACKAGES_TOKEN"))
         print(f"{'ok  ' if ok else 'FAIL'} R11 output: {label}")
         if not ok:
             bad.append(label); print(textwrap.indent(out, "      "))
@@ -604,6 +645,30 @@ def main():
         print(f"{'ok  ' if ok else 'FAIL'} sensitive: {label}")
         if not ok:
             bad.append(label); print(textwrap.indent(out, "      "))
+    # No org secret name appears anywhere in R11's block (comments, messages) or its REPOSITORY.md entry: which
+    # secret feeds the input is an organisation decision, and a name written here would go stale like a message.
+    wf = open(WF).read()
+    doc = open(os.path.join(HERE, "..", "..", "REPOSITORY.md")).read()
+    label = "R11's rule block and REPOSITORY.md entry name no org secret"
+    ok = no_org_secret(wf, doc)
+    print(f"{'ok  ' if ok else 'FAIL'} text: {label}")
+    if not ok:
+        bad.append(label)
+    # The text test must be able to fail: plant each name where it is forbidden and require it to be caught.
+    for what, name, w2, d2 in (
+        ("a comment inside R11's block", "PACKAGES_TOKEN",
+         wf.replace("# [rule:R11]\n", "# [rule:R11]\n          # source: PACKAGES_TOKEN\n", 1), doc),
+        ("R11's REPOSITORY.md entry", "CHARTS_PUBLISH_TOKEN", wf,
+         doc.replace("**R11. ", "**R11 (CHARTS_PUBLISH_TOKEN). ", 1)),
+        ("the REPOSITORY.md sentence on the channel table", "CHARTS_PUBLISH_TOKEN", wf,
+         doc.replace("other than `none` passes `charts_publish_token`", "other than `none` passes `charts_publish_token` (CHARTS_PUBLISH_TOKEN)", 1)),
+    ):
+        lab = f"text test catches {name} planted in {what}"
+        applied = (w2 != wf) or (d2 != doc)
+        ok = applied and not no_org_secret(w2, d2)
+        print(f"{'ok  ' if ok else 'FAIL'} mutation: {lab}")
+        if not ok:
+            bad.append(lab)
     # Each rule block, deleted, must let every case written for it pass.
     blocks = sorted(set(re.findall(r"# \[rule:(R\d+)\]", check)))
     for rule in blocks:
@@ -654,7 +719,7 @@ def main():
     if bad:
         print(f"\n{len(bad)} expectation(s) failed")
         sys.exit(1)
-    print(f"\nall {len(PASSES) + len(CASES) + len(NO_R5) + len(WARN_R5) + len(R9_NOTICES) + len(R10_OUT) + len(R11_OUT) + len(VOIDS) + len(BREAKS) + 1} cases and {len(blocks)} rule deletions hold")
+    print(f"\nall {len(PASSES) + len(CASES) + len(NO_R5) + len(WARN_R5) + len(R9_NOTICES) + len(R10_OUT) + len(R11_OUT) + len(VOIDS) + len(BREAKS) + 5} cases and {len(blocks)} rule deletions hold")
 
 
 if __name__ == "__main__":
