@@ -77,3 +77,6 @@ jobs:
 
       - name: A renamed repository keeps its names; another repository does not
         run: python3 -I test/publish-chart/run-ownership-guard.py
+
+      - name: The store step refuses a file name that is not <chart name>-<chart version>
+        run: bash test/publish-chart/run-store-name-check.sh

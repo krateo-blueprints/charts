@@ -226,8 +226,38 @@ jobs:
           }
           # [/canon]
           me="$(canon "$SRC")"
+          # [name-check] The release tag is the tarball's basename, and the ownership guard below
+          # trusts a release whose notes carry no `from <repo>@` line (see there). So the basename
+          # must be exactly `<chart name>-<chart version>` from the Chart.yaml inside the archive,
+          # with a valid chart name and a full SemVer 2.0 version. Test: test/publish-chart/run-store-name-check.sh,
+          # which sources this block from this file.
+          check_base() {
+            local base="$1" name="$2" version="$3" tgz="$4"
+            local name_re='^[a-z0-9]+(-[a-z0-9]+)*$'
+            local num='(0|[1-9][0-9]*)' pre='(0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*)'
+            local semver_re="^${num}\\.${num}\\.${num}(-${pre}(\\.${pre})*)?(\\+[0-9a-zA-Z-]+(\\.[0-9a-zA-Z-]+)*)?\$"
+            if ! [[ "$name" =~ $name_re ]]; then
+              echo "::error::${tgz}: Chart.yaml name '${name}' is not a valid chart name"; return 1
+            fi
+            if ! [[ "$version" =~ $semver_re ]]; then
+              echo "::error::${tgz}: Chart.yaml version '${version}' is not a SemVer 2.0 version"; return 1
+            fi
+            if [ "$base" != "${name}-${version}" ]; then
+              echo "::error::${tgz}: file name is not <chart name>-<chart version> (Chart.yaml says ${name}-${version})"; return 1
+            fi
+          }
+          # [/name-check]
           for tgz in dist/*.tgz; do
             base="$(basename "$tgz" .tgz)"
+            cname="$(tar -xzO --wildcards --no-wildcards-match-slash -f "$tgz" '*/Chart.yaml' | yq -r '.name // ""')"
+            cversion="$(tar -xzO --wildcards --no-wildcards-match-slash -f "$tgz" '*/Chart.yaml' | yq -r '.version // ""')"
+            check_base "$base" "$cname" "$cversion" "$tgz" || exit 1
+            # INVARIANT: every release that reaches the --clobber below has notes naming its owner.
+            # The only releases without a `from <repo>@` line are this repository's own pure-semver
+            # tags (1.9.2 ... 1.15.0), and `base` can never equal one of those: check_base requires
+            # `<non-empty chart name>-<version>`, which always contains a letter or digit before the
+            # hyphen. If check_base is weakened, an unannotated release becomes reachable and
+            # --clobber would replace its assets with no owner to refuse.
             if notes="$(gh release view "$base" --repo "$STORE" --json body --jq .body 2>/dev/null)"; then
               owner="$(sed -n 's/^from \([^@]*\)@.*/\1/p' <<< "$notes" | head -n1)"
               if [ -n "$owner" ] && [ "$(canon "$owner")" != "$me" ]; then
