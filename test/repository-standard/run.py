@@ -41,7 +41,7 @@ DOCS = ["index.md", "overview.md", "configuration.md", "usage.md", "api.md", "ex
 RO = USES["release"][0]
 RO_REPO, RO_FILE = "krateo-platformops/.github", ".github/workflows/release-oci.yaml"
 C101, C110, C200, C210 = "1" * 40, "3" * 40, "4" * 40, "5" * 40
-PROBE_COMMIT = "2" * 40
+PROBE_COMMIT = "7da11cb60cee5cbfc7d9e8c9328692807b43cefd"
 
 
 def callee(**inputs):
@@ -68,7 +68,7 @@ FIX = {}
 
 def reset_fixtures():
     FIX.clear()
-    FIX.update(commits={"2.0.0": PROBE_COMMIT}, files={(RO_FILE, PROBE_COMMIT): V200}, down=set(), commit_down=set())
+    FIX.update(commits={}, files={(RO_FILE, PROBE_COMMIT): V200}, down=set(), commit_down=set())
 
 
 def serve(path, commit, text):
@@ -379,13 +379,13 @@ R10_OUT = [
     ("a repository whose call sites require nothing at all passes, and the probe proves the parse path", lambda r: (
         serve(RO_FILE, SHA, V101)),
      ["5 remote `uses:` line(s) examined, 0 could not be read, 0 local ./ call(s) not examined",
-      "0 required input(s) found", "control probe passed (commit 222222222222)", "secrets are NOT checked",
+      "0 required input(s) found", "control probe passed (commit 7da11cb60cee)", "secrets are NOT checked",
       "5 distinct callee fetch(es)"]),
     ("a local ./ call is counted as not examined, never silently skipped", lambda r: write(
         r, ".github/workflows/local.yaml", "on:\n  push:\njobs:\n  l:\n    uses: ./.github/workflows/lint.yaml\n"),
      ["5 remote `uses:` line(s) examined", "1 local ./ call(s) not examined"]),
     ("the conforming repository: required inputs found, probe passed", lambda r: None,
-     ["1 required input(s) found", "control probe passed (commit 222222222222)"]),
+     ["1 required input(s) found", "control probe passed (commit 7da11cb60cee)"]),
 ]
 
 # VOID: the check could not read what it needed. Exit 2, never 0, and the line says it is not a pass.
@@ -397,7 +397,7 @@ VOIDS = [
      ["R10: VOID", "HTTP 403", "NOT a pass"]),
     ("the control probe's callee no longer declares the required input", lambda r: serve(RO_FILE, PROBE_COMMIT, V101), ["R10"],
      ["R10: VOID", "control probe FAILED", "did not declare required `index_channel`", "NOT a pass"]),
-    ("the control probe's own fetch fails", lambda r: FIX["commits"].pop("2.0.0"), ["R10"],
+    ("the control probe's own fetch fails", lambda r: FIX["commit_down"].add(PROBE_COMMIT), ["R10"],
      ["R10: VOID", "control probe FAILED", "probe fetch/parse failed", "NOT a pass"]),
     ("release-oci unreadable: R5 cannot decide index_channel, and says so beside R10", lambda r: FIX["down"].add(RO_FILE),
      ["R10", "R5"], ["R10: VOID", "R5: .github/workflows/release-oci.yaml: cannot read release-oci"]),

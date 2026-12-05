@@ -361,13 +361,34 @@ jobs:
           #   * `./` local calls are counted and reported as not examined (same repository: no ref to bump).
           #   * release-oci's index_channel is R5's (R5 also demands it when it is declared optional), so R10
           #     does not report it a second time.
+          #   * A TAG-pinned `uses:` (@2.0.0, @main) IS resolved and judged, not reported as unexaminable. The org
+          #     pin rule (pinned-uses, called under R8) rejects a non-SHA ref on its own line; R10's job is only
+          #     "does the callee at the ref this line names get its required inputs", and answering that costs
+          #     nothing. Refusing to read would turn a pin-rule violation into a second, misleading VOID from
+          #     R10. So a tag-pinned repo can be clean under R10 and still fail under pinned-uses: two rules,
+          #     two questions, each correct about its own line.
           #   * Input NAMES are compared; an expression as the value still counts as passed.
           # VOID (never a pass): zero remote `uses:` examined, a callee that could not be read, or the CONTROL
           # PROBE failing. The probe is independent of the repository under test: it reads a fixed callee at a
           # fixed tag (krateo-platformops/.github release-oci.yaml @ 2.0.0, resolved to a commit) and requires
           # index_channel among its required inputs. It proves the fetch-and-parse path, so a repository whose
           # call sites require nothing is a legitimate pass.
-          PROBE = ("krateo-platformops", ".github", ".github/workflows/release-oci.yaml", "2.0.0")
+          # PINNED TO A COMMIT, NOT THE TAG `2.0.0`, and the rule being added here is why.
+          #
+          # A tag ref can be force-moved or deleted by anyone with write on krateo-platformops/.github.
+          # If `2.0.0` went away, callee_inputs would raise, r10_probe would return False, and R10 would
+          # VOID IN EVERY REPO THAT ADOPTS THIS RULE AT ONCE -- from a trigger in a repository these
+          # maintainers do not control. The direction is right (VOID, exit 2, never silently green), but
+          # the blast radius is the whole estate.
+          #
+          # That is the same defect R10 exists to prevent: correctness resting on a mutable ref. Leaving
+          # the probe on a tag would be the harness exempting itself from its own standard.
+          #
+          # 7da11cb6 is what refs/tags/2.0.0 resolved to on 2026-12-05 (tag object 8f6850f8, commit
+          # dated 2026-11-22). A commit cannot move. If the probe ever needs a newer release-oci,
+          # resolve the tag once and paste the commit -- do not put the tag back.
+          PROBE = ("krateo-platformops", ".github", ".github/workflows/release-oci.yaml",
+                   "7da11cb60cee5cbfc7d9e8c9328692807b43cefd")  # 2.0.0
           PROBE_INPUT = "index_channel"
           OWNED_BY_R5 = (RO_PATH, "index_channel")
           SECRETS_NOTE = ("secrets are NOT checked (charts_publish_token is required only when index_channel is not "
