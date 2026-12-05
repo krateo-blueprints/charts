@@ -54,6 +54,29 @@ No release reported any of this.
    - **`operators`:** every other chart, such as operators, KOGs without a CompositionDefinition,
      and helper or CRD charts.
 
+   **A page set must declare itself.** A chart that is a page set MUST carry
+   `annotations: krateo.io/kind: page-set` in its `Chart.yaml`, and it must ship a
+   CompositionDefinition and `values.schema.json` like any other pages chart: this publisher
+   defines a page set as exactly that, and nothing else (no name, no suffix) makes a chart one.
+   Its entry is written to `pages/index.yaml` on gh-pages, served at
+   `https://krateo-blueprints.github.io/charts/pages/index.yaml`; that file does not exist until
+   the first page set is published, and a made-up channel is likewise a 404.
+
+   A caller that lets release-oci derive the channel (`index_channel: auto`) gets this, in this
+   order, per chart:
+   1. no CompositionDefinition for the chart: `operators`, whatever its annotations say;
+   2. otherwise `krateo.io/kind: page-set`: `pages`;
+   3. otherwise: `blueprints`.
+   So the annotation is only read for a chart that has a CompositionDefinition. An annotated page
+   set without one is derived as `operators`, and a page set with a CompositionDefinition but
+   without the annotation is derived as `blueprints`, where the Marketplace lists it. A repository
+   that ships page sets must annotate them or set `index_channel: pages` explicitly; the
+   annotation is the thing to rely on with `auto`. The publisher's content gate refuses a chart
+   sent to a channel other than the one its content implies. The derivation is release-oci's own
+   behaviour in krateo-platformops/.github, not this repository's; its `derive: chart=<name>
+   channel=<channel> evidence=<no-cd|page-set|cd>` log lines and per-chart `{channel, evidence}`
+   output are the audit trail for what each chart was derived as.
+
    The publisher refuses a chart sent to any channel other than its own. The caller passes one
    `channel:` per call, and the publisher's refusal arrives after the GHCR push, so the caller's
    release must check each chart's channel itself, before pushing anything. A repository with
