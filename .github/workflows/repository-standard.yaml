@@ -43,10 +43,11 @@ jobs:
         env:
           REPO_NAME: ${{ inputs.repository || github.event.repository.name }}
           REPO_API: ${{ runner.temp }}/repo.json
+          GH_TOKEN: ${{ github.token }}
           ROOT: .
         run: |
           python3 -I - <<'PY'
-          import json, os, re, sys
+          import base64, json, os, re, sys, urllib.error, urllib.request
 
           ROOT = os.environ["ROOT"]
           NAME = os.environ["REPO_NAME"]
@@ -99,6 +100,94 @@ jobs:
 
           def calls(path):
               return re.search(rf"^\s*-?\s*uses:\s*['\"]?{re.escape(path)}@", alltext, re.M) is not None
+
+          # The callee resolver, SHARED by R5 and R10 (it is outside the rule blocks on purpose: deleting one rule
+          # must not take the other's resolver with it). A `uses: <owner>/<repo>/.github/workflows/<file>@<ref>` is
+          # judged against the callee AS IT IS AT THAT REF: the ref is resolved to a COMMIT through the commits
+          # API, which peels an annotated tag (a tag ref points at a tag object, and contents read there can fail
+          # or mislead), and the file is read at that commit. A caller pinned to an old version is therefore judged
+          # against the inputs that version declares, not the ones `main` declares today.
+          try:
+              import yaml
+          except ImportError:
+              yaml = None
+
+          GH_API = (os.environ.get("GITHUB_API_URL") or "https://api.github.com").rstrip("/")
+          RO_PATH = "krateo-platformops/.github/.github/workflows/release-oci.yaml"
+          REMOTE_USES = re.compile(r"^([^/\s]+)/([^/\s]+)/(\.github/workflows/[^@\s]+\.ya?ml)@(\S+)$")
+
+          class FetchError(Exception):
+              pass
+
+          def api_get(path):
+              # Any failure (404, 403/429 rate limit, network, bad JSON) is a FetchError, never an empty answer.
+              req = urllib.request.Request(f"{GH_API}/{path}", headers={
+                  "Accept": "application/vnd.github+json", "User-Agent": "repository-standard"})
+              tok = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+              if tok:
+                  req.add_header("Authorization", "Bearer " + tok)
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      return json.load(r)
+              except urllib.error.HTTPError as e:
+                  raise FetchError(f"HTTP {e.code} for {path}") from e
+              except (urllib.error.URLError, OSError, ValueError) as e:
+                  raise FetchError(f"{type(e).__name__} for {path}: {e}") from e
+
+          def declared_inputs(text):
+              # on.workflow_call.inputs of a callee: {name: spec}. `on:` parses as the boolean True under YAML 1.1.
+              # A bare `workflow_call:` (or `on: workflow_call`) is a callee with no inputs, not an unreadable one.
+              if yaml is None:
+                  raise FetchError("PyYAML is not installed")
+              try:
+                  doc = yaml.safe_load(text)
+              except yaml.YAMLError as e:
+                  raise FetchError(f"does not parse as YAML: {e}") from e
+              on = doc.get(True, doc.get("on")) if isinstance(doc, dict) else None
+              if isinstance(on, str):
+                  on = {on: None}
+              elif isinstance(on, list):
+                  on = {x: None for x in on}
+              if not isinstance(on, dict) or "workflow_call" not in on:
+                  raise FetchError("has no on.workflow_call")
+              wc = on["workflow_call"] or {}
+              ins = wc.get("inputs") if isinstance(wc, dict) else None
+              if ins is None:
+                  return {}
+              if not isinstance(ins, dict):
+                  raise FetchError("on.workflow_call.inputs is not a mapping")
+              return {str(k): (v if isinstance(v, dict) else {}) for k, v in ins.items()}
+
+          def required_names(inputs):
+              # `required: true` WITH a `default:` is effectively optional (the callee supplies a value).
+              return [n for n, s in inputs.items() if s.get("required") is True and "default" not in s]
+
+          _callees = {}
+
+          def callee_inputs(owner, repo, file, ref):
+              # -> (commit, {name: spec}); raises FetchError. Cached per (repo, file, ref), failures included.
+              key = (f"{owner}/{repo}", file, ref)
+              if key not in _callees:
+                  try:
+                      commit = api_get(f"repos/{owner}/{repo}/commits/{ref}").get("sha")
+                      if not commit or not re.fullmatch(r"[0-9a-f]{40}", commit):
+                          raise FetchError(f"{owner}/{repo}@{ref} did not resolve to a commit sha")
+                      doc = api_get(f"repos/{owner}/{repo}/contents/{file}?ref={commit}")
+                      if doc.get("encoding") != "base64" or "content" not in doc:
+                          raise FetchError(f"{owner}/{repo}/{file}@{commit} returned no base64 content")
+                      _callees[key] = (commit, declared_inputs(base64.b64decode(doc["content"]).decode("utf-8")))
+                  except (FetchError, ValueError) as e:
+                      _callees[key] = e if isinstance(e, FetchError) else FetchError(str(e))
+              if isinstance(_callees[key], Exception):
+                  raise _callees[key]
+              return _callees[key]
+
+          voided = set()
+
+          def void(rule, msg):
+              # A VOID is a failure that says so: the check could not read what it needed, which is NOT a pass.
+              errors.append(f"{rule}: VOID: {msg}")
+              voided.add(errors[-1])
 
           # [rule:R1]
           # R1 name: <vendor>-provider-kog, or <vendor>-operator-kog for a repository that wraps a
@@ -165,15 +254,25 @@ jobs:
           # Only a repository that ships a chart (charts, above, leaves out test and example fixtures) has a
           # release to check.
           if charts:
-              RO = "krateo-platformops/.github/.github/workflows/release-oci.yaml"
+              RO = RO_PATH
               if not calls(RO):
                   fail("R5", f"no workflow calls {RO}")
               else:
                   callers = [fn for fn, t in workflows.items()
                              if re.search(rf"^\s*-?\s*uses:\s*['\"]?{re.escape(RO)}@", t, re.M)]
                   for fn in callers:
-                      if not re.search(r"^\s*index_channel:[ \t]*\S", workflows[fn], re.M):
-                          fail("R5", f".github/workflows/{fn} calls release-oci without index_channel (2.0.0 and later require it)")
+                      # index_channel exists from release-oci 2.0.0, and a caller pinned earlier fails at startup
+                      # if it passes an input the callee does not declare. So it is required only when the callee
+                      # AT THE PINNED COMMIT declares it: the ref is read, never a trailing `# x.y.z` comment.
+                      declares = None
+                      for ref in re.findall(rf"^\s*-?\s*uses:\s*['\"]?{re.escape(RO)}@([^\s'\"#]+)", workflows[fn], re.M):
+                          try:
+                              commit, ins = callee_inputs("krateo-platformops", ".github", ".github/workflows/release-oci.yaml", ref)
+                              declares = declares or ("index_channel" in ins and commit)
+                          except FetchError as e:
+                              fail("R5", f".github/workflows/{fn}: cannot read release-oci at {ref} ({e}), so whether it requires index_channel is unknown (R10 reports it as VOID)")
+                      if declares and not re.search(r"^\s*index_channel:[ \t]*\S", workflows[fn], re.M):
+                          fail("R5", f".github/workflows/{fn} calls release-oci without index_channel (the callee at the pinned commit {declares[:12]} declares it)")
                       if not re.search(r"^\s*packages:\s*write\b", workflows[fn], re.M):
                           fail("R5", f".github/workflows/{fn} calls release-oci without granting packages: write; the run would end at startup")
                       if re.search(r"^\s*workflow_dispatch\s*:", workflows[fn], re.M) and not re.search(r"^\s*chart_version:[ \t]*\S", workflows[fn], re.M):
@@ -250,12 +349,117 @@ jobs:
                       warn("R9", "the repository publishes charts and does not have enabled: " + ", ".join(off))
           # [/rule:R9]
 
+          # [rule:R10]
+          # R10 required inputs: a remote reusable-workflow call passes every input its callee REQUIRES, as the
+          # callee is at the commit the caller pins. A caller that omits one gets a startup_failure: 0 jobs, no
+          # logs, no annotations, and only when the workflow fires (release-oci fires on a tag push, so the PR that
+          # bumps the ref looks green). Deliberate choices, repeated in the output line:
+          #   * `required: true` WITH a `default:` is optional.
+          #   * SECRETS ARE NOT CHECKED: charts_publish_token is required only when index_channel is not `none`,
+          #     a conditional that lives in the callee's steps, not its schema; half-encoding it would be worse
+          #     than saying so.
+          #   * `./` local calls are counted and reported as not examined (same repository: no ref to bump).
+          #   * release-oci's index_channel is R5's (R5 also demands it when it is declared optional), so R10
+          #     does not report it a second time.
+          #   * Input NAMES are compared; an expression as the value still counts as passed.
+          # VOID (never a pass): zero remote `uses:` examined, a callee that could not be read, or the CONTROL
+          # PROBE failing. The probe is independent of the repository under test: it reads a fixed callee at a
+          # fixed tag (krateo-platformops/.github release-oci.yaml @ 2.0.0, resolved to a commit) and requires
+          # index_channel among its required inputs. It proves the fetch-and-parse path, so a repository whose
+          # call sites require nothing is a legitimate pass.
+          PROBE = ("krateo-platformops", ".github", ".github/workflows/release-oci.yaml", "2.0.0")
+          PROBE_INPUT = "index_channel"
+          OWNED_BY_R5 = (RO_PATH, "index_channel")
+          SECRETS_NOTE = ("secrets are NOT checked (charts_publish_token is required only when index_channel is not "
+                          "`none`, a conditional the schema cannot express)")
+
+          def missing_inputs(required, with_block):
+              passed = set(with_block) if isinstance(with_block, dict) else set()
+              return [n for n in required if n not in passed]
+
+          def r10_falsifier():
+              # The comparison must flag an omitted required input and spare a passed one and a defaulted one.
+              callee = ("on:\n  workflow_call:\n    inputs:\n      need:\n        required: true\n"
+                        "      soft:\n        required: true\n        default: x\n")
+              try:
+                  req = required_names(declared_inputs(callee))
+              except FetchError:
+                  return False
+              return (req == ["need"] and missing_inputs(req, {"soft": 1}) == ["need"]
+                      and missing_inputs(req, {"need": 1}) == [])
+
+          def r10_probe():
+              try:
+                  commit, ins = callee_inputs(*PROBE)
+              except FetchError as e:
+                  return False, f"probe fetch/parse failed: {e}"
+              if PROBE_INPUT not in required_names(ins):
+                  return False, f"probe callee at {commit[:12]} did not declare required `{PROBE_INPUT}`"
+              return True, f"commit {commit[:12]}"
+
+          r10_calls, r10_local, r10_unread, r10_keys = [], 0, [], set()
+          if yaml is None:
+              void("R10", "PyYAML is not installed, so nothing was parsed. NOT a pass.")
+          elif not r10_falsifier():
+              void("R10", "the falsifier did not fire: a caller omitting a known-required input was not flagged, so "
+                   "this comparison cannot detect one. NOT a pass.")
+          else:
+              for fn, text in workflows.items():
+                  try:
+                      doc = yaml.safe_load(text)
+                  except yaml.YAMLError as e:
+                      r10_unread.append(f".github/workflows/{fn}: cannot parse the caller: {e}")
+                      continue
+                  jobs = doc.get("jobs") if isinstance(doc, dict) else None
+                  for job, spec in (jobs.items() if isinstance(jobs, dict) else []):
+                      u = spec.get("uses") if isinstance(spec, dict) else None
+                      if not u:
+                          continue
+                      if str(u).startswith("./"):
+                          r10_local += 1
+                      else:
+                          r10_calls.append((fn, job, str(u), spec.get("with")))
+              probe_ok, probe_detail = r10_probe()
+              r10_fails, r10_required = [], 0
+              for fn, job, u, with_block in r10_calls:
+                  m = REMOTE_USES.match(u)
+                  if not m:
+                      r10_unread.append(f".github/workflows/{fn}:{job}: `{u}` is not owner/repo/.github/workflows/file@ref")
+                      continue
+                  owner, repo, file, ref = m.groups()
+                  try:
+                      commit, ins = callee_inputs(owner, repo, file, ref)
+                      r10_keys.add((owner, repo, file, ref))
+                  except FetchError as e:
+                      r10_unread.append(f".github/workflows/{fn}:{job}: {owner}/{repo}/{file}@{ref}: {e}")
+                      continue
+                  req = required_names(ins)
+                  r10_required += len(req)
+                  for name in missing_inputs(req, with_block):
+                      if (f"{owner}/{repo}/{file}", name) != OWNED_BY_R5:
+                          r10_fails.append(f".github/workflows/{fn}:{job}: {u} omits required input `{name}` (callee commit {commit[:12]})")
+              denom = (f"{len(r10_calls)} remote `uses:` line(s) examined, {len(r10_unread)} could not be read, "
+                       f"{r10_local} local ./ call(s) not examined; {len(r10_keys)} "
+                       f"distinct callee fetch(es); {r10_required} required input(s) found; control probe "
+                       f"{'passed' if probe_ok else 'FAILED'} ({probe_detail}); {SECRETS_NOTE}")
+              print(f"  R10 required inputs: {denom}")
+              for x in r10_fails:
+                  fail("R10", x + ". The run would end at startup; add the input under `with:`")
+              if not probe_ok:
+                  void("R10", f"the control probe (krateo-platformops/.github release-oci.yaml@2.0.0 must declare required "
+                       f"`{PROBE_INPUT}`) failed, so the fetch/parse path is not trustworthy and no verdict is readable. NOT a pass.")
+              for x in r10_unread:
+                  void("R10", f"{x}. An unreadable callee cannot be called clean. NOT a pass.")
+              if not r10_calls and not r10_unread:
+                  void("R10", "no remote `uses:` line was examined, so nothing was checked. NOT a pass.")
+          # [/rule:R10]
+
           for w in warnings:
               print(f"  {w}")
           if errors:
               print(f"{NAME}: {len(errors)} deviation(s) from the repository standard (REPOSITORY.md):")
               for e in errors:
                   print(f"  {e}")
-              sys.exit(1)
+              sys.exit(1 if any(e not in voided for e in errors) else 2)
           print(f"{NAME}: conforms to the repository standard.")
           PY
