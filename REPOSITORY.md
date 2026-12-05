@@ -238,6 +238,9 @@ default advice. R11 is VOID, never a pass, when the callee or its control probe 
 * A clean R10 together with a failing `pinned-uses` on a tag-pinned line is the designed split: R10 asks
   whether the callee at the ref the line names gets its inputs, and the pin rule asks whether the ref is a
   SHA. Report that line once, with both verdicts.
+* A clean R11 means the token is PASSED, not that it is valid: release-oci also refuses a token
+  containing whitespace (a shape check in its steps), which a caller-side rule cannot see. Read R11 green
+  as "present", never as "the publish will succeed".
 
 ## Checking a repository
 
