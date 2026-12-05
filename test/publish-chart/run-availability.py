@@ -54,6 +54,14 @@ HELM = r'''#!/usr/bin/env bash
 echo "helm $*" >> "$LOG"
 [ -z "${GH_TOKEN:-}" ] || { echo "a credential reached helm" >&2; exit 9; }
 [ "$2" != "${PULL_DOWN:-/none/}" ] || { echo "cannot pull $2" >&2; exit 1; }
+# A repo helm cannot read yet: the first FLAKY pulls fail (a counter in the run's own directory), or all of them.
+if [ -n "${UNREADABLE:-}" ] || [ -n "${FLAKY:-}" ]; then
+  n=$(cat "$LOG.pulls" 2>/dev/null || echo 0); echo $((n + 1)) > "$LOG.pulls"
+  if [ -n "${UNREADABLE:-}" ] || [ "$n" -lt "${FLAKY:-0}" ]; then
+    echo "Error: looks like \"$REPO_URL\" is not a valid chart repository or cannot be reached: failed to fetch $REPO_URL/index.yaml : 503 Service Unavailable" >&2; exit 1
+  fi
+fi
+[ -z "${ABSENT:-}" ] || { echo "Error: chart \"$2\" matching $4 not found in $REPO_URL index. (try 'helm repo update'): no chart version found for $2-$4" >&2; exit 1; }
 '''
 
 
@@ -96,6 +104,17 @@ CASES = [
 ]
 
 
+# The helm pull is retried only for a repo helm cannot read yet; the loop is bounded by PUBLISH_POLL_ATTEMPTS.
+# (what happens, environment, expected exit, what the step must say, what it must not say, mutation or None)
+PULL_CASES = [
+    ("helm cannot read the repo twice, then can", {"FLAKY": "2"}, 0, "can install all 2", "", ('unreadable="$out"; left+=("$nv")', 'echo "::error::helm pull failed"; exit 1')),
+    ("helm can never read the repo", {"UNREADABLE": "1", "PUBLISH_POLL_ATTEMPTS": "4"}, 1,
+     "repo index not readable by helm after 120s", "absent from", ('if [ -n "$unreadable" ]; then', "if false; then")),
+    ("the repo is readable but a chart is absent", {"ABSENT": "1", "PUBLISH_POLL_ATTEMPTS": "4"}, 1,
+     "chart alpha version 1.2.3 absent from a readable index", "not readable by helm", ("'not found|no chart version found|no chart name found'", "'zzz-never-matches'")),
+]
+
+
 def main():
     steps = {n: step(n) for n in (STORED, SERVED)}
     bad, ran = [], 0
@@ -122,6 +141,25 @@ def main():
             bad.append(f"{what}: failed without saying {says!r}\n{out}")
         if mrc != 0:
             bad.append(f"{what}: still fails without the line that catches it\n{mout}")
+    for what, env, want_rc, says, never, mut in PULL_CASES:
+        rc, out, log = run(steps[SERVED], env, CHARTS)
+        ran += 1
+        ok = rc == want_rc and says in out and (not never or never not in out)
+        # Fast failure: an absent chart is pulled once, not retried to the deadline.
+        if env.get("ABSENT"):
+            ok = ok and log.count("helm pull") == 1
+        print(f"  {'ok  ' if ok else 'FAIL'} {what}")
+        if not ok:
+            bad.append(f"{what}: exit {rc} (want {want_rc}), wanted {says!r}, never {never!r}\n{out}\n{log}")
+        old, new = mut
+        if steps[SERVED].count(old) != 1:
+            void(f"{what}: the text its mutation changes is in the step {steps[SERVED].count(old)} times, not once: {old}")
+        mrc, mout, mlog = run(steps[SERVED].replace(old, new), env, CHARTS)
+        ran += 1
+        # The mutant must stop behaving as the case demands: a different exit or a different message.
+        still = mrc == want_rc and says in mout and (not env.get("ABSENT") or mlog.count("helm pull") == 1)
+        if still:
+            bad.append(f"{what}: the mutant behaves the same, so the case cannot fail\n{mout}")
     # A stalled connection must end inside the attempt: every curl carries both timeouts, and a hanging server
     # makes the step report what is missing instead of running until the job times out.
     for n, says in ((STORED, "is not anonymously downloadable"), (SERVED, "still lacks: alpha=1.2.3 beta=4.5.6")):
