@@ -41,6 +41,7 @@ DOCS = ["index.md", "overview.md", "configuration.md", "usage.md", "api.md", "ex
 RO = USES["release"][0]
 RO_REPO, RO_FILE = "krateo-platformops/.github", ".github/workflows/release-oci.yaml"
 C101, C110, C200, C210 = "1" * 40, "3" * 40, "4" * 40, "5" * 40
+C380 = "6" * 40  # a release-oci 3.8.0-shaped callee (the real one is b963a32a7dc9)
 C351 = "5da099340d33853b376b04f97f31dc27730fac41"  # release-oci 3.5.1, the pin of oasgen-provider's own caller
 PROBE_COMMIT = "7da11cb60cee5cbfc7d9e8c9328692807b43cefd"
 
@@ -63,6 +64,18 @@ V200 = callee(chart_version=OPT, app_version=OPT, oci_repo=OPT, chart_root=OPT, 
               index_channel={"required": "true", "type": "string"}, preflight_working_directory=OPT)
 # release-oci declares its token as an optional secret (required only in the steps, for a channel other than none).
 V200 = V200.replace("jobs:\n", "    secrets:\n      charts_publish_token:\n        required: false\n" + "jobs:\n", 1)
+# release-oci's header names the source of the token, and it changed: CHARTS_PUBLISH_TOKEN at 2.0.0 and 3.5.1
+# (header line 134 / 354), PACKAGES_TOKEN at 3.8.0 (header line 409 and the worked example at 447, with "Do not
+# copy CHARTS_PUBLISH_TOKEN"). These excerpts are the callee's own wording, so the extraction is tested on it.
+H200 = ("#   2. call this workflow with index_channel (and charts_publish_token: secrets.CHARTS_PUBLISH_TOKEN for any\n"
+        "#      channel but none) and oci_repo set explicitly\n")
+H380 = ("#   2. call this workflow with index_channel (and charts_publish_token: secrets.PACKAGES_TOKEN for any\n"
+        "#      channel but none) and oci_repo set explicitly\n"
+        "#      The secret is PACKAGES_TOKEN, which exists in all three organisations. Do not copy CHARTS_PUBLISH_TOKEN\n"
+        "#      from an older caller: that secret is being deleted.\n"
+        "#                charts_publish_token: ${{ secrets.PACKAGES_TOKEN }}\n")
+H_AMBIG = H200 + "#   charts_publish_token: ${{ secrets.OTHER_TOKEN }}\n"
+H_PASSTHROUGH = "#   workflow_call passes charts_publish_token: ${{ secrets.charts_publish_token }} on\n"
 BARE = "on:\n  workflow_call:\njobs:\n  x:\n    runs-on: ubuntu-latest\n"
 
 # What the fake GitHub API serves for the case being run: reset before each case, edited by `serve`.
@@ -426,6 +439,7 @@ R10_OUT = [
      ["1 required input(s) found", "control probe passed (commit 7da11cb60cee)"]),
 ]
 
+R11_RENAMED = V200.replace("charts_publish_token", "publish_token")
 # R11's output line is its denominator too. (case, mutation, exit code, substrings the output must contain)
 R11_OUT = [
     ("an expression channel: counted as one, treated as not none, and the remediation carries the value decision",
@@ -438,6 +452,21 @@ R11_OUT = [
      release_at(C101, V101, "1.0.1", chan("blueprints")), 0,
      ["0 release-oci call(s) whose callee declares index_channel", "1 pinned where index_channel is not declared (not examined)",
       "control probe passed (commit 7da11cb60cee)"]),
+    ("remediation names the source secret the callee documents at 2.0.0",
+     release_at(C200, H200 + V200, "2.0.0", chan("blueprints")), 1,
+     ["from `secrets.CHARTS_PUBLISH_TOKEN`, the source release-oci documents at " + C200[:12]]),
+    ("remediation names the source secret the callee documents at 3.8.0, and never the old one",
+     release_at(C380, H380 + V200, "3.8.0", chan("blueprints")), 1,
+     ["from `secrets.PACKAGES_TOKEN`, the source release-oci documents at " + C380[:12]]),
+    ("no source in the callee's header: no secret is named, the text points at the pinned commit",
+     release_at(C200, V200, "2.0.0", chan("blueprints")), 1,
+     ["from the source secret release-oci documents at " + C200[:12]]),
+    ("two different sources in the header: none is guessed",
+     release_at(C200, H_AMBIG + V200, "2.0.0", chan("blueprints")), 1,
+     ["from the source secret release-oci documents at " + C200[:12]]),
+    ("a pass-through of its own input is not a source",
+     release_at(C200, H_PASSTHROUGH + V200, "2.0.0", chan("blueprints")), 1,
+     ["from the source secret release-oci documents at " + C200[:12]]),
     ("the conforming repository: one call, `none`", lambda r: None, 0,
      ["1 release-oci call(s) whose callee declares index_channel, 0 with a channel", "1 `none`", "control probe passed"]),
 ]
@@ -466,6 +495,15 @@ VOIDS = [
      lambda r: (write(r, ".github/workflows/release-oci.yaml", pin(PROBE_COMMIT, "2.0.0")),
                 FIX["commit_after"].update({PROBE_COMMIT: 1})), ["R11"],
      ["R11: VOID", "control probe FAILED", "probe fetch/parse failed: HTTP 403", "NOT a pass"]),
+    # The input name is assumed for every caller, so a callee that stops declaring it (a rename) cannot be judged:
+    # VOID, never a fail and never a pass, even for a caller with a channel and no token.
+    ("a callee at the pinned commit declares no secret named charts_publish_token: the contract changed",
+     release_at(C200, R11_RENAMED, "2.0.0", chan("blueprints")), ["R11"],
+     ["R11: VOID", "declares secrets ['publish_token'], not `charts_publish_token`", "the callee's secret contract changed",
+      "1 whose callee no longer declares `charts_publish_token` (VOID)", "NOT a pass"]),
+    ("the same renamed callee for a `none` caller is VOID too: R11 cannot judge a contract it does not know",
+     release_at(C200, R11_RENAMED, "2.0.0", chan("none")), ["R11"],
+     ["R11: VOID", "the callee's secret contract changed", "NOT a pass"]),
     ("zero remote `uses:` examined", lambda r: [os.remove(os.path.join(r, ".github/workflows", f)) for f in os.listdir(os.path.join(r, ".github/workflows"))],
      ["R10", "R5", "R8"], ["R10: VOID", "no remote `uses:` line was examined", "NOT a pass"]),
 ]

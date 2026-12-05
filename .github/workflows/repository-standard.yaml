@@ -507,12 +507,23 @@ jobs:
           #   * line 210-213: `if [ "${INDEX_CHANNEL}" = none ]` then "no token needed", exit 0.
           #   * line 224-227: otherwise `if [ -z "${CHARTS_PUBLISH_TOKEN}" ]` is an ::error and exit 1, "Nothing is
           #     pushed". Line 228-231 refuses a token containing whitespace, which is shape and out of R11's reach.
+          # The SAME contract at 3.8.0 (commit b963a32a7dc9), where the source of the secret changed: line 542-544
+          # declares `charts_publish_token` still `required: false`, with the description "A token with write
+          # access to the chart index registry (PACKAGES_TOKEN by convention). Required for any index_channel but
+          # none (auto included)."; the header, line 409-413, says "charts_publish_token: secrets.PACKAGES_TOKEN
+          # for any channel but none" and "Do not copy CHARTS_PUBLISH_TOKEN from an older caller"; the worked
+          # example at line 447 is `charts_publish_token: ${{ secrets.PACKAGES_TOKEN }}`; the steps keep the
+          # `none` exemption (line 656, 694). So the INPUT NAME is stable and the SOURCE SECRET is not: the
+          # remediation text takes the source from the callee's own header AT THE PINNED COMMIT
+          # (r11_source_secret) and names none when the header gives no single answer. It is never hard-coded.
           # Deliberate choices, repeated in the output line:
+          #   * A caller whose callee does not declare a secret named `charts_publish_token` at its pinned commit
+          #     (a rename) is VOID, "the callee's secret contract changed", never a fail and never a pass.
           #   * The channel is judged as written. `${{ ... }}` is not knowable here, so it is treated as NOT none
           #     (the token is required) and counted separately.
           #   * An absent index_channel is R5's finding; R11 does not report it a second time.
           #   * `secrets: inherit` SATISFIES the requirement, on purpose and tested: GitHub Actions hands the
-          #     callee every secret of the caller, so CHARTS_PUBLISH_TOKEN reaches it if the repository or
+          #     callee every secret of the caller, so the source secret reaches it if the repository or
           #     organisation has it. R11 cannot see whether it does, only that the caller does not withhold it.
           #   * The token is checked by NAME; whether it is non-empty or valid is
           #     the callee's own preflight.
@@ -526,6 +537,18 @@ jobs:
           R11_PROBE = ("krateo-platformops", ".github", ".github/workflows/release-oci.yaml",
                        "7da11cb60cee5cbfc7d9e8c9328692807b43cefd")  # 2.0.0, as R10's probe
           R11_SECRET = "charts_publish_token"
+
+          R11_EXAMPLE = re.compile(r"charts_publish_token:\s*(?:\$\{\{\s*)?secrets\.([A-Za-z_][A-Za-z0-9_]*)")
+
+          def r11_source_secret(owner, repo, file, ref):
+              # The secret the callee's own text, at the commit read, says to pass as charts_publish_token (its
+              # `charts_publish_token: secrets.X` / `${{ secrets.X }}` example): 2.0.0 and 3.5.1 say
+              # CHARTS_PUBLISH_TOKEN, 3.8.0 says PACKAGES_TOKEN. Exactly one distinct answer, else None. A
+              # pass-through of its own input (the lowercase secrets.charts_publish_token; the uppercase
+              # CHARTS_PUBLISH_TOKEN IS a real source name) is not a source.
+              found = {n for n in R11_EXAMPLE.findall(_texts[(f"{owner}/{repo}", file, ref)])
+                       if n != R11_SECRET}
+              return found.pop() if len(found) == 1 else None
 
           def r11_channel(with_block):
               # -> None when absent, else the value as written.
@@ -552,7 +575,7 @@ jobs:
                       and not r11_flagged({"index_channel": "pages"}, "inherit"))
 
           r11_scope = r11_none = r11_chan = r11_expr = r11_absent = r11_old = 0
-          r11_fails, r11_unread = [], []
+          r11_fails, r11_unread, r11_contract = [], [], []
           if yaml is None:
               void("R11", "PyYAML is not installed, so nothing was parsed. NOT a pass.")
           elif not r11_falsifier():
@@ -587,6 +610,15 @@ jobs:
                           r11_old += 1
                           continue
                       r11_scope += 1
+                      try:
+                          declared_secrets = callee_secret_names(owner, repo, file, ref)
+                      except FetchError as e:
+                          r11_unread.append(f".github/workflows/{fn}:{job}: {u}: {e}")
+                          continue
+                      if R11_SECRET not in declared_secrets:
+                          r11_contract.append(f".github/workflows/{fn}:{job}: {u} (callee commit {commit[:12]} "
+                                              f"declares secrets {declared_secrets or 'none'}, not `{R11_SECRET}`)")
+                          continue
                       ch = r11_channel(spec.get("with"))
                       if ch is None:
                           r11_absent += 1
@@ -596,24 +628,29 @@ jobs:
                           r11_chan += 1
                           r11_expr += "${{" in ch
                       if r11_flagged(spec.get("with"), spec.get("secrets")):
-                          r11_fails.append((fn, job, ch, commit))
+                          r11_fails.append((fn, job, ch, commit, r11_source_secret(owner, repo, file, ref)))
               print(f"  R11 publish token: {r11_scope} release-oci call(s) whose callee declares index_channel, "
                     f"{r11_chan} with a channel ({r11_expr} an expression, treated as not `none`: the token is "
                     f"required), {r11_none} `none`, {r11_absent} without index_channel (R5's); {r11_old} pinned where "
-                    f"index_channel is not declared (not examined); {len(r11_unread)} could not be read; control "
+                    f"index_channel is not declared (not examined); {len(r11_contract)} whose callee no longer declares "
+                    f"`{R11_SECRET}` (VOID); {len(r11_unread)} could not be read; control "
                     f"probe {'passed' if r11_probe_ok else 'FAILED'} ({r11_probe_detail}); the token is checked by "
                     f"name, not validity")
-              for fn, job, ch, commit in r11_fails:
+              for fn, job, ch, commit, src in r11_fails:
                   kind = "an expression (treated as not `none`)" if "${{" in ch else f"`{ch}`"
                   fail("R11", f".github/workflows/{fn}:{job} calls release-oci with index_channel {kind} and passes no "
                        f"`{R11_SECRET}` (callee commit {commit[:12]}); the release is refused before anything is pushed. "
-                       f"Decide the value: either pass `{R11_SECRET}` (under the job's `secrets:`, from the org secret "
-                       f"CHARTS_PUBLISH_TOKEN, or `secrets: inherit`), or set `index_channel: none` if this repo's charts "
+                       f"Decide the value: either pass `{R11_SECRET}` under the job's `secrets:` (" + 
+                       (f"from `secrets.{src}`, the source release-oci documents at {commit[:12]}" if src else
+                        f"from the source secret release-oci documents at {commit[:12]}") +
+                       f"; or use `secrets: inherit`), or set `index_channel: none` if this repo's charts "
                        f"are installed by the installer and never indexed")
               if not r11_probe_ok:
                   void("R11", f"the control probe (krateo-platformops/.github release-oci.yaml at a fixed commit must "
                        f"declare index_channel and the secret `{R11_SECRET}`) failed, so the fetch/parse path is not "
                        f"trustworthy and no verdict is readable. NOT a pass.")
+              for x in r11_contract:
+                  void("R11", f"{x}: the callee's secret contract changed; R11 can't judge this call. NOT a pass.")
               for x in r11_unread:
                   void("R11", f"{x}. An unreadable callee cannot be called clean. NOT a pass.")
           # [/rule:R11]
