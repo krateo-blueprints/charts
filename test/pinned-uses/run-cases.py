@@ -362,7 +362,11 @@ CASES += [
     ("Makefile recipe, tab", mk("\thelm push ./$(HELM_DIST_FOLDER)/kagent-$(VERSION).tgz $(HELM_REPO)/kagent/helm"), False, "Makefile:2: a bare `helm push` in a script", None),
     ("Makefile recipe, @", mk("\t@helm push x y"), False, "Makefile:2: a bare `helm push` in a script", None),
     ("Makefile recipe, -@ prefixes", mk("\t-@helm push x y"), False, "Makefile:2: a bare `helm push` in a script", None),
-    ("oras push, line continued", sc("          oras push \\"), False, "a bare `oras push` in a script", None),
+    ("oras push, line continued, .tgz on the next line", sc("          oras push \\", "            ghcr.io/x/charts/foo:1.0.0 \\", "            foo-1.0.0.tgz"), False, "hack/p.sh:1: a bare `oras push` in a script", None),
+    ("oras push, Helm media type on the continuation line", sc("oras push ghcr.io/x/charts/foo:1.0.0 \\", "  --config cfg.json:application/vnd.cncf.helm.config.v1+json \\", "  chart-data"), False, "hack/p.sh:1: a bare `oras push` in a script", None),
+    ("oras push of a chart, one line", sc("oras push ghcr.io/x/charts/foo:1.0.0 foo-1.0.0.tgz"), False, "a bare `oras push` in a script", None),
+    ("oras push of a non-chart artifact (verbatim, run block)", {"a.yaml": steps("- name: Publish the graph", "  run: |", "    oras push \\", "      --artifact-type application/vnd.krateo.graph.v1 \\", '      "${REF}:${DATE}" \\', "      krateo-graph.db:application/vnd.krateo.graph.sqlite3")}, True, "0 bare chart push(es)", "push-oras-chart-only"),
+    ("helm push is always a chart push, even with a .db argument", sc("helm push krateo-graph.db oci://r/p"), False, "a bare `helm push` in a script", None),
     ("push in a bash -c string", sc('bash -c "helm push a b"'), False, "a bare `helm push` in a script", "push-shell-c"),
     ("push in a sh -ec string", sc("sh -ec 'helm push a b'"), False, "a bare `helm push` in a script", "push-shell-c"),
     ("push in an eval string", sc('eval "helm push a b"'), False, "a bare `helm push` in a script", "push-eval"),
@@ -631,7 +635,7 @@ def main():
               "script-scan", "shebang-select", "agreement-check", "step-scope", "other-pin", "quote-mention",
               "phrase-required", "deictic-history", "tag-filter", "listing-control", "referent",
               "push-trailing-comment", "push-subst-bare", "push-subst-quoted", "push-shell-c", "push-eval", "push-prefix-commands",
-              "push-yaml-quoted-run", "push-self-reference")
+              "push-yaml-quoted-run", "push-self-reference", "push-oras-chart-only")
     for block in blocks:
         mutant = without(script, block)
         for case in CASES:

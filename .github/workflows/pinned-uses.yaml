@@ -74,10 +74,19 @@ name: pinned-uses
 #         (`echo "$(helm push a b)"` is a push); the script string of `sh -c`, `bash -c` (also dash, ksh, zsh,
 #         and `-lc`, `-ec`-style flags ending in c) and `eval`, which is read again by the same rules; and a
 #         YAML-quoted one-line `run: "helm push a b"`.
+#       Scope (decided by the owner): the rule governs publishing a CHART to a registry callers pull from.
+#       Out of scope are non-chart OCI artifacts (an `oras push` of an index, a database, an SBOM) and raw-API
+#       pushes to a throwaway test registry inside a test. `helm push` is always a chart push. An `oras push`
+#       is one only if its whole command, backslash-continuation lines joined, mentions a Helm media type
+#       (`application/vnd.cncf.helm`) or has an argument ending in `.tgz`; otherwise it is not a finding. A
+#       finding names the line where `oras push` starts. Tests that push a chart with helm still go through
+#       the chart-push action in locate mode: no test file or path is excluded here.
 #       Not read, so such a push passes: a quoted string that spans lines, since the check is per line;
 #       a push through a variable (`$HELM push`); `xargs helm push` and `find -exec helm push`, where the
-#       command follows a word that is not in the list above; and a prefix command's flag that takes a
-#       separate argument (`nice -n 10 helm push`, `sudo -u root helm push`).
+#       command follows a word that is not in the list above; a prefix command's flag that takes a
+#       separate argument (`nice -n 10 helm push`, `sudo -u root helm push`); an `oras push` of a chart whose
+#       file is a variable with no `.tgz` and no Helm media type in the command; and a push by `curl` or any
+#       other raw API client (the one known instance is a test's throwaway registry, out of scope).
 #     Self-reference: the rule's remedy is to push through the chart-push action, and that action's own
 #     implementation cannot route through itself. When CALLER (github.repository) is
 #     krateo-platformops/.github, in any case, the files under `.github/actions/chart-push/` are not findings;
@@ -88,9 +97,7 @@ name: pinned-uses
 #     a script the workflow runs pushed bare and passed 1.4.0), and every other file whose first line is
 #     a shell shebang (`^#!.*\b(ba|da|k|z)?sh\b`), extension or not (1.4.4: an extensionless
 #     hack/release-preflight with a bare push passed 1.4.3). A python shebang is not shell, so a .py, or a
-#     push through a variable (`$HELM push`), is not seen. The summary counts the scripts scanned. It cannot tell an `oras push` of a chart from
-#     one of another artifact, so it refuses both; a non-chart `oras push` is decided in
-#     PUBLISHING.md first.
+#     push through a variable (`$HELM push`), is not seen. The summary counts the scripts scanned.
 #
 # A repository with no workflow file at all fails: a check that read nothing has checked nothing.
 #
@@ -462,6 +469,27 @@ jobs:
               return scan(rest)
 
 
+          HELM_MEDIA_TYPE = "application/vnd.cncf.helm"
+
+
+          def push_kind(lines, i):
+              # "helm" or "oras" when lines[i] starts a chart push, else None. `helm push` is always a chart push.
+              # An `oras push` is one only when its whole command, backslash-continuation lines joined, names a
+              # Helm media type or has an argument ending in .tgz; an index, a database or an SBOM is not a chart.
+              kind = bare_push(lines[i])
+              # BEGIN push-oras-chart-only (a non-chart `oras push` is out of scope; test/pinned-uses/run-cases.py deletes this block)
+              if kind == "oras":
+                  command, k = lines[i], i
+                  while command.rstrip().endswith("\\") and k + 1 < len(lines):
+                      k += 1
+                      command = command.rstrip()[:-1] + " " + lines[k]
+                  args = [a.strip("'\"") for a in command.split()]
+                  if HELM_MEDIA_TYPE not in command and not any(a.endswith(".tgz") for a in args):
+                      return None
+              # END push-oras-chart-only
+              return kind
+
+
           for path in files:
               lines = open(path, encoding="utf-8").read().split("\n")
               # A reusable workflow (on: workflow_call): a caller that pins it freezes only its text, so what it calls
@@ -469,7 +497,7 @@ jobs:
               reusable = any(re.match(r"^\s*workflow_call\s*:", l) for l in lines)
               for n, line in enumerate(lines, 1):
                   # BEGIN bare-push (test/pinned-uses/run-cases.py deletes this block to prove its cases see it)
-                  bp = bare_push(line)
+                  bp = push_kind(lines, n - 1)
                   if bp:
                       pushes.append("%s:%d: a bare `%s push`; push charts through %s@<40-hex sha> # X.Y.Z, which survives GHCR's tag read-after-write race (PUBLISHING.md rule 14)" % (path, n, bp, CHART_PUSH_ACTION))
                   # END bare-push
@@ -609,8 +637,9 @@ jobs:
                   text = open(path, encoding="utf-8").read()
               except (UnicodeDecodeError, OSError):
                   continue
-              for n, line in enumerate(text.split("\n"), 1):
-                  bp = bare_push(line)
+              script_lines = text.split("\n")
+              for n in range(1, len(script_lines) + 1):
+                  bp = push_kind(script_lines, n - 1)
                   if bp:
                       pushes.append("%s:%d: a bare `%s push` in a script; run it through %s (locate mode: `bash \"${CHART_PUSH}\" <tgz> <oci repo>` with CHART_PUSH from the action's path output), which survives GHCR's tag read-after-write race (PUBLISHING.md rule 14)" % (path, n, bp, CHART_PUSH_ACTION))
           # END script-scan

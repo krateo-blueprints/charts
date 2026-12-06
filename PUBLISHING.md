@@ -602,8 +602,14 @@ No release reported any of this.
           scan of all 103 repositories found no `.py` that runs helm.
         - The summary line counts the scripts scanned, so "0 script(s)" shows when there was
           nothing to read.
-      - It can't tell an `oras push` of a chart from one of another artifact, so a non-chart
-        `oras push` is decided here first.
+      - **Scope (decided by the owner):** this rule governs publishing a chart to a registry that
+        callers pull from. Out of scope: (a) non-chart OCI artifacts, such as an `oras push` of an
+        index, a database or an SBOM; (b) raw-API pushes to a throwaway test registry inside a test.
+        A test that pushes a chart with helm still goes through the chart-push action in locate mode;
+        the checker has no test or path exclusion. To implement (a), `helm push` is always a chart
+        push, and an `oras push` is one only if its whole command (backslash-continuation lines
+        joined) mentions a Helm media type (`application/vnd.cncf.helm`) or has an argument ending in
+        `.tgz`; a finding names the line where `oras push` starts. A push by `curl` is not detected.
 
 15. **A chart's schema documents no default that values.yaml does not apply.** Krateo's
     core-provider generates a chart's CRD from `values.schema.json`, so a Composition gets the
