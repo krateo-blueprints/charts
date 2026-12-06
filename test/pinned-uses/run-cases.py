@@ -32,7 +32,7 @@ listing-control) are deleted like the others. The shebang selection (rule 14 in 
 bare push in an extensionless shell hook; a python shebang, extension or not, is not read, and a mutant that selects
 any shebang must refuse those python cases.
 
-1.4.5 changes rule 14's detection from "the words after whitespace or a quote" to the word pair outside comments and
+1.15.1 changes rule 14's detection from "the words after whitespace or a quote" to the word pair outside comments and
 quoted strings, wherever it stands (see the comment block in pinned-uses.yaml). The two lines measured on the org-wide audit of 2026-12-06 are cases (a quoted `die`
 message, and a trailing comment whose text holds `;`), with the estate's verbatim push forms and the shell forms
 (`bash -c`, `eval`, `$(...)`, backticks) and every wrapper (`xargs`, `parallel`, `flock`, `sudo -u`...). Blocks push-comment, push-trailing-comment,
@@ -322,7 +322,7 @@ CASES += [
 ]
 
 
-# 1.4.5: a push is the pair `helm push` / `oras push` in code, outside comments and quoted strings (see the rule-14
+# 1.15.1: a push is the pair `helm push` / `oras push` in code, outside comments and quoted strings (see the rule-14
 # comment in pinned-uses.yaml). Lines are given verbatim from the estate; a script carries them (a Makefile for a recipe).
 SELF = "krateo-platformops/.github"
 CHART_PUSH_SH = ".github/actions/chart-push/push.sh"

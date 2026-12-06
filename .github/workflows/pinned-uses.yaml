@@ -60,7 +60,7 @@ name: pinned-uses
 #   - no workflow pushes a chart bare. A line that runs `helm push` or `oras push` is refused: charts are
 #     pushed through that action, which survives GHCR's tag read-after-write race (sha256:<digest>:
 #     not found after an accepted PUT). A line is refused when the word pair `helm push` or `oras push` is in its
-#     CODE (1.4.5), wherever it stands: outside comments and outside quoted strings. Before 1.4.5 any occurrence
+#     CODE (1.15.1), wherever it stands: outside comments and outside quoted strings. Before 1.15.1 any occurrence
 #     after whitespace or a quote counted, so a message such as `die "helm push failed"` and a trailing comment
 #     such as `# helm push writes it as "_"` were refused.
 #       - quoted text is not code, and neither is a trailing comment: an unquoted `#` that begins a word (after
