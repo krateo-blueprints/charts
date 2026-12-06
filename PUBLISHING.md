@@ -567,11 +567,11 @@ No release reported any of this.
     - **No bare push:** a `helm push` or `oras push` in any workflow is refused. `pinned-uses.yaml`
       checks this beside rule 9, so every repository that already runs it from its lint is checked
       with no new job. It refuses every line that runs either command; a line that is a YAML or shell
-      comment is not a push. The check reads one line at a time, in shell terms (1.4.5):
+      comment is not a push. The check reads one line at a time, in shell terms (1.15.1):
       - **The rule in one sentence:** the word pair `helm push` or `oras push` in the code of a line,
         outside comments and quoted strings, wherever it stands, so every wrapper (`xargs`, `parallel`,
         `watch`, `flock`, `sudo -u x`, `find -exec`, `timeout`, `env`) is covered.
-      - **Prose is not a push** (before 1.4.5 it was refused): a pair inside quotes, such as
+      - **Prose is not a push** (before 1.15.1 it was refused): a pair inside quotes, such as
         `die "helm push failed"` or an `echo` message, and a trailing comment such as
         `# helm push writes it as "_"`. A `$(...)` or backtick substitution is code even inside double
         quotes, and so is the script string of `sh -c`, `bash -c` (dash, ksh, zsh, `-lc`, `-ec`),
