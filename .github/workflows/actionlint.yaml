@@ -1,0 +1,73 @@
+name: actionlint
+
+# Lints every workflow in .github/workflows/ with actionlint. GitHub evaluates every dollar-and-double-brace
+# expression anywhere inside a `run:` block, a shell comment or a Python string literal included, so one such
+# sequence in a comment makes the whole file an invalid workflow: no job starts, and the only sign is "This run
+# likely failed because of a workflow file issue". repository-standard.yaml was in that state from 2026-12-05 for 30
+# pushes to main, and every case suite passed because they run the extracted script outside GitHub's evaluation.
+#
+#   - workflows: every .github/workflows/*.y*ml passes actionlint (its shellcheck pass included).
+#   - fixture: test/actionlint/expression-in-run-comment.yaml, an expression in a run-block comment, must FAIL
+#     actionlint with the expression error, so the job is shown to see the defect it exists for.
+#
+# actionlint is installed from its release by version and sha256, the way a pinned tool is: a moved tag or a
+# replaced asset fails the checksum instead of running.
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/**
+      - test/actionlint/**
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/**
+      - test/actionlint/**
+
+permissions:
+  contents: read
+
+env:
+  ACTIONLINT_VERSION: 1.7.12
+  ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+
+jobs:
+  actionlint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install actionlint by version and checksum
+        run: |
+          set -euo pipefail
+          archive="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          curl -fsSL --retry 3 -o "${RUNNER_TEMP}/${archive}" "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/${archive}"
+          echo "${ACTIONLINT_SHA256}  ${RUNNER_TEMP}/${archive}" | sha256sum -c -
+          mkdir -p "${RUNNER_TEMP}/actionlint"
+          tar -xzf "${RUNNER_TEMP}/${archive}" -C "${RUNNER_TEMP}/actionlint" actionlint
+          echo "${RUNNER_TEMP}/actionlint" >> "${GITHUB_PATH}"
+
+      - name: Every workflow passes actionlint
+        run: |
+          set -euo pipefail
+          actionlint -version
+          shopt -s nullglob
+          files=(.github/workflows/*.yaml .github/workflows/*.yml)
+          [ "${#files[@]}" -gt 0 ] || { echo "::error::VOID: no workflow files found, so nothing was linted"; exit 2; }
+          actionlint -color "${files[@]}"
+          echo "${#files[@]} workflow file(s) pass actionlint"
+
+      - name: The fixture with an expression in a run-block comment fails
+        run: |
+          set -euo pipefail
+          if out="$(actionlint test/actionlint/expression-in-run-comment.yaml 2>&1)"; then
+            echo "::error::actionlint passed a workflow whose run block holds an expression in a comment, so this job would not catch the defect it exists for"
+            exit 1
+          fi
+          printf '%s\n' "${out}"
+          printf '%s\n' "${out}" | grep -q 'expression' || { echo "::error::actionlint failed the fixture, but not with an expression error"; exit 1; }
+          echo "the fixture fails actionlint, as it must"
