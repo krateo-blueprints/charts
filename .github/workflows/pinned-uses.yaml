@@ -59,25 +59,20 @@ name: pinned-uses
 #     It is never floated: it receives the caller's registry write credentials.
 #   - no workflow pushes a chart bare. A line that runs `helm push` or `oras push` is refused: charts are
 #     pushed through that action, which survives GHCR's tag read-after-write race (sha256:<digest>:
-#     not found after an accepted PUT). A line runs it when the two words are in COMMAND POSITION in shell
-#     terms (1.4.5; before it any occurrence after whitespace or a quote counted, so a message such as
-#     `die "helm push failed"` and a trailing comment such as `# helm push writes it as "_"` were refused):
-#       - command position is the start of the line (after indentation, a YAML `- ` item and `run:` key, and
-#         Make's `@`, `-`, `+` recipe prefixes in any order); after an unquoted `;`, `&&`, `||`, `|`, `&`,
-#         `(`, `)`, `$(`, a backtick or `{`; after the keywords `if`, `then`, `elif`, `else`, `while`,
-#         `until`, `do`, `!`, `time`; after the prefix commands `exec`, `command`, `sudo`, `nice`, `env`,
-#         `nohup`, `stdbuf`, `xargs` and `timeout <duration>`, past their options, including the ones that take a
-#         separate argument (`sudo -u root`, `nice -n 10`, `env -u NAME`, `xargs -n1`, `stdbuf -oL`); after
-#         `-exec` / `-execdir` of `find`; and after leading `VAR=value` assignments. A prefix command's option
-#         that is not in the grammar table is read as a flag, so the next word is a possible command: an
-#         unknown grammar fails toward flagging, never toward silence;
-#       - text inside single or double quotes is not a command, and neither is a trailing comment: an
-#         unquoted `#` that begins a word (at the start of the code or after whitespace) ends the code, while
-#         `${x#y}`, `$#` and `a#b` are not comments;
+#     not found after an accepted PUT). A line is refused when the word pair `helm push` or `oras push` is in its
+#     CODE (1.4.5), wherever it stands: outside comments and outside quoted strings. Before 1.4.5 any occurrence
+#     after whitespace or a quote counted, so a message such as `die "helm push failed"` and a trailing comment
+#     such as `# helm push writes it as "_"` were refused.
+#       - quoted text is not code, and neither is a trailing comment: an unquoted `#` that begins a word (after
+#         whitespace) ends the code, while `${x#y}`, `$#` and `a#b` are not comments;
 #       - three things inside quotes are code: a `$(...)` or backtick substitution, even in double quotes
 #         (`echo "$(helm push a b)"` is a push); the script string of `sh -c`, `bash -c` (also dash, ksh, zsh,
 #         and `-lc`, `-ec`-style flags ending in c) and `eval`, which is read again by the same rules; and a
-#         YAML-quoted one-line `run: "helm push a b"`.
+#         YAML-quoted one-line `run: "helm push a b"`;
+#       - position does not matter, so every wrapper is covered (`xargs`, `parallel`, `watch`, `flock`, `sudo -u x`,
+#         `find -exec`, `timeout 300`, `env -i`...). The consequence is accepted: UNQUOTED prose that names the
+#         pair, `echo helm push` or a YAML `name: helm push the chart`, is a finding. It fails toward flagging;
+#         quote the text.
 #       Scope (decided by the owner): the rule governs publishing a CHART to a registry callers pull from.
 #       Out of scope are non-chart OCI artifacts (an `oras push` of an index, a database, an SBOM) and raw-API
 #       pushes to a throwaway test registry inside a test. `helm push` is always a chart push. An `oras push`
@@ -88,10 +83,9 @@ name: pinned-uses
 #       (`oras push ref "$CHART"`) included: doubt fails toward flagging. A finding names the line where
 #       `oras push` starts. Tests that push a chart with helm still go through the chart-push action in
 #       locate mode: no test file or path is excluded here.
-#       Not read, so such a push passes: a quoted string that spans lines, since the check is per line;
-#       a push through a variable (`$HELM push`); a command following a word that is not in the list above
-#       (`parallel helm push`); and a push by `curl` or any
-#       other raw API client (the one known instance is a test's throwaway registry, out of scope).
+#       Not read, so such a push passes: a push through a variable (`$HELM push`), a quoted string that spans
+#       lines (the check is per line), and a push by `curl` or any other raw API client (the one known instance
+#       is a test's throwaway registry, out of scope).
 #     Self-reference: the rule's remedy is to push through the chart-push action, and that action's own
 #     implementation cannot route through itself. When CALLER (github.repository) is
 #     krateo-platformops/.github, in any case, the files under `.github/actions/chart-push/` are not findings;
@@ -261,55 +255,17 @@ jobs:
           TAGGED_OWNERS = ("krateo-platformops/.github/",)
 
 
-          # A bare chart push (rule 14): `helm push` / `oras push` run as a command, judged one line at a time. What
-          # counts as a command is shell's own notion of command position, not a text match for the two words:
-          #   - the first word of the line, after its YAML `- ` item and `run:` key and Make's `@`, `-`, `+` prefixes;
-          #   - the first word after an unquoted `;`, `&&`, `||`, `|`, `&`, `(`, `)`, `$(`, a backtick or `{`;
-          #   - the word after `if`, `then`, `elif`, `else`, `while`, `until`, `do`, `!`, `time`; after the prefix commands
-          #     `exec`, `command`, `sudo`, `nice`, `env`, `nohup`, `stdbuf`, `xargs`, `timeout <duration>` and their options
-          #     (OPTIONS below says which take an argument); after find's `-exec`; and after leading `VAR=value`.
-          # Quoted text is not a command: `die "helm push failed"` and a trailing `# ... helm push ...` comment run
-          # nothing. Two quoted things are code: a `$(...)` or backtick substitution, even inside double quotes, and the
-          # script string of `sh -c`, `bash -c` (dash, ksh, zsh; `-lc`, `-ec`) or `eval`, which is read again by the same rules.
-          ASSIGN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*\+?=")
-          KEYWORDS = ("if", "then", "elif", "else", "while", "until", "do", "!", "time", "{")
-          PREFIX_COMMANDS = ("exec", "command", "sudo", "nice", "env", "nohup", "stdbuf")
-          # Commands that run the words after their options: xargs, and timeout after its DURATION.
-          RUNNER_COMMANDS = ("xargs", "timeout")
-          EXEC_FLAGS = ("-exec", "-execdir", "-ok", "-okdir")
-          # The option grammar of each prefix command: (short options that take a separate argument, long options
-          # that do, short options that may or may not). `-n1` and `-uroot` carry their value; `--user=x` does too.
-          # An option not listed is a flag, so the next word is read as a possible command: a grammar that is not
-          # known fails toward flagging, never toward silence. sudo's `-h` is `--help` alone or `--host NAME`:
-          # the word after it is read as the command if it is helm or oras, else as its argument.
-          OPTIONS = {
-              "sudo": ("ugCDRTUrt", ("--user", "--group", "--host", "--prompt", "--chdir", "--role", "--type", "--other-user", "--close-from", "--chroot", "--command-timeout"), "h"),
-              "nice": ("n", ("--adjustment",), ""),
-              "env": ("uCS", ("--unset", "--chdir", "--split-string"), ""),
-              "stdbuf": ("ioe", ("--input", "--output", "--error"), ""),
-              "exec": ("a", (), ""),
-              "timeout": ("sk", ("--signal", "--kill-after"), ""),
-              "xargs": ("adEILnPs", ("--arg-file", "--delimiter", "--eof", "--max-lines", "--max-args", "--max-procs", "--max-chars", "--process-slot-var"), ""),
-          }
+          # A bare chart push (rule 14): the word pair `helm push` or `oras push` anywhere in the CODE of a line,
+          # outside comments and outside quoted strings, wherever it stands (after `xargs`, `parallel`, `sudo -u x`,
+          # `find -exec`, `flock f`...). Quoted text is not code, so `die "helm push failed"` and a trailing
+          # `# ... helm push ...` comment are no push. Two quoted things are code: a `$(...)` or backtick
+          # substitution, even inside double quotes, and the script string of `sh -c`, `bash -c` (dash, ksh, zsh;
+          # `-lc`, `-ec`) or `eval`, which is read again by the same rules. The consequence: unquoted prose that
+          # names the pair (`echo helm push`) is a finding; quote it.
           SHELLS = ("sh", "bash", "dash", "ksh", "zsh")
           SHELL_C_FLAG = re.compile(r"^-[A-Za-z]*c$")
+          # A line's own prefix before its code: indentation, a YAML `- ` item and `run:` key, Make's `@`, `-`, `+`.
           LINE_PREFIX = re.compile(r"^\s*(?:-\s+)?(run:\s+)?[@+-]*")
-
-
-          def option_argument(command, opt):
-              # None when `opt` (a word starting with `-`) takes no separate argument, "arg" when the next word is
-              # its argument, "maybe" when it may be.
-              shorts, longs, maybe = OPTIONS.get(command, ("", (), ""))
-              if opt.startswith("--"):
-                  return "arg" if opt in longs else None
-              for k, ch in enumerate(opt[1:], 1):
-                  if ch in shorts or ch in maybe:
-                      if k < len(opt) - 1:
-                          return None  # the value is attached: -n1, -uroot, -oL
-                      return "arg" if ch in shorts else "maybe"
-                  if ch.isdigit():
-                      return None  # nice -10
-              return None
 
 
           def match_paren(s, i):
@@ -414,10 +370,8 @@ jobs:
 
 
           def scan(s):
-              # "helm" or "oras" when s runs `<it> push` in command position, else None. `cmd` says whether the next
-              # word would be run as a command.
-              i, cmd, want_push, shell, seen_c, eval_args, hit = 0, True, None, False, False, None, None
-              prefix, pend, duration = None, None, False
+              # "helm" or "oras" when s holds the pair `<it> push` in code, else None.
+              i, prev, shell, seen_c, eval_args, hit = 0, None, False, False, None, None
               while i < len(s):
                   c = s[i]
                   if c in " \t":
@@ -428,7 +382,7 @@ jobs:
                       break
                   # END push-trailing-comment
                   if c in "<>" or s.startswith("&>", i):
-                      # a redirection (`>`, `>>`, `<`, `>&`, `>|`, `&>`) and its target word; neither changes `cmd`
+                      # a redirection (`>`, `>>`, `<`, `>&`, `>|`, `&>`) and its target word
                       while i < len(s) and s[i] in "<>&|":
                           i += 1
                       while i < len(s) and s[i] in " \t":
@@ -437,9 +391,9 @@ jobs:
                       hit = hit or found
                       continue
                   if c in ";&|()":
-                      # an operator ends the command being read; `)` too (a subshell, a case branch)
+                      # an operator ends the command being read
                       i += 2 if s[i:i + 2] in ("&&", "||", ";;") else 1
-                      cmd, want_push, shell, prefix, pend = True, None, False, None, None
+                      prev, shell = None, False
                       if eval_args is not None:
                           hit = hit or inner(" ".join(eval_args))
                           eval_args = None
@@ -450,11 +404,9 @@ jobs:
                   hit = hit or found
                   if lit.isdigit() and s[i:i + 1] in ("<", ">"):
                       continue  # the `2` of `2>&1`
-                  if want_push:
-                      if lit == "push":
-                          return want_push
-                      want_push, cmd = None, False
-                      continue
+                  if prev and lit == "push":
+                      return prev
+                  prev = None
                   if shell:
                       if SHELL_C_FLAG.match(lit):
                           seen_c = True
@@ -469,44 +421,9 @@ jobs:
                   if eval_args is not None:
                       eval_args.append(lit)
                       continue
-                  # BEGIN push-find-exec (the words after find's -exec / -execdir run; test/pinned-uses/run-cases.py deletes this block)
-                  if lit in EXEC_FLAGS:
-                      cmd, prefix, pend = True, None, None
-                      continue
-                  # END push-find-exec
-                  if not cmd:
-                      continue
-                  if prefix:
-                      # BEGIN push-prefix-options (a prefix command's options, and the arguments they take, are not the command)
-                      if pend is not None:
-                          was, pend = pend, None
-                          if not (was == "maybe" and lit.rsplit("/", 1)[-1] in ("helm", "oras")):
-                              continue
-                      elif lit == "--":
-                          continue
-                      elif lit.startswith("-") and len(lit) > 1:
-                          pend = option_argument(prefix, lit)
-                          continue
-                      # END push-prefix-options
-                      if prefix == "timeout" and not duration:
-                          duration = True
-                          continue
-                  if ASSIGN.match(lit) or lit in KEYWORDS:
-                      continue
-                  # BEGIN push-prefix-commands (exec, command, sudo, nice, env, nohup and stdbuf run what follows)
-                  if lit in PREFIX_COMMANDS:
-                      prefix, pend, duration = lit, None, False
-                      continue
-                  # END push-prefix-commands
-                  # BEGIN push-xargs-timeout (xargs, and timeout after its duration, run what follows)
-                  if lit in RUNNER_COMMANDS:
-                      prefix, pend, duration = lit, None, False
-                      continue
-                  # END push-xargs-timeout
-                  cmd, prefix = False, None
                   base = lit.rsplit("/", 1)[-1]
                   if base in ("helm", "oras"):
-                      want_push = base
+                      prev = base
                   elif base in SHELLS:
                       shell, seen_c = True, False
                   # BEGIN push-eval (eval runs its arguments as a script)
@@ -516,7 +433,6 @@ jobs:
               if eval_args is not None:
                   hit = hit or inner(" ".join(eval_args))
               return hit
-
 
           def bare_push(line):
               # "helm" or "oras" when this line runs `<it> push` (PUBLISHING.md rule 14), else None.

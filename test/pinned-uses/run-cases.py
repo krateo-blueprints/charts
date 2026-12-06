@@ -32,11 +32,11 @@ listing-control) are deleted like the others. The shebang selection (rule 14 in 
 bare push in an extensionless shell hook; a python shebang, extension or not, is not read, and a mutant that selects
 any shebang must refuse those python cases.
 
-1.4.5 changes rule 14's detection from "the words after whitespace or a quote" to command position (see the comment
-block in pinned-uses.yaml). The two lines measured on the org-wide audit of 2026-12-06 are cases (a quoted `die`
+1.4.5 changes rule 14's detection from "the words after whitespace or a quote" to the word pair outside comments and
+quoted strings, wherever it stands (see the comment block in pinned-uses.yaml). The two lines measured on the org-wide audit of 2026-12-06 are cases (a quoted `die`
 message, and a trailing comment whose text holds `;`), with the estate's verbatim push forms and the shell forms
-(`bash -c`, `eval`, `$(...)`, backticks, `sudo`, `VAR=value`). Blocks push-comment, push-trailing-comment,
-push-subst-bare, push-subst-quoted, push-shell-c, push-eval, push-prefix-commands and push-yaml-quoted-run each
+(`bash -c`, `eval`, `$(...)`, backticks) and every wrapper (`xargs`, `parallel`, `flock`, `sudo -u`...). Blocks push-comment, push-trailing-comment,
+push-subst-bare, push-subst-quoted, push-shell-c, push-eval and push-yaml-quoted-run each
 have a case that flips when the block is deleted. push-self-reference (the chart-push action's own directory, when
 CALLER is krateo-platformops/.github) is tested with that caller, the same name in another case, another caller on
 the same path (still refused), and a lookalike directory and a script outside the action (still refused).
@@ -322,8 +322,8 @@ CASES += [
 ]
 
 
-# 1.4.5: a push is `helm push` / `oras push` in command position (see the rule-14 comment in pinned-uses.yaml), not
-# any occurrence of the words. Lines are given verbatim from the estate; a script carries them (a Makefile for a recipe).
+# 1.4.5: a push is the pair `helm push` / `oras push` in code, outside comments and quoted strings (see the rule-14
+# comment in pinned-uses.yaml). Lines are given verbatim from the estate; a script carries them (a Makefile for a recipe).
 SELF = "krateo-platformops/.github"
 CHART_PUSH_SH = ".github/actions/chart-push/push.sh"
 
@@ -350,9 +350,12 @@ CASES += [
     ("YAML comment item holding a command list", {"a.yaml": steps("- # build; helm push x y", "- run: true")}, True, "0 bare chart push(es)", None),
     ("# inside ${x#y}, $# and a#b is no comment, so the push after them is seen", sc('echo ${x#y} $# a#b; helm push a b'), False, ONE_PUSH, None),
     ("-c script that is a comment", sc("bash -c '# helm push a b'"), True, NO_PUSH, None),
-    ("sh run on a script file, not a string", sc("bash release.sh helm push a"), True, NO_PUSH, None),
-    ("push as an argument", sc("echo helm push", "git log --grep 'helm push'"), True, NO_PUSH, None),
-    ("a YAML value that names the command", {"a.yaml": steps("- name: helm push the chart, oras push too", "  run: echo ok")}, True, "0 bare chart push(es)", None),
+    ("pair as a quoted argument", sc("git log --grep 'helm push'"), True, NO_PUSH, None),
+    ("a quoted YAML value that names the command", {"a.yaml": steps('- name: "helm push the chart, oras push too"', "  run: echo ok")}, True, "0 bare chart push(es)", None),
+    # accepted consequence: UNQUOTED prose naming the pair is a finding (fails toward flagging); the fix is to quote it
+    ("unquoted echo of the pair is a finding", sc("echo helm push"), False, ONE_PUSH, None),
+    ("unquoted YAML name naming the pair is a finding", {"a.yaml": steps("- name: helm push the chart", "  run: echo ok")}, False, "a.yaml:6: a bare `helm push`", None),
+    ("pair after a script name is a finding", sc("bash release.sh helm push a"), False, ONE_PUSH, None),
     # a push: verbatim forms from the estate
     ("if helm push, redirected", sc('if helm push "$tgz" "$repo" >"$work/first" 2>&1; then'), False, ONE_PUSH, None),
     ("helm push || { ...; die }", sc('helm push "$tgz" "$repo" >"$work/second" 2>&1 || { cat "$work/second" >&2; die "x"; }'), False, ONE_PUSH, None),
@@ -383,35 +386,41 @@ CASES += [
     ("push in a backtick substitution", sc("x=`helm push a b`"), False, "a bare `helm push` in a script", "push-subst-bare"),
     ("push in an unquoted $()", sc("x=$(helm push a b)"), False, "a bare `helm push` in a script", None),
     ("push after a VAR=value", sc("FOO=1 helm push a b"), False, "a bare `helm push` in a script", None),
-    ("push after sudo", sc("sudo helm push a b"), False, "a bare `helm push` in a script", "push-prefix-commands"),
-    ("push after sudo -E env VAR=1", sc("sudo -E env A=1 helm push a b"), False, "a bare `helm push` in a script", "push-prefix-commands"),
+    ("push after sudo", sc("sudo helm push a b"), False, "a bare `helm push` in a script", None),
+    ("push after sudo -E env VAR=1", sc("sudo -E env A=1 helm push a b"), False, "a bare `helm push` in a script", None),
     ("push in a subshell", sc("(cd d && helm push a b)"), False, "a bare `helm push` in a script", None),
     ("push after then", sc("if x; then helm push a b; fi"), False, "a bare `helm push` in a script", None),
     ("push in a YAML-quoted run", {"a.yaml": steps("- name: p", '  run: "helm push a b"')}, False, "1 bare chart push(es)", "push-yaml-quoted-run"),
     ("push in a zsh -lc string", sc('zsh -lc "echo hi; helm push a"'), False, "a bare `helm push` in a script", "push-shell-c"),
     # No loosening: every real invocation the old regex caught is still caught.
-    ("xargs -n1 helm push", sc("xargs -n1 helm push"), False, "a bare `helm push` in a script", "push-xargs-timeout"),
-    ("xargs with an option argument", sc("ls dist/*.tgz | xargs -I {} -P 4 helm push {} oci://x"), False, "a bare `helm push` in a script", "push-xargs-timeout"),
-    ("find -exec helm push", sc("find dist -name '*.tgz' -exec helm push {} oci://x \\;"), False, "a bare `helm push` in a script", "push-find-exec"),
-    ("find -execdir oras push", sc("find . -name '*.tgz' -execdir oras push r:1 {} +"), False, "a bare `oras push` in a script", "push-find-exec"),
-    ("sudo -u root helm push", sc("sudo -u root helm push a b"), False, "a bare `helm push` in a script", "push-prefix-options"),
-    ("sudo -Eg staff helm push", sc("sudo -Eg staff helm push a b"), False, "a bare `helm push` in a script", "push-prefix-options"),
-    ("sudo --user root helm push", sc("sudo --user root helm push a b"), False, "a bare `helm push` in a script", "push-prefix-options"),
-    ("sudo -h host helm push (ambiguous option)", sc("sudo -h host helm push a b"), False, "a bare `helm push` in a script", "push-prefix-options"),
+    ("xargs -n1 helm push", sc("xargs -n1 helm push"), False, "a bare `helm push` in a script", None),
+    ("xargs with an option argument", sc("ls dist/*.tgz | xargs -I {} -P 4 helm push {} oci://x"), False, "a bare `helm push` in a script", None),
+    ("find -exec helm push", sc("find dist -name '*.tgz' -exec helm push {} oci://x \\;"), False, "a bare `helm push` in a script", None),
+    ("find -execdir oras push", sc("find . -name '*.tgz' -execdir oras push r:1 {} +"), False, "a bare `oras push` in a script", None),
+    ("sudo -u root helm push", sc("sudo -u root helm push a b"), False, "a bare `helm push` in a script", None),
+    ("sudo -Eg staff helm push", sc("sudo -Eg staff helm push a b"), False, "a bare `helm push` in a script", None),
+    ("sudo --user root helm push", sc("sudo --user root helm push a b"), False, "a bare `helm push` in a script", None),
+    ("sudo -h host helm push (ambiguous option)", sc("sudo -h host helm push a b"), False, "a bare `helm push` in a script", None),
     ("sudo -h helm push (ambiguous option, no host)", sc("sudo -h helm push a b"), False, "a bare `helm push` in a script", None),
     ("sudo with an unknown option", sc("sudo --made-up-flag helm push a b"), False, "a bare `helm push` in a script", None),
-    ("nice -n 10 helm push", sc("nice -n 10 helm push a b"), False, "a bare `helm push` in a script", "push-prefix-options"),
+    ("nice -n 10 helm push", sc("nice -n 10 helm push a b"), False, "a bare `helm push` in a script", None),
     ("nice -10 helm push", sc("nice -10 helm push a b"), False, "a bare `helm push` in a script", None),
-    ("timeout 300 helm push", sc("timeout 300 helm push a b"), False, "a bare `helm push` in a script", "push-xargs-timeout"),
-    ("timeout -s KILL 300 helm push", sc("timeout -s KILL 300 helm push a b"), False, "a bare `helm push` in a script", "push-xargs-timeout"),
-    ("env -i PATH=\"$PATH\" helm push", sc('env -i PATH="$PATH" helm push a b'), False, "a bare `helm push` in a script", "push-prefix-commands"),
-    ("env -u NAME helm push", sc("env -u HTTP_PROXY helm push a b"), False, "a bare `helm push` in a script", "push-prefix-options"),
-    ("nohup helm push", sc("nohup helm push a b"), False, "a bare `helm push` in a script", "push-prefix-commands"),
-    ("stdbuf -oL helm push", sc("stdbuf -oL helm push a b"), False, "a bare `helm push` in a script", "push-prefix-commands"),
-    ("stdbuf -o L helm push", sc("stdbuf -o L helm push a b"), False, "a bare `helm push` in a script", "push-prefix-options"),
+    ("timeout 300 helm push", sc("timeout 300 helm push a b"), False, "a bare `helm push` in a script", None),
+    ("timeout -s KILL 300 helm push", sc("timeout -s KILL 300 helm push a b"), False, "a bare `helm push` in a script", None),
+    ("env -i PATH=\"$PATH\" helm push", sc('env -i PATH="$PATH" helm push a b'), False, "a bare `helm push` in a script", None),
+    ("env -u NAME helm push", sc("env -u HTTP_PROXY helm push a b"), False, "a bare `helm push` in a script", None),
+    ("nohup helm push", sc("nohup helm push a b"), False, "a bare `helm push` in a script", None),
+    ("stdbuf -oL helm push", sc("stdbuf -oL helm push a b"), False, "a bare `helm push` in a script", None),
+    ("stdbuf -o L helm push", sc("stdbuf -o L helm push a b"), False, "a bare `helm push` in a script", None),
     ("nested prefix commands", sc("sudo -u root nohup nice -n 5 timeout 60 xargs -n1 helm push"), False, "a bare `helm push` in a script", None),
-    ("prefix command, then another command", sc("sudo -u root ls helm push"), True, NO_PUSH, None),
-    ("xargs of another command", sc("xargs -n1 echo helm push"), True, NO_PUSH, None),
+    ("prefix command, then another command, still the pair", sc("sudo -u root ls helm push"), False, ONE_PUSH, None),
+    ("xargs echo of the pair, still the pair", sc("xargs -n1 echo helm push"), False, ONE_PUSH, None),
+    # position does not matter: every wrapper is covered
+    ("parallel helm push", sc("parallel helm push ::: a.tgz"), False, "a bare `helm push` in a script", None),
+    ("watch helm push", sc("watch helm push a b"), False, "a bare `helm push` in a script", None),
+    ("flock helm push", sc("flock /tmp/l helm push a b"), False, "a bare `helm push` in a script", None),
+    ("ionice helm push", sc("ionice -c3 helm push a b"), False, "a bare `helm push` in a script", None),
+    ("chronic helm push", sc("chronic helm push a b"), False, "a bare `helm push` in a script", None),
     ("find -exec of another command", sc("find . -exec ls {} \\; # helm push"), True, NO_PUSH, None),
     # Self-reference: the chart-push action's own scripts are no findings in its own repository, by github.repository.
     ("action's own push.sh, in its own repository", {"a.yaml": steps(ACT_USE), CHART_PUSH_SH: 'helm push "$1" "$2"\n'}, True,
@@ -667,9 +676,9 @@ def main():
               "action-scope", "action-sha", "action-comment", "bare-push", "push-comment", "float-reusable",
               "script-scan", "shebang-select", "agreement-check", "step-scope", "other-pin", "quote-mention",
               "phrase-required", "deictic-history", "tag-filter", "listing-control", "referent",
-              "push-trailing-comment", "push-subst-bare", "push-subst-quoted", "push-shell-c", "push-eval", "push-prefix-commands",
+              "push-trailing-comment", "push-subst-bare", "push-subst-quoted", "push-shell-c", "push-eval",
               "push-yaml-quoted-run", "push-self-reference", "push-oras-chart-only",
-              "push-find-exec", "push-prefix-options", "push-xargs-timeout", "push-oras-continuation")
+              "push-oras-continuation")
     for block in blocks:
         mutant = without(script, block)
         for case in CASES:

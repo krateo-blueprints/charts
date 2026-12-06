@@ -568,21 +568,18 @@ No release reported any of this.
       checks this beside rule 9, so every repository that already runs it from its lint is checked
       with no new job. It refuses every line that runs either command; a line that is a YAML or shell
       comment is not a push. The check reads one line at a time, in shell terms (1.4.5):
-      - **Command position.** `helm push` or `oras push` counts when it is run: at the start of the
-        line (after indentation, a YAML `- ` and `run:`, and Make's `@`, `-`, `+` prefixes), after
-        `;`, `&&`, `||`, `|`, `&`, `(`, `$(`, a backtick or `{`, after `if`, `then`, `elif`, `else`,
-        `while`, `until`, `do`, `!`, `time`, after `exec`, `command`, `sudo`, `nice`, `env`, `nohup`,
-        `stdbuf`, `xargs` and `timeout <duration>` (past their options, including those that take a
-        separate argument: `sudo -u root`, `nice -n 10`, `xargs -n1`), after `find`'s `-exec` and
-        `-execdir`, and after leading `VAR=value` assignments. An option the checker does not know is
-        read as a flag, so the next word is taken as a possible command: it fails toward flagging.
-      - **Prose that names a command is not a push** (before 1.4.5 it was refused): a word inside
-        quotes, such as `die "helm push failed"` or an `echo` message, and a trailing comment such as
-        `# helm push writes it as "_"`. But a `$(...)` or backtick substitution is code even inside
-        double quotes, and so is the script string of `sh -c`, `bash -c` (dash, ksh, zsh, `-lc`, `-ec`),
+      - **The rule in one sentence:** the word pair `helm push` or `oras push` in the code of a line,
+        outside comments and quoted strings, wherever it stands, so every wrapper (`xargs`, `parallel`,
+        `watch`, `flock`, `sudo -u x`, `find -exec`, `timeout`, `env`) is covered.
+      - **Prose is not a push** (before 1.4.5 it was refused): a pair inside quotes, such as
+        `die "helm push failed"` or an `echo` message, and a trailing comment such as
+        `# helm push writes it as "_"`. A `$(...)` or backtick substitution is code even inside double
+        quotes, and so is the script string of `sh -c`, `bash -c` (dash, ksh, zsh, `-lc`, `-ec`),
         `eval`, and a YAML-quoted one-line `run: "..."`, which are read again by the same rules.
-      - **Not seen:** a quoted string that spans lines, a push through a variable (`$HELM push`), and a
-        command that follows a word outside the list above (`parallel helm push`).
+        **Unquoted prose** that names the pair (`echo helm push`, a YAML `name: helm push the chart`)
+        is a finding; quote the text.
+      - **Not seen:** a push through a variable (`$HELM push`), a quoted string that spans lines, and a
+        push by `curl`.
       - **The action itself is exempt, and only it.** Its implementation cannot route through itself,
         so when the caller is krateo-platformops/.github the files under `.github/actions/chart-push/`
         are not findings. In any other repository that path is checked like the rest.
