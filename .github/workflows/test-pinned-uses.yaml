@@ -51,6 +51,13 @@ name: test-pinned-uses
 #     push-subst-quoted, push-shell-c, push-eval, push-prefix-commands, push-yaml-quoted-run). The chart-push
 #     action's own directory is no finding when CALLER is krateo-platformops/.github (block push-self-reference),
 #     and still is for any other caller.
+#     Rule 14 reads past prefix commands and their options: `xargs -n1`, `find ... -exec` / `-execdir`, `sudo -u root`,
+#     `sudo -Eg staff`, `nice -n 10`, `timeout 300`, `env -i PATH=... `, `nohup`, `stdbuf -oL`, nested chains of them are
+#     refused (blocks push-xargs-timeout, push-find-exec, push-prefix-options, push-prefix-commands); an unknown
+#     option fails toward flagging; the same prefixes before another command (`xargs echo helm push`) pass. An `oras
+#     push` is a finding unless its whole command (continuation lines joined, block push-oras-continuation) positively
+#     declares a non-Helm artifact: `--artifact-type X`, or an explicit `:<mediatype>` on every file, with no Helm
+#     media type and no `.tgz` (block push-oras-chart-only); a variable file is a finding.
 #   - this-repository: a real call through `uses:`, on this repository's own workflows, which rule 9
 #     covers like any caller's.
 

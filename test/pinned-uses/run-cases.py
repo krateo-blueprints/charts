@@ -366,6 +366,15 @@ CASES += [
     ("oras push, Helm media type on the continuation line", sc("oras push ghcr.io/x/charts/foo:1.0.0 \\", "  --config cfg.json:application/vnd.cncf.helm.config.v1+json \\", "  chart-data"), False, "hack/p.sh:1: a bare `oras push` in a script", None),
     ("oras push of a chart, one line", sc("oras push ghcr.io/x/charts/foo:1.0.0 foo-1.0.0.tgz"), False, "a bare `oras push` in a script", None),
     ("oras push of a non-chart artifact (verbatim, run block)", {"a.yaml": steps("- name: Publish the graph", "  run: |", "    oras push \\", "      --artifact-type application/vnd.krateo.graph.v1 \\", '      "${REF}:${DATE}" \\', "      krateo-graph.db:application/vnd.krateo.graph.sqlite3")}, True, "0 bare chart push(es)", "push-oras-chart-only"),
+    ("oras push, variable file (doubt is a finding)", sc('oras push ghcr.io/x/y:1 "$CHART"'), False, "hack/p.sh:1: a bare `oras push` in a script", None),
+    ("oras push, .tgz with an explicit non-Helm type", sc("oras push ghcr.io/x/y:1 chart.tgz:application/vnd.oci.image.layer.v1.tar"), False, "a bare `oras push` in a script", None),
+    ("oras push, --artifact-type is the Helm config type", sc("oras push --artifact-type application/vnd.cncf.helm.config.v1+json ghcr.io/x/y:1 data:application/x-data"), False, "a bare `oras push` in a script", None),
+    ("oras push, some file without a media type", sc("oras push ghcr.io/x/y:1 a.db:application/x-db b.db"), False, "a bare `oras push` in a script", None),
+    ("oras push, explicit non-Helm types, one line", sc("oras push ghcr.io/x/y:1 a.db:application/x-db b.json:application/json"), True, NO_PUSH, "push-oras-chart-only"),
+    ("oras push, --artifact-type non-Helm, variable file", sc('oras push --artifact-type application/vnd.example.sbom.v1 ghcr.io/x/y:1 "$FILE"'), True, NO_PUSH, "push-oras-chart-only"),
+    # the deciding token is only on a continuation line: with the joining deleted this passes
+    ("oras push, Helm config only on a continuation line", sc("oras push ghcr.io/x/y:1 data.db:application/x-db \\", "  --config cfg.json:application/vnd.cncf.helm.config.v1+json"), False, "hack/p.sh:1: a bare `oras push` in a script", "push-oras-continuation"),
+    ("oras push, .tgz only on a continuation line", sc("oras push --artifact-type application/x-data ghcr.io/x/y:1 \\", "  foo-1.0.0.tgz"), False, "hack/p.sh:1: a bare `oras push` in a script", "push-oras-continuation"),
     ("helm push is always a chart push, even with a .db argument", sc("helm push krateo-graph.db oci://r/p"), False, "a bare `helm push` in a script", None),
     ("push in a bash -c string", sc('bash -c "helm push a b"'), False, "a bare `helm push` in a script", "push-shell-c"),
     ("push in a sh -ec string", sc("sh -ec 'helm push a b'"), False, "a bare `helm push` in a script", "push-shell-c"),
@@ -380,6 +389,30 @@ CASES += [
     ("push after then", sc("if x; then helm push a b; fi"), False, "a bare `helm push` in a script", None),
     ("push in a YAML-quoted run", {"a.yaml": steps("- name: p", '  run: "helm push a b"')}, False, "1 bare chart push(es)", "push-yaml-quoted-run"),
     ("push in a zsh -lc string", sc('zsh -lc "echo hi; helm push a"'), False, "a bare `helm push` in a script", "push-shell-c"),
+    # No loosening: every real invocation the old regex caught is still caught.
+    ("xargs -n1 helm push", sc("xargs -n1 helm push"), False, "a bare `helm push` in a script", "push-xargs-timeout"),
+    ("xargs with an option argument", sc("ls dist/*.tgz | xargs -I {} -P 4 helm push {} oci://x"), False, "a bare `helm push` in a script", "push-xargs-timeout"),
+    ("find -exec helm push", sc("find dist -name '*.tgz' -exec helm push {} oci://x \\;"), False, "a bare `helm push` in a script", "push-find-exec"),
+    ("find -execdir oras push", sc("find . -name '*.tgz' -execdir oras push r:1 {} +"), False, "a bare `oras push` in a script", "push-find-exec"),
+    ("sudo -u root helm push", sc("sudo -u root helm push a b"), False, "a bare `helm push` in a script", "push-prefix-options"),
+    ("sudo -Eg staff helm push", sc("sudo -Eg staff helm push a b"), False, "a bare `helm push` in a script", "push-prefix-options"),
+    ("sudo --user root helm push", sc("sudo --user root helm push a b"), False, "a bare `helm push` in a script", "push-prefix-options"),
+    ("sudo -h host helm push (ambiguous option)", sc("sudo -h host helm push a b"), False, "a bare `helm push` in a script", "push-prefix-options"),
+    ("sudo -h helm push (ambiguous option, no host)", sc("sudo -h helm push a b"), False, "a bare `helm push` in a script", None),
+    ("sudo with an unknown option", sc("sudo --made-up-flag helm push a b"), False, "a bare `helm push` in a script", None),
+    ("nice -n 10 helm push", sc("nice -n 10 helm push a b"), False, "a bare `helm push` in a script", "push-prefix-options"),
+    ("nice -10 helm push", sc("nice -10 helm push a b"), False, "a bare `helm push` in a script", None),
+    ("timeout 300 helm push", sc("timeout 300 helm push a b"), False, "a bare `helm push` in a script", "push-xargs-timeout"),
+    ("timeout -s KILL 300 helm push", sc("timeout -s KILL 300 helm push a b"), False, "a bare `helm push` in a script", "push-xargs-timeout"),
+    ("env -i PATH=\"$PATH\" helm push", sc('env -i PATH="$PATH" helm push a b'), False, "a bare `helm push` in a script", "push-prefix-commands"),
+    ("env -u NAME helm push", sc("env -u HTTP_PROXY helm push a b"), False, "a bare `helm push` in a script", "push-prefix-options"),
+    ("nohup helm push", sc("nohup helm push a b"), False, "a bare `helm push` in a script", "push-prefix-commands"),
+    ("stdbuf -oL helm push", sc("stdbuf -oL helm push a b"), False, "a bare `helm push` in a script", "push-prefix-commands"),
+    ("stdbuf -o L helm push", sc("stdbuf -o L helm push a b"), False, "a bare `helm push` in a script", "push-prefix-options"),
+    ("nested prefix commands", sc("sudo -u root nohup nice -n 5 timeout 60 xargs -n1 helm push"), False, "a bare `helm push` in a script", None),
+    ("prefix command, then another command", sc("sudo -u root ls helm push"), True, NO_PUSH, None),
+    ("xargs of another command", sc("xargs -n1 echo helm push"), True, NO_PUSH, None),
+    ("find -exec of another command", sc("find . -exec ls {} \\; # helm push"), True, NO_PUSH, None),
     # Self-reference: the chart-push action's own scripts are no findings in its own repository, by github.repository.
     ("action's own push.sh, in its own repository", {"a.yaml": steps(ACT_USE), CHART_PUSH_SH: 'helm push "$1" "$2"\n'}, True,
      "0 bare chart push(es) (PUBLISHING.md rule 14), 0 script(s) scanned (and 1 in the chart-push action's own directory, exempt)", "push-self-reference", {"caller": SELF}),
@@ -635,7 +668,8 @@ def main():
               "script-scan", "shebang-select", "agreement-check", "step-scope", "other-pin", "quote-mention",
               "phrase-required", "deictic-history", "tag-filter", "listing-control", "referent",
               "push-trailing-comment", "push-subst-bare", "push-subst-quoted", "push-shell-c", "push-eval", "push-prefix-commands",
-              "push-yaml-quoted-run", "push-self-reference", "push-oras-chart-only")
+              "push-yaml-quoted-run", "push-self-reference", "push-oras-chart-only",
+              "push-find-exec", "push-prefix-options", "push-xargs-timeout", "push-oras-continuation")
     for block in blocks:
         mutant = without(script, block)
         for case in CASES:

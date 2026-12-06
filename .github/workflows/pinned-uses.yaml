@@ -65,8 +65,12 @@ name: pinned-uses
 #       - command position is the start of the line (after indentation, a YAML `- ` item and `run:` key, and
 #         Make's `@`, `-`, `+` recipe prefixes in any order); after an unquoted `;`, `&&`, `||`, `|`, `&`,
 #         `(`, `)`, `$(`, a backtick or `{`; after the keywords `if`, `then`, `elif`, `else`, `while`,
-#         `until`, `do`, `!`, `time`; after the prefix commands `exec`, `command`, `sudo`, `nice`, `env`
-#         (and their `-flags`); and after leading `VAR=value` assignments;
+#         `until`, `do`, `!`, `time`; after the prefix commands `exec`, `command`, `sudo`, `nice`, `env`,
+#         `nohup`, `stdbuf`, `xargs` and `timeout <duration>`, past their options, including the ones that take a
+#         separate argument (`sudo -u root`, `nice -n 10`, `env -u NAME`, `xargs -n1`, `stdbuf -oL`); after
+#         `-exec` / `-execdir` of `find`; and after leading `VAR=value` assignments. A prefix command's option
+#         that is not in the grammar table is read as a flag, so the next word is a possible command: an
+#         unknown grammar fails toward flagging, never toward silence;
 #       - text inside single or double quotes is not a command, and neither is a trailing comment: an
 #         unquoted `#` that begins a word (at the start of the code or after whitespace) ends the code, while
 #         `${x#y}`, `$#` and `a#b` are not comments;
@@ -77,15 +81,16 @@ name: pinned-uses
 #       Scope (decided by the owner): the rule governs publishing a CHART to a registry callers pull from.
 #       Out of scope are non-chart OCI artifacts (an `oras push` of an index, a database, an SBOM) and raw-API
 #       pushes to a throwaway test registry inside a test. `helm push` is always a chart push. An `oras push`
-#       is one only if its whole command, backslash-continuation lines joined, mentions a Helm media type
-#       (`application/vnd.cncf.helm`) or has an argument ending in `.tgz`; otherwise it is not a finding. A
-#       finding names the line where `oras push` starts. Tests that push a chart with helm still go through
-#       the chart-push action in locate mode: no test file or path is excluded here.
+#       is NOT a chart push only when its whole command, backslash-continuation lines joined, positively
+#       declares a non-Helm artifact: `--artifact-type <X>` with no `vnd.cncf.helm` in X, or every file
+#       argument carrying an explicit `:<mediatype>`; and, either way, no `--config` value or file type with
+#       `vnd.cncf.helm` and no argument ending in `.tgz`. Everything else is a finding, a bare variable file
+#       (`oras push ref "$CHART"`) included: doubt fails toward flagging. A finding names the line where
+#       `oras push` starts. Tests that push a chart with helm still go through the chart-push action in
+#       locate mode: no test file or path is excluded here.
 #       Not read, so such a push passes: a quoted string that spans lines, since the check is per line;
-#       a push through a variable (`$HELM push`); `xargs helm push` and `find -exec helm push`, where the
-#       command follows a word that is not in the list above; a prefix command's flag that takes a
-#       separate argument (`nice -n 10 helm push`, `sudo -u root helm push`); an `oras push` of a chart whose
-#       file is a variable with no `.tgz` and no Helm media type in the command; and a push by `curl` or any
+#       a push through a variable (`$HELM push`); a command following a word that is not in the list above
+#       (`parallel helm push`); and a push by `curl` or any
 #       other raw API client (the one known instance is a test's throwaway registry, out of scope).
 #     Self-reference: the rule's remedy is to push through the chart-push action, and that action's own
 #     implementation cannot route through itself. When CALLER (github.repository) is
@@ -260,17 +265,51 @@ jobs:
           # counts as a command is shell's own notion of command position, not a text match for the two words:
           #   - the first word of the line, after its YAML `- ` item and `run:` key and Make's `@`, `-`, `+` prefixes;
           #   - the first word after an unquoted `;`, `&&`, `||`, `|`, `&`, `(`, `)`, `$(`, a backtick or `{`;
-          #   - the word after `if`, `then`, `elif`, `else`, `while`, `until`, `do`, `!`, `time`, after `exec`, `command`,
-          #     `sudo`, `nice`, `env` (and their `-flags`), and after leading `VAR=value` assignments.
+          #   - the word after `if`, `then`, `elif`, `else`, `while`, `until`, `do`, `!`, `time`; after the prefix commands
+          #     `exec`, `command`, `sudo`, `nice`, `env`, `nohup`, `stdbuf`, `xargs`, `timeout <duration>` and their options
+          #     (OPTIONS below says which take an argument); after find's `-exec`; and after leading `VAR=value`.
           # Quoted text is not a command: `die "helm push failed"` and a trailing `# ... helm push ...` comment run
           # nothing. Two quoted things are code: a `$(...)` or backtick substitution, even inside double quotes, and the
           # script string of `sh -c`, `bash -c` (dash, ksh, zsh; `-lc`, `-ec`) or `eval`, which is read again by the same rules.
           ASSIGN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*\+?=")
           KEYWORDS = ("if", "then", "elif", "else", "while", "until", "do", "!", "time", "{")
-          PREFIX_COMMANDS = ("exec", "command", "sudo", "nice", "env")
+          PREFIX_COMMANDS = ("exec", "command", "sudo", "nice", "env", "nohup", "stdbuf")
+          # Commands that run the words after their options: xargs, and timeout after its DURATION.
+          RUNNER_COMMANDS = ("xargs", "timeout")
+          EXEC_FLAGS = ("-exec", "-execdir", "-ok", "-okdir")
+          # The option grammar of each prefix command: (short options that take a separate argument, long options
+          # that do, short options that may or may not). `-n1` and `-uroot` carry their value; `--user=x` does too.
+          # An option not listed is a flag, so the next word is read as a possible command: a grammar that is not
+          # known fails toward flagging, never toward silence. sudo's `-h` is `--help` alone or `--host NAME`:
+          # the word after it is read as the command if it is helm or oras, else as its argument.
+          OPTIONS = {
+              "sudo": ("ugCDRTUrt", ("--user", "--group", "--host", "--prompt", "--chdir", "--role", "--type", "--other-user", "--close-from", "--chroot", "--command-timeout"), "h"),
+              "nice": ("n", ("--adjustment",), ""),
+              "env": ("uCS", ("--unset", "--chdir", "--split-string"), ""),
+              "stdbuf": ("ioe", ("--input", "--output", "--error"), ""),
+              "exec": ("a", (), ""),
+              "timeout": ("sk", ("--signal", "--kill-after"), ""),
+              "xargs": ("adEILnPs", ("--arg-file", "--delimiter", "--eof", "--max-lines", "--max-args", "--max-procs", "--max-chars", "--process-slot-var"), ""),
+          }
           SHELLS = ("sh", "bash", "dash", "ksh", "zsh")
           SHELL_C_FLAG = re.compile(r"^-[A-Za-z]*c$")
           LINE_PREFIX = re.compile(r"^\s*(?:-\s+)?(run:\s+)?[@+-]*")
+
+
+          def option_argument(command, opt):
+              # None when `opt` (a word starting with `-`) takes no separate argument, "arg" when the next word is
+              # its argument, "maybe" when it may be.
+              shorts, longs, maybe = OPTIONS.get(command, ("", (), ""))
+              if opt.startswith("--"):
+                  return "arg" if opt in longs else None
+              for k, ch in enumerate(opt[1:], 1):
+                  if ch in shorts or ch in maybe:
+                      if k < len(opt) - 1:
+                          return None  # the value is attached: -n1, -uroot, -oL
+                      return "arg" if ch in shorts else "maybe"
+                  if ch.isdigit():
+                      return None  # nice -10
+              return None
 
 
           def match_paren(s, i):
@@ -377,7 +416,8 @@ jobs:
           def scan(s):
               # "helm" or "oras" when s runs `<it> push` in command position, else None. `cmd` says whether the next
               # word would be run as a command.
-              i, cmd, want_push, shell, seen_c, eval_args, prefixed, hit = 0, True, None, False, False, None, False, None
+              i, cmd, want_push, shell, seen_c, eval_args, hit = 0, True, None, False, False, None, None
+              prefix, pend, duration = None, None, False
               while i < len(s):
                   c = s[i]
                   if c in " \t":
@@ -399,7 +439,7 @@ jobs:
                   if c in ";&|()":
                       # an operator ends the command being read; `)` too (a subshell, a case branch)
                       i += 2 if s[i:i + 2] in ("&&", "||", ";;") else 1
-                      cmd, want_push, shell, prefixed = True, None, False, False
+                      cmd, want_push, shell, prefix, pend = True, None, False, None, None
                       if eval_args is not None:
                           hit = hit or inner(" ".join(eval_args))
                           eval_args = None
@@ -429,16 +469,41 @@ jobs:
                   if eval_args is not None:
                       eval_args.append(lit)
                       continue
+                  # BEGIN push-find-exec (the words after find's -exec / -execdir run; test/pinned-uses/run-cases.py deletes this block)
+                  if lit in EXEC_FLAGS:
+                      cmd, prefix, pend = True, None, None
+                      continue
+                  # END push-find-exec
                   if not cmd:
                       continue
-                  if ASSIGN.match(lit) or lit in KEYWORDS or (prefixed and lit.startswith("-")):
+                  if prefix:
+                      # BEGIN push-prefix-options (a prefix command's options, and the arguments they take, are not the command)
+                      if pend is not None:
+                          was, pend = pend, None
+                          if not (was == "maybe" and lit.rsplit("/", 1)[-1] in ("helm", "oras")):
+                              continue
+                      elif lit == "--":
+                          continue
+                      elif lit.startswith("-") and len(lit) > 1:
+                          pend = option_argument(prefix, lit)
+                          continue
+                      # END push-prefix-options
+                      if prefix == "timeout" and not duration:
+                          duration = True
+                          continue
+                  if ASSIGN.match(lit) or lit in KEYWORDS:
                       continue
-                  # BEGIN push-prefix-commands (exec, command, sudo, nice and env run what follows)
+                  # BEGIN push-prefix-commands (exec, command, sudo, nice, env, nohup and stdbuf run what follows)
                   if lit in PREFIX_COMMANDS:
-                      prefixed = True
+                      prefix, pend, duration = lit, None, False
                       continue
                   # END push-prefix-commands
-                  cmd = False
+                  # BEGIN push-xargs-timeout (xargs, and timeout after its duration, run what follows)
+                  if lit in RUNNER_COMMANDS:
+                      prefix, pend, duration = lit, None, False
+                      continue
+                  # END push-xargs-timeout
+                  cmd, prefix = False, None
                   base = lit.rsplit("/", 1)[-1]
                   if base in ("helm", "oras"):
                       want_push = base
@@ -470,21 +535,59 @@ jobs:
 
 
           HELM_MEDIA_TYPE = "application/vnd.cncf.helm"
+          # `oras push` options that take a separate value; an option not listed is a flag, and a value read as a
+          # file argument has no `:<mediatype>`, which fails toward flagging.
+          ORAS_VALUE_OPTIONS = ("--artifact-type", "--config", "-a", "--annotation", "--annotation-file", "--export-manifest",
+                                "--username", "-u", "--password", "-p", "--registry-config", "--concurrency", "--ca-file",
+                                "--cert-file", "--key-file", "--resolve", "--header", "-H", "--oci-layout-path", "--platform",
+                                "--distribution-spec", "--image-spec")
+
+
+          def declares_non_chart(command):
+              # True only when an `oras push` command POSITIVELY declares a non-Helm artifact: `--artifact-type X`
+              # with no Helm media type in X, or every file argument carrying an explicit `:<mediatype>`; and in
+              # either case no Helm media type anywhere in the command (a `--config` value, a file's type) and no
+              # `.tgz` argument. Anything else, a bare variable file included, is a chart push.
+              command = re.split(r"\s*(?:\|\||&&|\||;|\d?>|<)", command)[0]
+              words = [w.strip("'\"") for w in command.split()]
+              if "push" not in words:
+                  return False
+              rest = words[words.index("push") + 1:]
+              artifact_type, positional, k = None, [], 0
+              while k < len(rest):
+                  w = rest[k]
+                  if w.startswith("-") and w != "-":
+                      name, eq, value = w.partition("=")
+                      if name in ORAS_VALUE_OPTIONS and not eq and k + 1 < len(rest):
+                          value = rest[k + 1]
+                          k += 1
+                      if name == "--artifact-type":
+                          artifact_type = value
+                  elif w != "\\":
+                      positional.append(w)
+                  k += 1
+              files = positional[1:]  # the first positional is the reference
+              if HELM_MEDIA_TYPE in command or any(w.endswith(".tgz") or w.split(":")[0].endswith(".tgz") for w in words):
+                  return False
+              if artifact_type:
+                  return True
+              return bool(files) and all(":" in f and f.split(":", 1)[1] for f in files)
 
 
           def push_kind(lines, i):
               # "helm" or "oras" when lines[i] starts a chart push, else None. `helm push` is always a chart push.
-              # An `oras push` is one only when its whole command, backslash-continuation lines joined, names a
-              # Helm media type or has an argument ending in .tgz; an index, a database or an SBOM is not a chart.
+              # An `oras push` is one unless its whole command, backslash-continuation lines joined, positively
+              # declares a non-Helm artifact (an index, a database, an SBOM); doubt is a finding.
               kind = bare_push(lines[i])
               # BEGIN push-oras-chart-only (a non-chart `oras push` is out of scope; test/pinned-uses/run-cases.py deletes this block)
               if kind == "oras":
                   command, k = lines[i], i
+                  # BEGIN push-oras-continuation (the arguments on the following lines belong to the command)
                   while command.rstrip().endswith("\\") and k + 1 < len(lines):
                       k += 1
                       command = command.rstrip()[:-1] + " " + lines[k]
-                  args = [a.strip("'\"") for a in command.split()]
-                  if HELM_MEDIA_TYPE not in command and not any(a.endswith(".tgz") for a in args):
+                  # END push-oras-continuation
+                  if declares_non_chart(command):
                       return None
               # END push-oras-chart-only
               return kind
