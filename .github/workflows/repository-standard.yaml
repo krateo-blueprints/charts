@@ -513,7 +513,7 @@ jobs:
           # Deliberate choices, repeated in the output line:
           #   * A caller whose callee does not declare a secret named `charts_publish_token` at its pinned commit
           #     (a rename) is VOID, "the callee's secret contract changed", never a fail and never a pass.
-          #   * The channel is judged as written. `${{ ... }}` is not knowable here, so it is treated as NOT none
+          #   * The channel is judged as written. an expression (a `$` followed by double braces) is not knowable here, so it is treated as NOT none
           #     (the token is required) and counted separately.
           #   * An absent index_channel is R5's finding; R11 does not report it a second time.
           #   * `secrets: inherit` SATISFIES the requirement, on purpose and tested: GitHub Actions hands the
@@ -538,6 +538,11 @@ jobs:
                   return None
               return str(with_block["index_channel"]).strip()
 
+          # The token that opens an expression, built by concatenation: GitHub evaluates every dollar-and-double-brace
+          # sequence anywhere in a run block, in a comment or a string literal too, so it must not appear literally here.
+          EXPR_OPEN = "$" + "{{"
+
+
           def r11_has_token(secrets_block):
               if secrets_block == "inherit":
                   return True
@@ -551,7 +556,7 @@ jobs:
               # A channel without the token must be flagged; `none` without it, a channel with it, and
               # `secrets: inherit` must be spared; an expression counts as a channel.
               return (r11_flagged({"index_channel": "blueprints"}, None)
-                      and r11_flagged({"index_channel": "${{ vars.C }}"}, {"other": 1})
+                      and r11_flagged({"index_channel": EXPR_OPEN + " vars.C }}"}, {"other": 1})
                       and not r11_flagged({"index_channel": "none"}, None)
                       and not r11_flagged({"index_channel": "blueprints"}, {R11_SECRET: "x"})
                       and not r11_flagged({"index_channel": "pages"}, "inherit"))
@@ -608,7 +613,7 @@ jobs:
                           r11_none += 1
                       else:
                           r11_chan += 1
-                          r11_expr += "${{" in ch
+                          r11_expr += EXPR_OPEN in ch
                       if r11_flagged(spec.get("with"), spec.get("secrets")):
                           r11_fails.append((fn, job, ch, commit))
               print(f"  R11 publish token: {r11_scope} release-oci call(s) whose callee declares index_channel, "
@@ -619,7 +624,7 @@ jobs:
                     f"probe {'passed' if r11_probe_ok else 'FAILED'} ({r11_probe_detail}); the token is checked by "
                     f"name, not validity")
               for fn, job, ch, commit in r11_fails:
-                  kind = "an expression (treated as not `none`)" if "${{" in ch else f"`{ch}`"
+                  kind = "an expression (treated as not `none`)" if EXPR_OPEN in ch else f"`{ch}`"
                   fail("R11", f".github/workflows/{fn}:{job} calls release-oci with index_channel {kind} and passes no "
                        f"`{R11_SECRET}` (callee commit {commit[:12]}); the release is refused before anything is pushed. "
                        f"Decide the value: either pass `{R11_SECRET}` under the job's `secrets:` (from the org secret your "
