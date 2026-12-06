@@ -566,9 +566,24 @@ No release reported any of this.
       together with every other internal call there (rule 9, inside shared reusables).
     - **No bare push:** a `helm push` or `oras push` in any workflow is refused. `pinned-uses.yaml`
       checks this beside rule 9, so every repository that already runs it from its lint is checked
-      with no new job. It refuses every uncommented line that runs either command; a line that is a
-      YAML or shell comment is not a push. The check is textual:
-      - It refuses prose that names a command, such as a step name or an `echo` message. Reword it.
+      with no new job. It refuses every line that runs either command; a line that is a YAML or shell
+      comment is not a push. The check reads one line at a time, in shell terms (1.4.5):
+      - **Command position.** `helm push` or `oras push` counts when it is run: at the start of the
+        line (after indentation, a YAML `- ` and `run:`, and Make's `@`, `-`, `+` prefixes), after
+        `;`, `&&`, `||`, `|`, `&`, `(`, `$(`, a backtick or `{`, after `if`, `then`, `elif`, `else`,
+        `while`, `until`, `do`, `!`, `time`, after `exec`, `command`, `sudo`, `nice`, `env`, and after
+        leading `VAR=value` assignments.
+      - **Prose that names a command is not a push** (before 1.4.5 it was refused): a word inside
+        quotes, such as `die "helm push failed"` or an `echo` message, and a trailing comment such as
+        `# helm push writes it as "_"`. But a `$(...)` or backtick substitution is code even inside
+        double quotes, and so is the script string of `sh -c`, `bash -c` (dash, ksh, zsh, `-lc`, `-ec`),
+        `eval`, and a YAML-quoted one-line `run: "..."`, which are read again by the same rules.
+      - **Not seen:** a quoted string that spans lines, a push through a variable (`$HELM push`),
+        `xargs helm push` or `find -exec helm push`, and a prefix command's flag with a separate
+        argument (`sudo -u root helm push`).
+      - **The action itself is exempt, and only it.** Its implementation cannot route through itself,
+        so when the caller is krateo-platformops/.github the files under `.github/actions/chart-push/`
+        are not findings. In any other repository that path is checked like the rest.
       - **Scripts are read too.** It reads every workflow file, and also every `*.sh`, `*.mk` and
         `Makefile` anywhere in the checkout. So a push inside a script or a make target a workflow runs
         is refused like one in a `run:` block. A heredoc line counts as live, since it runs.

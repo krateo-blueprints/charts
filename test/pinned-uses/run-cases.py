@@ -32,6 +32,15 @@ listing-control) are deleted like the others. The shebang selection (rule 14 in 
 bare push in an extensionless shell hook; a python shebang, extension or not, is not read, and a mutant that selects
 any shebang must refuse those python cases.
 
+1.4.5 changes rule 14's detection from "the words after whitespace or a quote" to command position (see the comment
+block in pinned-uses.yaml). The two lines measured on the org-wide audit of 2026-12-06 are cases (a quoted `die`
+message, and a trailing comment whose text holds `;`), with the estate's verbatim push forms and the shell forms
+(`bash -c`, `eval`, `$(...)`, backticks, `sudo`, `VAR=value`). Blocks push-comment, push-trailing-comment,
+push-subst-bare, push-subst-quoted, push-shell-c, push-eval, push-prefix-commands and push-yaml-quoted-run each
+have a case that flips when the block is deleted. push-self-reference (the chart-push action's own directory, when
+CALLER is krateo-platformops/.github) is tested with that caller, the same name in another case, another caller on
+the same path (still refused), and a lookalike directory and a script outside the action (still refused).
+
 Run from the repository root: python3 test/pinned-uses/run-cases.py
 """
 import os
@@ -230,10 +239,10 @@ CASES += [
      "0 not pinned (PUBLISHING.md rule 9), 0 floating, 0 cross-org secrets inherit, 0 shared-action uses, 1 bare chart push(es)", "bare-push"),
     # commented pushes are not pushes
     ("commented helm push, YAML", {"a.yaml": steps("# - run: helm push dist/demo-0.1.0.tgz oci://ghcr.io/krateo-blueprints/charts", ACT_USE)}, True,
-     "0 bare chart push(es)", "push-comment"),
+     "0 bare chart push(es)", None),
     ("commented helm push, shell", {"a.yaml": run_block("# was: helm push \"$f\" oci://ghcr.io/krateo-blueprints/charts", "echo done")}, True,
-     "0 bare chart push(es)", "push-comment"),
-    ("commented oras push", {"a.yaml": run_block("  # oras push ghcr.io/x/y:1 a.tgz", "true")}, True, "0 bare chart push(es)", "push-comment"),
+     "0 bare chart push(es)", None),
+    ("commented oras push", {"a.yaml": run_block("  # oras push ghcr.io/x/y:1 a.tgz", "true")}, True, "0 bare chart push(es)", None),
     # not a push
     ("helm package and pull", {"a.yaml": run_block("helm package charts/demo -d dist", "helm pull oci://ghcr.io/krateo-blueprints/charts/demo --version 0.1.0")}, True,
      "0 bare chart push(es)", None),
@@ -284,7 +293,7 @@ CASES += [
     ("script push inside a retry loop", {"a.yaml": steps(ACT_USE), "hack/push.sh": 'for i in 1 2 3; do\n  if helm push "$1" "$2"; then break; fi\ndone\n'}, False,
      "1 bare chart push(es) (PUBLISHING.md rule 14), 1 script(s) scanned", "script-scan"),
     ("script, commented push", {"a.yaml": steps(ACT_USE), "hack/publish-charts.sh": "# was: helm push \"$t\" oci://r/p\necho ok\n"}, True,
-     "0 bare chart push(es) (PUBLISHING.md rule 14), 1 script(s) scanned", "push-comment"),
+     "0 bare chart push(es) (PUBLISHING.md rule 14), 1 script(s) scanned", None),
     ("script through the action's push.sh", {"a.yaml": steps(ACT_USE), "hack/publish-charts.sh": 'bash "${CHART_PUSH}" "$t" oci://r/p\n'}, True,
      "0 bare chart push(es) (PUBLISHING.md rule 14), 1 script(s) scanned", None),
     ("no scripts at all", {"a.yaml": steps(ACT_USE)}, True, "0 bare chart push(es) (PUBLISHING.md rule 14), 0 script(s) scanned", None),
@@ -294,7 +303,7 @@ CASES += [
     ("Makefile, @helm push", {"a.yaml": steps(ACT_USE), "tools/release.mk": "push:\n\t@helm push dist/x.tgz oci://r/p\n"}, False,
      "tools/release.mk:2: a bare `helm push` in a script", "script-scan"),
     ("Makefile, commented push", {"a.yaml": steps(ACT_USE), "Makefile": "# publish: helm push dist/x.tgz oci://r/p\nall:\n\techo ok\n"}, True,
-     "0 bare chart push(es) (PUBLISHING.md rule 14), 1 script(s) scanned", "push-comment"),
+     "0 bare chart push(es) (PUBLISHING.md rule 14), 1 script(s) scanned", None),
     # A heredoc line is live: it runs.
     ("heredoc in a script", {"a.yaml": steps(ACT_USE), "hack/gen.sh": "cat <<'EOF' > run.sh\nhelm push x.tgz oci://r/p\nEOF\nbash run.sh\n"}, False,
      "hack/gen.sh:2: a bare `helm push` in a script", "script-scan"),
@@ -310,6 +319,74 @@ CASES += [
     ("dated-pin notice gives ^{}", {"a.yaml": steps(ACT_USE)}, True, "resolve the tag with `^{}`", None),
     ("tagged pin, no notice", {"a.yaml": steps("- uses: %s@%s # 1.0.0" % (ACT, SHA))}, True, "0 dated pin(s) into a tagged repository", None,
      {"absent": "dated pin into a tagged repository::"}),
+]
+
+
+# 1.4.5: a push is `helm push` / `oras push` in command position (see the rule-14 comment in pinned-uses.yaml), not
+# any occurrence of the words. Lines are given verbatim from the estate; a script carries them (a Makefile for a recipe).
+SELF = "krateo-platformops/.github"
+CHART_PUSH_SH = ".github/actions/chart-push/push.sh"
+
+
+def sc(*lines):
+    return {"a.yaml": steps(ACT_USE), "hack/p.sh": "\n".join(lines) + "\n"}
+
+
+def mk(*lines):
+    return {"a.yaml": steps(ACT_USE), "Makefile": "publish:\n" + "".join(l + "\n" for l in lines)}
+
+
+NO_PUSH = "0 bare chart push(es) (PUBLISHING.md rule 14), 1 script(s) scanned"
+ONE_PUSH = "1 bare chart push(es) (PUBLISHING.md rule 14), 1 script(s) scanned"
+CASES += [
+    # not a push: text inside a quoted argument, or a trailing comment, runs nothing
+    ("quoted die message (measured)", sc('[ -n "$orphan" ] || die "helm push ${tgz} failed, and not with GHCR\'s tag read-after-write race; not retrying"'), True, NO_PUSH, None),
+    ("trailing comment with ; (measured)", sc('tag="${version//+/_}" # OCI tags cannot hold "+"; helm push writes it as "_"'), True, NO_PUSH, "push-trailing-comment"),
+    ("echo message", sc('echo "helm push failed:"'), True, NO_PUSH, None),
+    ("printf message", sc("printf 'oras push %s\\n' x"), True, NO_PUSH, None),
+    ("assignment, trailing comment", sc("x=1 # helm push later"), True, NO_PUSH, None),
+    ("die message, the second push", sc('die "the second push of ${tgz} failed"'), True, NO_PUSH, None),
+    ("comment line holding a command list", sc("# build; helm push x y"), True, NO_PUSH, "push-comment"),
+    ("YAML comment item holding a command list", {"a.yaml": steps("- # build; helm push x y", "- run: true")}, True, "0 bare chart push(es)", None),
+    ("# inside ${x#y}, $# and a#b is no comment, so the push after them is seen", sc('echo ${x#y} $# a#b; helm push a b'), False, ONE_PUSH, None),
+    ("-c script that is a comment", sc("bash -c '# helm push a b'"), True, NO_PUSH, None),
+    ("sh run on a script file, not a string", sc("bash release.sh helm push a"), True, NO_PUSH, None),
+    ("push as an argument", sc("echo helm push", "git log --grep 'helm push'"), True, NO_PUSH, None),
+    ("a YAML value that names the command", {"a.yaml": steps("- name: helm push the chart, oras push too", "  run: echo ok")}, True, "0 bare chart push(es)", None),
+    # a push: verbatim forms from the estate
+    ("if helm push, redirected", sc('if helm push "$tgz" "$repo" >"$work/first" 2>&1; then'), False, ONE_PUSH, None),
+    ("helm push || { ...; die }", sc('helm push "$tgz" "$repo" >"$work/second" 2>&1 || { cat "$work/second" >&2; die "x"; }'), False, ONE_PUSH, None),
+    ("push beside an echo of its own failure", sc('  helm push "$1" "$2" >"$tmp/push.out" 2>&1 || { echo "helm push failed:"; cat "$tmp/push.out"; exit 1; }'), False, ONE_PUSH, None),
+    ("run: helm push | tee", {"a.yaml": steps("- name: p", '  run: helm push "$RUNNER_TEMP/pkg/a.tgz" "$REGISTRY_NS" | tee "$RUNNER_TEMP/push.out"')}, False, "1 bare chart push(es)", "bare-push"),
+    ("push, then || push with $(ls | head)", sc('            helm push dist/*-crd-*.tgz "${OCI_REPO}" 2>/dev/null || helm push "$(ls dist/*.tgz | head -1)" "${OCI_REPO}"'), False, ONE_PUSH, None),
+    ("Makefile recipe, tab", mk("\thelm push ./$(HELM_DIST_FOLDER)/kagent-$(VERSION).tgz $(HELM_REPO)/kagent/helm"), False, "Makefile:2: a bare `helm push` in a script", None),
+    ("Makefile recipe, @", mk("\t@helm push x y"), False, "Makefile:2: a bare `helm push` in a script", None),
+    ("Makefile recipe, -@ prefixes", mk("\t-@helm push x y"), False, "Makefile:2: a bare `helm push` in a script", None),
+    ("oras push, line continued", sc("          oras push \\"), False, "a bare `oras push` in a script", None),
+    ("push in a bash -c string", sc('bash -c "helm push a b"'), False, "a bare `helm push` in a script", "push-shell-c"),
+    ("push in a sh -ec string", sc("sh -ec 'helm push a b'"), False, "a bare `helm push` in a script", "push-shell-c"),
+    ("push in an eval string", sc('eval "helm push a b"'), False, "a bare `helm push` in a script", "push-eval"),
+    ("push in a quoted $()", sc('echo "$(helm push a b)"'), False, "a bare `helm push` in a script", "push-subst-quoted"),
+    ("push in a backtick substitution", sc("x=`helm push a b`"), False, "a bare `helm push` in a script", "push-subst-bare"),
+    ("push in an unquoted $()", sc("x=$(helm push a b)"), False, "a bare `helm push` in a script", None),
+    ("push after a VAR=value", sc("FOO=1 helm push a b"), False, "a bare `helm push` in a script", None),
+    ("push after sudo", sc("sudo helm push a b"), False, "a bare `helm push` in a script", "push-prefix-commands"),
+    ("push after sudo -E env VAR=1", sc("sudo -E env A=1 helm push a b"), False, "a bare `helm push` in a script", "push-prefix-commands"),
+    ("push in a subshell", sc("(cd d && helm push a b)"), False, "a bare `helm push` in a script", None),
+    ("push after then", sc("if x; then helm push a b; fi"), False, "a bare `helm push` in a script", None),
+    ("push in a YAML-quoted run", {"a.yaml": steps("- name: p", '  run: "helm push a b"')}, False, "1 bare chart push(es)", "push-yaml-quoted-run"),
+    ("push in a zsh -lc string", sc('zsh -lc "echo hi; helm push a"'), False, "a bare `helm push` in a script", "push-shell-c"),
+    # Self-reference: the chart-push action's own scripts are no findings in its own repository, by github.repository.
+    ("action's own push.sh, in its own repository", {"a.yaml": steps(ACT_USE), CHART_PUSH_SH: 'helm push "$1" "$2"\n'}, True,
+     "0 bare chart push(es) (PUBLISHING.md rule 14), 0 script(s) scanned (and 1 in the chart-push action's own directory, exempt)", "push-self-reference", {"caller": SELF}),
+    ("action's own push.sh, repository in another case", {"a.yaml": steps(ACT_USE), CHART_PUSH_SH: 'helm push "$1" "$2"\n'}, True,
+     "0 script(s) scanned (and 1 in the chart-push action's own directory, exempt)", "push-self-reference", {"caller": "Krateo-Platformops/.GitHub"}),
+    ("same path, another repository", {"a.yaml": steps(ACT_USE), CHART_PUSH_SH: 'helm push "$1" "$2"\n'}, False,
+     ".github/actions/chart-push/push.sh:1: a bare `helm push` in a script", None),
+    ("own repository, a script outside the action", {"a.yaml": steps(ACT_USE), "hack/p.sh": 'helm push "$1" "$2"\n'}, False, ONE_PUSH, None, {"caller": SELF}),
+    ("own repository, a lookalike directory", {"a.yaml": steps(ACT_USE), ".github/actions/chart-push-extra/push.sh": 'helm push "$1" "$2"\n'}, False,
+     ".github/actions/chart-push-extra/push.sh:1: a bare `helm push`", None, {"caller": SELF}),
+    ("own repository, a workflow with a bare push", {"a.yaml": steps(ACT_USE, "- run: helm push x y")}, False, "a.yaml:7: a bare `helm push`", None, {"caller": SELF}),
 ]
 
 
@@ -436,7 +513,8 @@ CASES += [
 
 # Rule 14 in an extensionless shell script (1.4.4): selected by its shebang, not its name. A python shebang is not shell.
 HOOK = "#!/usr/bin/env bash\nset -euo pipefail\nhelm push \"dist/x-$1.tgz\" oci://ghcr.io/krateo-blueprints/charts\n"
-PY_MSG = '#!/usr/bin/env python3\nprint("never run helm push by hand; use chart-push")\n'
+# The prose starts a line with the command, so a mutant that reads it as shell (any shebang) must refuse it.
+PY_MSG = '#!/usr/bin/env python3\n"""\nhelm push is refused in CI; use chart-push\n"""\n'
 IRONIC_PY = open(os.path.join(FIX, "ironic-scripts", "check-chart-version-moved.py")).read()
 CASES += [
     ("extensionless hook with a bare push", {"a.yaml": steps(ACT_USE), "hack/release-preflight": HOOK}, False,
@@ -551,7 +629,9 @@ def main():
               "float-date", "float-reason", "float-owner", "float-publisher", "float-sha", "float-branch",
               "action-scope", "action-sha", "action-comment", "bare-push", "push-comment", "float-reusable",
               "script-scan", "shebang-select", "agreement-check", "step-scope", "other-pin", "quote-mention",
-              "phrase-required", "deictic-history", "tag-filter", "listing-control", "referent")
+              "phrase-required", "deictic-history", "tag-filter", "listing-control", "referent",
+              "push-trailing-comment", "push-subst-bare", "push-subst-quoted", "push-shell-c", "push-eval", "push-prefix-commands",
+              "push-yaml-quoted-run", "push-self-reference")
     for block in blocks:
         mutant = without(script, block)
         for case in CASES:

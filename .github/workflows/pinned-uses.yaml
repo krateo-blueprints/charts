@@ -57,12 +57,34 @@ name: pinned-uses
 #     owner and repository in any case) is pinned like a reusable workflow: a 40-hex commit with
 #     `# X.Y.Z` (krateo-platformops/.github is tagged since 1.0.0) or the transitional dated form.
 #     It is never floated: it receives the caller's registry write credentials.
-#   - no workflow pushes a chart bare. Every uncommented line with `helm push` or `oras push` (as a
-#     word, after the start of the line, whitespace, `;`, `&`, `|`, `(`, a backtick or a quote) is
-#     refused: charts are pushed through that action, which survives GHCR's tag read-after-write
-#     race (sha256:<digest>: not found after an accepted PUT).
+#   - no workflow pushes a chart bare. A line that runs `helm push` or `oras push` is refused: charts are
+#     pushed through that action, which survives GHCR's tag read-after-write race (sha256:<digest>:
+#     not found after an accepted PUT). A line runs it when the two words are in COMMAND POSITION in shell
+#     terms (1.4.5; before it any occurrence after whitespace or a quote counted, so a message such as
+#     `die "helm push failed"` and a trailing comment such as `# helm push writes it as "_"` were refused):
+#       - command position is the start of the line (after indentation, a YAML `- ` item and `run:` key, and
+#         Make's `@`, `-`, `+` recipe prefixes in any order); after an unquoted `;`, `&&`, `||`, `|`, `&`,
+#         `(`, `)`, `$(`, a backtick or `{`; after the keywords `if`, `then`, `elif`, `else`, `while`,
+#         `until`, `do`, `!`, `time`; after the prefix commands `exec`, `command`, `sudo`, `nice`, `env`
+#         (and their `-flags`); and after leading `VAR=value` assignments;
+#       - text inside single or double quotes is not a command, and neither is a trailing comment: an
+#         unquoted `#` that begins a word (at the start of the code or after whitespace) ends the code, while
+#         `${x#y}`, `$#` and `a#b` are not comments;
+#       - three things inside quotes are code: a `$(...)` or backtick substitution, even in double quotes
+#         (`echo "$(helm push a b)"` is a push); the script string of `sh -c`, `bash -c` (also dash, ksh, zsh,
+#         and `-lc`, `-ec`-style flags ending in c) and `eval`, which is read again by the same rules; and a
+#         YAML-quoted one-line `run: "helm push a b"`.
+#       Not read, so such a push passes: a quoted string that spans lines, since the check is per line;
+#       a push through a variable (`$HELM push`); `xargs helm push` and `find -exec helm push`, where the
+#       command follows a word that is not in the list above; and a prefix command's flag that takes a
+#       separate argument (`nice -n 10 helm push`, `sudo -u root helm push`).
+#     Self-reference: the rule's remedy is to push through the chart-push action, and that action's own
+#     implementation cannot route through itself. When CALLER (github.repository) is
+#     krateo-platformops/.github, in any case, the files under `.github/actions/chart-push/` are not findings;
+#     the summary line says how many were exempt. In any other repository the same path is checked like the
+#     rest, and nothing else is exempt, no other path and no test file.
 #     A line whose first non-blank character is `#`, a YAML or shell comment, is not a push. The check
-#     is textual and reads the workflow files and every *.sh, *.mk and Makefile in the checkout (1.4.1:
+#     reads the workflow files and every *.sh, *.mk and Makefile in the checkout (1.4.1:
 #     a script the workflow runs pushed bare and passed 1.4.0), and every other file whose first line is
 #     a shell shebang (`^#!.*\b(ba|da|k|z)?sh\b`), extension or not (1.4.4: an extensionless
 #     hack/release-preflight with a bare push passed 1.4.3). A python shebang is not shell, so a .py, or a
@@ -155,16 +177,17 @@ jobs:
           if not files:
               print("::error::no .github/workflows/*.yaml or *.yml here, so nothing was checked")
               sys.exit(1)
-          caller_owner = os.environ.get("CALLER", "").partition("/")[0].lower()
+          caller_repo = os.environ.get("CALLER", "").lower()
+          caller_owner = caller_repo.partition("/")[0]
           if not caller_owner:
               print("::error::CALLER (github.repository) is empty, so a cross-org `secrets: inherit` could not be told from a same-org one")
               sys.exit(1)
           USES = re.compile(r"""^\s*(?:-\s+)?uses:\s*(['"]?)([^'"\s#]+)\1\s*(?:#\s*(.*?))?\s*$""")
           # The key itself, never a comment that quotes it: a line whose first non-blank is `#` cannot match.
           INHERIT = re.compile(r"""^(\s*)secrets:\s*(['"]?)inherit\2\s*(?:#.*)?$""")
-          # A bare chart push (rule 14): `helm push` / `oras push` as a word, not part of another word.
-          # `@` too: a Makefile recipe line may start with it (`@helm push ...`).
-          PUSH = re.compile(r"""(^|[\s;&|(`'"@])(helm|oras)\s+push\b""")
+          # The rule-14 caller that is the shared action's own repository (see the script scan below).
+          SELF_REPOSITORY = "krateo-platformops/.github"
+          CHART_PUSH_DIR = ".github/actions/chart-push/"
           CHART_PUSH_ACTION = "krateo-platformops/.github/.github/actions/chart-push"
 
 
@@ -226,14 +249,217 @@ jobs:
           TAGGED_OWNERS = ("krateo-platformops/.github/",)
 
 
+          # A bare chart push (rule 14): `helm push` / `oras push` run as a command, judged one line at a time. What
+          # counts as a command is shell's own notion of command position, not a text match for the two words:
+          #   - the first word of the line, after its YAML `- ` item and `run:` key and Make's `@`, `-`, `+` prefixes;
+          #   - the first word after an unquoted `;`, `&&`, `||`, `|`, `&`, `(`, `)`, `$(`, a backtick or `{`;
+          #   - the word after `if`, `then`, `elif`, `else`, `while`, `until`, `do`, `!`, `time`, after `exec`, `command`,
+          #     `sudo`, `nice`, `env` (and their `-flags`), and after leading `VAR=value` assignments.
+          # Quoted text is not a command: `die "helm push failed"` and a trailing `# ... helm push ...` comment run
+          # nothing. Two quoted things are code: a `$(...)` or backtick substitution, even inside double quotes, and the
+          # script string of `sh -c`, `bash -c` (dash, ksh, zsh; `-lc`, `-ec`) or `eval`, which is read again by the same rules.
+          ASSIGN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*\+?=")
+          KEYWORDS = ("if", "then", "elif", "else", "while", "until", "do", "!", "time", "{")
+          PREFIX_COMMANDS = ("exec", "command", "sudo", "nice", "env")
+          SHELLS = ("sh", "bash", "dash", "ksh", "zsh")
+          SHELL_C_FLAG = re.compile(r"^-[A-Za-z]*c$")
+          LINE_PREFIX = re.compile(r"^\s*(?:-\s+)?(run:\s+)?[@+-]*")
+
+
+          def match_paren(s, i):
+              # The index of the `)` closing the `(` at s[i], skipping quoted text; len(s) when it never closes.
+              depth, j = 0, i
+              while j < len(s):
+                  c = s[j]
+                  if c == "\\":
+                      j += 2
+                      continue
+                  if c in "'\"":
+                      k = j + 1
+                      while k < len(s) and s[k] != c:
+                          k += 2 if (c == '"' and s[k] == "\\") else 1
+                      j = k + 1
+                      continue
+                  if c == "(":
+                      depth += 1
+                  elif c == ")":
+                      depth -= 1
+                      if depth == 0:
+                          return j
+                  j += 1
+              return len(s)
+
+
+          def substitution(s, i):
+              # The command substitution opening at s[i], `$(` or a backtick: (index after it, the push it runs or None).
+              if s[i] == "`":
+                  j = i + 1
+                  while j < len(s) and s[j] != "`":
+                      j += 2 if s[j] == "\\" else 1
+                  return j + 1, scan(s[i + 1:j])
+              j = match_paren(s, i + 1)
+              return j + 1, scan(s[i + 2:j])
+
+
+          def double_quoted(s, i):
+              # The double-quoted string opening at s[i]: (its text as the shell sees it, the index after it, a push run
+              # inside it by a substitution).
+              out, hit, j = [], None, i + 1
+              while j < len(s) and s[j] != '"':
+                  c = s[j]
+                  if c == "\\" and j + 1 < len(s):
+                      out.append(s[j + 1] if s[j + 1] in '"\\$`' else s[j:j + 2])
+                      j += 2
+                      continue
+                  # BEGIN push-subst-quoted (a substitution inside double quotes runs; test/pinned-uses/run-cases.py deletes this block)
+                  if c == "`" or s.startswith("$(", j):
+                      j, found = substitution(s, j)
+                      hit = hit or found
+                      continue
+                  # END push-subst-quoted
+                  if s.startswith("${", j):
+                      k = s.find("}", j)
+                      k = len(s) - 1 if k < 0 else k
+                      out.append(s[j:k + 1])
+                      j = k + 1
+                      continue
+                  out.append(c)
+                  j += 1
+              return "".join(out), j + 1, hit
+
+
+          def read_word(s, i):
+              # The shell word starting at s[i]: (its text with quotes removed, the index after it, a push run by a
+              # substitution inside it).
+              out, hit = [], None
+              while i < len(s) and s[i] not in " \t;&|()<>":
+                  c = s[i]
+                  if c == "\\":
+                      out.append(s[i + 1] if i + 1 < len(s) else "")
+                      i += 2
+                  elif c == "'":
+                      j = s.find("'", i + 1)
+                      j = len(s) if j < 0 else j
+                      out.append(s[i + 1:j])
+                      i = j + 1
+                  elif c == '"':
+                      text, i, found = double_quoted(s, i)
+                      out.append(text)
+                      hit = hit or found
+                  # BEGIN push-subst-bare (an unquoted backtick or $( runs; test/pinned-uses/run-cases.py deletes this block)
+                  elif c == "`" or s.startswith("$(", i):
+                      i, found = substitution(s, i)
+                      hit = hit or found
+                  # END push-subst-bare
+                  elif s.startswith("${", i):
+                      j = s.find("}", i)
+                      j = len(s) - 1 if j < 0 else j
+                      out.append(s[i:j + 1])
+                      i = j + 1
+                  else:
+                      out.append(c)
+                      i += 1
+              return "".join(out), i, hit
+
+
+          def inner(text):
+              # A script string read again: a comment is not code there either.
+              return None if text.lstrip().startswith("#") else scan(text)
+
+
+          def scan(s):
+              # "helm" or "oras" when s runs `<it> push` in command position, else None. `cmd` says whether the next
+              # word would be run as a command.
+              i, cmd, want_push, shell, seen_c, eval_args, prefixed, hit = 0, True, None, False, False, None, False, None
+              while i < len(s):
+                  c = s[i]
+                  if c in " \t":
+                      i += 1
+                      continue
+                  # BEGIN push-trailing-comment (an unquoted # that starts a word ends the code; test/pinned-uses/run-cases.py deletes this block)
+                  if c == "#" and i > 0 and s[i - 1] in " \t":
+                      break
+                  # END push-trailing-comment
+                  if c in "<>" or s.startswith("&>", i):
+                      # a redirection (`>`, `>>`, `<`, `>&`, `>|`, `&>`) and its target word; neither changes `cmd`
+                      while i < len(s) and s[i] in "<>&|":
+                          i += 1
+                      while i < len(s) and s[i] in " \t":
+                          i += 1
+                      _, i, found = read_word(s, i)
+                      hit = hit or found
+                      continue
+                  if c in ";&|()":
+                      # an operator ends the command being read; `)` too (a subshell, a case branch)
+                      i += 2 if s[i:i + 2] in ("&&", "||", ";;") else 1
+                      cmd, want_push, shell, prefixed = True, None, False, False
+                      if eval_args is not None:
+                          hit = hit or inner(" ".join(eval_args))
+                          eval_args = None
+                      if hit:
+                          return hit
+                      continue
+                  lit, i, found = read_word(s, i)
+                  hit = hit or found
+                  if lit.isdigit() and s[i:i + 1] in ("<", ">"):
+                      continue  # the `2` of `2>&1`
+                  if want_push:
+                      if lit == "push":
+                          return want_push
+                      want_push, cmd = None, False
+                      continue
+                  if shell:
+                      if SHELL_C_FLAG.match(lit):
+                          seen_c = True
+                      elif seen_c and not lit.startswith("-"):
+                          # BEGIN push-shell-c (the script string given to `sh -c` is code)
+                          hit = hit or inner(lit)
+                          # END push-shell-c
+                          shell = False
+                      elif not lit.startswith("-"):
+                          shell = False  # a script file, not a script string
+                      continue
+                  if eval_args is not None:
+                      eval_args.append(lit)
+                      continue
+                  if not cmd:
+                      continue
+                  if ASSIGN.match(lit) or lit in KEYWORDS or (prefixed and lit.startswith("-")):
+                      continue
+                  # BEGIN push-prefix-commands (exec, command, sudo, nice and env run what follows)
+                  if lit in PREFIX_COMMANDS:
+                      prefixed = True
+                      continue
+                  # END push-prefix-commands
+                  cmd = False
+                  base = lit.rsplit("/", 1)[-1]
+                  if base in ("helm", "oras"):
+                      want_push = base
+                  elif base in SHELLS:
+                      shell, seen_c = True, False
+                  # BEGIN push-eval (eval runs its arguments as a script)
+                  elif lit == "eval":
+                      eval_args = []
+                  # END push-eval
+              if eval_args is not None:
+                  hit = hit or inner(" ".join(eval_args))
+              return hit
+
+
           def bare_push(line):
-              # A `helm push` / `oras push` run by this line, or None (PUBLISHING.md rule 14).
-              m = PUSH.search(line)
+              # "helm" or "oras" when this line runs `<it> push` (PUBLISHING.md rule 14), else None.
+              m = LINE_PREFIX.match(line)
+              rest = line[m.end():]
               # BEGIN push-comment (a YAML or shell comment line is not a push)
-              if line.lstrip().startswith("#"):
+              if rest.lstrip().startswith("#"):
                   return None
               # END push-comment
-              return m
+              # BEGIN push-yaml-quoted-run (`run: "helm push ..."`: a YAML-quoted one-line script is code)
+              body = rest.rstrip()
+              if m.group(1) and len(body) > 1 and body[0] in "'\"" and body[-1] == body[0]:
+                  rest = body[1:-1]
+              # END push-yaml-quoted-run
+              return scan(rest)
 
 
           for path in files:
@@ -245,7 +471,7 @@ jobs:
                   # BEGIN bare-push (test/pinned-uses/run-cases.py deletes this block to prove its cases see it)
                   bp = bare_push(line)
                   if bp:
-                      pushes.append("%s:%d: a bare `%s push`; push charts through %s@<40-hex sha> # X.Y.Z, which survives GHCR's tag read-after-write race (PUBLISHING.md rule 14)" % (path, n, bp.group(2), CHART_PUSH_ACTION))
+                      pushes.append("%s:%d: a bare `%s push`; push charts through %s@<40-hex sha> # X.Y.Z, which survives GHCR's tag read-after-write race (PUBLISHING.md rule 14)" % (path, n, bp, CHART_PUSH_ACTION))
                   # END bare-push
                   m = USES.match(line)
                   if not m:
@@ -367,8 +593,18 @@ jobs:
                       scripts.append(path)
                   # END shebang-select
           scripts.sort()
+          exempt = 0
           # BEGIN script-scan (test/pinned-uses/run-cases.py deletes this block to prove its cases see it)
           for path in scripts:
+              # BEGIN push-self-reference (the chart-push action's own scripts, when the caller is its repository; test/pinned-uses/run-cases.py deletes this block)
+              # The rule's remedy is "push through the chart-push action"; that action's implementation cannot
+              # route through itself, so in krateo-platformops/.github (and only there, by github.repository)
+              # the files under .github/actions/chart-push/ are not findings. Any other repository carrying the
+              # same path is checked like the rest, and nothing else is exempt.
+              if caller_repo == SELF_REPOSITORY and path.startswith(CHART_PUSH_DIR):
+                  exempt += 1
+                  continue
+              # END push-self-reference
               try:
                   text = open(path, encoding="utf-8").read()
               except (UnicodeDecodeError, OSError):
@@ -376,7 +612,7 @@ jobs:
               for n, line in enumerate(text.split("\n"), 1):
                   bp = bare_push(line)
                   if bp:
-                      pushes.append("%s:%d: a bare `%s push` in a script; run it through %s (locate mode: `bash \"${CHART_PUSH}\" <tgz> <oci repo>` with CHART_PUSH from the action's path output), which survives GHCR's tag read-after-write race (PUBLISHING.md rule 14)" % (path, n, bp.group(2), CHART_PUSH_ACTION))
+                      pushes.append("%s:%d: a bare `%s push` in a script; run it through %s (locate mode: `bash \"${CHART_PUSH}\" <tgz> <oci repo>` with CHART_PUSH from the action's path output), which survives GHCR's tag read-after-write race (PUBLISHING.md rule 14)" % (path, n, bp, CHART_PUSH_ACTION))
           # END script-scan
           # Rule 9, the prose agrees with the pin (1.4.4). A comment that says which version a pin is ("pinned to the
           # commit tag 1.0.2 points at", "whose tag peels to this commit") must name the version on the pin's own
@@ -703,6 +939,6 @@ jobs:
           for b in measurement_errors:
               print("::error title=failed measurement::" + b)
           listed = {r: v for r, v in tag_listings.items() if v is not None}
-          print("%d file(s), %d reusable-workflow uses, %d not pinned (PUBLISHING.md rule 9), %d floating, %d cross-org secrets inherit, %d shared-action uses, %d bare chart push(es) (PUBLISHING.md rule 14), %d script(s) scanned, %d dated pin(s) into a tagged repository, %d pin comment(s) disagreeing with the pin, %d tag listing(s) (%s), %d failed" % (len(files), checked, len(bad), len(floats), len(inherits), actions, len(pushes), len(scripts), len(dated_tagged), len(disagreements), len(listed), ", ".join("%s: %d distinct tags, %d annotated" % (r, v[1], v[2]) for r, v in sorted(listed.items())) or "none needed", len(measurement_errors)))
+          print("%d file(s), %d reusable-workflow uses, %d not pinned (PUBLISHING.md rule 9), %d floating, %d cross-org secrets inherit, %d shared-action uses, %d bare chart push(es) (PUBLISHING.md rule 14), %d script(s) scanned%s, %d dated pin(s) into a tagged repository, %d pin comment(s) disagreeing with the pin, %d tag listing(s) (%s), %d failed" % (len(files), checked, len(bad), len(floats), len(inherits), actions, len(pushes), len(scripts) - exempt, (" (and %d in the chart-push action's own directory, exempt)" % exempt) if exempt else "", len(dated_tagged), len(disagreements), len(listed), ", ".join("%s: %d distinct tags, %d annotated" % (r, v[1], v[2]) for r, v in sorted(listed.items())) or "none needed", len(measurement_errors)))
           sys.exit(2 if measurement_errors else 1 if bad or inherits or pushes or disagreements else 0)
           PY
