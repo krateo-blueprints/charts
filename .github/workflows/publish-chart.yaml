@@ -156,7 +156,7 @@ jobs:
             local r c u='^https?://(www\.)?github\.com/([^/]+/[^/]+)/?$' s='^[a-z0-9._-]+/[a-z0-9._-]+$'
             r="$(tr '[:upper:]' '[:lower:]' <<< "$1")"
             if [[ "$r" =~ $u ]]; then r="${BASH_REMATCH[2]%.git}"; fi
-            r="$(sed 's#^braghettos/#krateo-blueprints/#' <<< "$r")"
+            case "$r" in braghettos/*) r="krateo-blueprints/${r#braghettos/}" ;; esac
             [ -n "$r" ] || return 0
             if [[ "$r" =~ $s ]] && c="$(gh api "repos/${r}" --jq .full_name 2>/dev/null)" && [ -n "$c" ]; then
               tr '[:upper:]' '[:lower:]' <<< "$c"
@@ -228,7 +228,7 @@ jobs:
             local r c u='^https?://(www\.)?github\.com/([^/]+/[^/]+)/?$' s='^[a-z0-9._-]+/[a-z0-9._-]+$'
             r="$(tr '[:upper:]' '[:lower:]' <<< "$1")"
             if [[ "$r" =~ $u ]]; then r="${BASH_REMATCH[2]%.git}"; fi
-            r="$(sed 's#^braghettos/#krateo-blueprints/#' <<< "$r")"
+            case "$r" in braghettos/*) r="krateo-blueprints/${r#braghettos/}" ;; esac
             [ -n "$r" ] || return 0
             if [[ "$r" =~ $s ]] && c="$(gh api "repos/${r}" --jq .full_name 2>/dev/null)" && [ -n "$c" ]; then
               tr '[:upper:]' '[:lower:]' <<< "$c"
