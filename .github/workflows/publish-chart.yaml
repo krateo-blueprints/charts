@@ -145,14 +145,20 @@ jobs:
           [ -f "$IDX" ] || exit 0
           # [canon] A recorded owner is compared by its CURRENT name: a repository renamed on GitHub
           # still answers at its old name with its new full_name, so its own next version is not
-          # refused as another repository's. A lookup that fails keeps the recorded name, so an owner
-          # that cannot be resolved still refuses everyone else (fail closed). Byte-identical in both
-          # guards (test-publish-chart checks it).
+          # refused as another repository's. The owner may be recorded as an owner/repo slug or as a
+          # GitHub repository URL (https://github.com/owner/repo, http:// or www. allowed, a trailing
+          # slash or .git allowed): a URL is reduced to its slug before the lookup. Anything else (another
+          # host, extra path segments, a malformed value) is kept as given, lowercased and never looked
+          # up, so it can never equal a real owner/repo slug (fail closed). A lookup that fails keeps the
+          # recorded name, so an owner that cannot be resolved still refuses everyone else (fail closed).
+          # Byte-identical in both guards (test-publish-chart checks it).
           canon() {
-            local r c
-            r="$(tr '[:upper:]' '[:lower:]' <<< "$1" | sed 's#^braghettos/#krateo-blueprints/#')"
+            local r c u='^https?://(www\.)?github\.com/([^/]+/[^/]+)/?$' s='^[a-z0-9._-]+/[a-z0-9._-]+$'
+            r="$(tr '[:upper:]' '[:lower:]' <<< "$1")"
+            if [[ "$r" =~ $u ]]; then r="${BASH_REMATCH[2]%.git}"; fi
+            r="$(sed 's#^braghettos/#krateo-blueprints/#' <<< "$r")"
             [ -n "$r" ] || return 0
-            if c="$(gh api "repos/${r}" --jq .full_name 2>/dev/null)" && [ -n "$c" ]; then
+            if [[ "$r" =~ $s ]] && c="$(gh api "repos/${r}" --jq .full_name 2>/dev/null)" && [ -n "$c" ]; then
               tr '[:upper:]' '[:lower:]' <<< "$c"
             else
               echo "$r"
@@ -211,14 +217,20 @@ jobs:
           set -euo pipefail
           # [canon] A recorded owner is compared by its CURRENT name: a repository renamed on GitHub
           # still answers at its old name with its new full_name, so its own next version is not
-          # refused as another repository's. A lookup that fails keeps the recorded name, so an owner
-          # that cannot be resolved still refuses everyone else (fail closed). Byte-identical in both
-          # guards (test-publish-chart checks it).
+          # refused as another repository's. The owner may be recorded as an owner/repo slug or as a
+          # GitHub repository URL (https://github.com/owner/repo, http:// or www. allowed, a trailing
+          # slash or .git allowed): a URL is reduced to its slug before the lookup. Anything else (another
+          # host, extra path segments, a malformed value) is kept as given, lowercased and never looked
+          # up, so it can never equal a real owner/repo slug (fail closed). A lookup that fails keeps the
+          # recorded name, so an owner that cannot be resolved still refuses everyone else (fail closed).
+          # Byte-identical in both guards (test-publish-chart checks it).
           canon() {
-            local r c
-            r="$(tr '[:upper:]' '[:lower:]' <<< "$1" | sed 's#^braghettos/#krateo-blueprints/#')"
+            local r c u='^https?://(www\.)?github\.com/([^/]+/[^/]+)/?$' s='^[a-z0-9._-]+/[a-z0-9._-]+$'
+            r="$(tr '[:upper:]' '[:lower:]' <<< "$1")"
+            if [[ "$r" =~ $u ]]; then r="${BASH_REMATCH[2]%.git}"; fi
+            r="$(sed 's#^braghettos/#krateo-blueprints/#' <<< "$r")"
             [ -n "$r" ] || return 0
-            if c="$(gh api "repos/${r}" --jq .full_name 2>/dev/null)" && [ -n "$c" ]; then
+            if [[ "$r" =~ $s ]] && c="$(gh api "repos/${r}" --jq .full_name 2>/dev/null)" && [ -n "$c" ]; then
               tr '[:upper:]' '[:lower:]' <<< "$c"
             else
               echo "$r"
