@@ -33,7 +33,7 @@ jobs:
           links="$(git ls-files -s | awk '$1 == "120000" { print $4 }')"
           if [ -n "${links}" ]; then
             echo "::error::tracked symlinks break the archive callers unpack to run this repository's actions; build them in the test instead:"
-            printf '  %s\n' ${links}
+            printf '%s\n' "${links}" | sed 's/^/  /'
             exit 1
           fi
           echo "no tracked symlinks ($(git ls-files | wc -l | tr -d ' ') files checked)"

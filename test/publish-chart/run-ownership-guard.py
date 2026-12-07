@@ -9,9 +9,12 @@ else:
   - a name owned by the publisher's FORMER name (renamed on GitHub) passes;
   - a name owned under the organisation's former owner prefix (braghettos/) passes;
   - a name owned by another repository is refused;
-  - a name whose recorded owner cannot be resolved (lookup fails) is refused unless it IS the publisher.
-Then it replaces canon() with a lowercase-only version and requires the renamed case to be refused:
-the case passes because of canon, not by accident. Last, canon() must be byte-identical in the
+  - a name whose recorded owner cannot be resolved (lookup fails) is refused unless it IS the publisher;
+  - an owner recorded as a GitHub URL of the publisher (plain, trailing slash, .git, uppercase, http,
+    www) passes; a URL of another repository, another host, or with extra path segments is refused.
+Then it replaces canon() with a lowercase-only version and requires the renamed case to be refused,
+and with the lookup-only canon() that predates URL handling and requires the URL case to be refused:
+the cases pass because of canon, not by accident. Last, canon() must be byte-identical in the
 ownership guard and the blob-store guard, the two places that compare owners.
 
 Needs GNU tar (--wildcards) and mikefarah yq, as on the runner.
@@ -91,6 +94,17 @@ CASES = [
     ("the organisation's former prefix passes", "braghettos/acme-provider-kog", 0),
     ("another repository's name is refused", "krateo-blueprints/other-provider-kog", 1),
     ("an owner that cannot be resolved is refused", "krateo-blueprints/gone-kog", 1),
+    ("a URL of the publisher passes", "https://github.com/krateo-blueprints/acme-provider-kog", 0),
+    ("a URL with a trailing slash passes", "https://github.com/krateo-blueprints/acme-provider-kog/", 0),
+    ("a URL ending in .git passes", "https://github.com/krateo-blueprints/acme-provider-kog.git", 0),
+    ("an uppercase URL passes", "https://GitHub.com/Krateo-Blueprints/ACME-Provider-KOG", 0),
+    ("an http www URL passes", "http://www.github.com/krateo-blueprints/acme-provider-kog", 0),
+    ("a URL of the publisher's former name passes", "https://github.com/krateo-blueprints/krateo-acme-kog", 0),
+    ("a URL of another repository is refused", "https://github.com/krateo-blueprints/other-provider-kog", 1),
+    ("a URL of another repository with .git is refused", "https://github.com/krateo-blueprints/other-provider-kog.git", 1),
+    ("a URL on another host is refused", "https://gitlab.com/krateo-blueprints/acme-provider-kog", 1),
+    ("a URL with extra path segments is refused", "https://github.com/krateo-blueprints/acme-provider-kog/tree/main", 1),
+    ("a URL naming only an organisation is refused", "https://github.com/krateo-blueprints", 1),
 ]
 
 
@@ -113,6 +127,20 @@ def main():
     print(f"{'ok  ' if ok else 'FAIL'} without canon's lookup, the renamed owner is refused (exit {rc})")
     if not ok:
         bad.append("canon deletion")
+    # The URL case passes because canon reduces a URL to its slug, not by accident.
+    lookup_only = ('canon() {\n  local r c\n'
+                   '  r="$(tr \'[:upper:]\' \'[:lower:]\' <<< "$1" | sed \'s#^braghettos/#krateo-blueprints/#\')"\n'
+                   '  [ -n "$r" ] || return 0\n'
+                   '  if c="$(gh api "repos/${r}" --jq .full_name 2>/dev/null)" && [ -n "$c" ]; then\n'
+                   '    tr \'[:upper:]\' \'[:lower:]\' <<< "$c"\n  else\n    echo "$r"\n  fi\n}\n')
+    cut = guard.replace(canon_block(guard), lookup_only)
+    for what, url in (("the publisher's own URL", "https://github.com/krateo-blueprints/acme-provider-kog"),
+                      ("the URL of its former (renamed) name", "https://github.com/krateo-blueprints/krateo-acme-kog")):
+        rc, out = run(cut, url)
+        ok = rc != 0
+        print(f"{'ok  ' if ok else 'FAIL'} without canon's URL normalization, {what} is refused (exit {rc})")
+        if not ok:
+            bad.append("canon url normalization: " + what)
     # One definition, two places.
     a, b = canon_block(guard), canon_block(store)
     ok = a is not None and a == b
@@ -121,7 +149,7 @@ def main():
         bad.append("canon identical")
     if bad:
         print(f"\n{len(bad)} expectation(s) failed"); sys.exit(1)
-    print(f"\nall {len(CASES)} cases, the canon deletion and the identity check hold")
+    print(f"\nall {len(CASES)} cases, the canon mutations and the identity check hold")
 
 
 if __name__ == "__main__":

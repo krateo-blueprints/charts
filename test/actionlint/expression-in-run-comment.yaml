@@ -1,0 +1,13 @@
+# A fixture, not a workflow of this repository (it is outside .github/workflows/): the actionlint job runs
+# actionlint on it and requires it to FAIL. GitHub evaluates every dollar-and-double-brace sequence anywhere inside
+# a `run:` block, a shell comment included, so the comment below makes the whole file an invalid workflow. That is
+# what broke repository-standard.yaml from 2026-12-05 until it was fixed, with no job ever starting.
+name: fixture
+on: push
+jobs:
+  x:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          # The channel is judged as written. ${{ ... }} is not knowable here.
+          echo ok

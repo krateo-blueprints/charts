@@ -128,7 +128,7 @@ The release-oci version depends on the channel:
 
 2.0.0 indexes only the charts a run pushed, so re-running a release that pushed and then failed to index
 cannot finish it. 2.1.0 indexes every chart of the release, pushed or already published. A channel
-other than `none` passes `charts_publish_token` (the org secret `CHARTS_PUBLISH_TOKEN`), and `blueprints`
+other than `none` passes `charts_publish_token` (from the org secret your organisation designates for chart index publishing; the header of the release-oci version you pin documents the current convention), and `blueprints`
 or `pages` also sets `oci_repo: oci://ghcr.io/krateo-blueprints/charts` explicitly.
 
 **The calling job grants what release-oci needs**, because a called workflow can't have more than its
@@ -210,6 +210,37 @@ and enables security updates with two calls, in this order (the second returns 4
 gh api -X PUT repos/<owner>/<repo>/vulnerability-alerts
 gh api -X PUT repos/<owner>/<repo>/automated-security-fixes
 ```
+
+**R10. A caller of a remote reusable workflow passes every input its callee requires**, as the callee is
+at the commit the caller pins (`required: true` with a `default:` is optional). A caller that omits one gets
+a `startup_failure`: no job, no log, and only when the workflow fires, so the pull request that bumps the
+ref looks green. A callee that cannot be read, or a failing control probe, is reported as VOID and is never
+a pass. Secrets are not checked here; R11 reads the one that matters.
+
+**R11. A release-oci caller whose callee declares `index_channel` passes `charts_publish_token` unless its
+`index_channel` is the literal `none`.** The callee documents the secret as "required for any
+index_channel but none" and its index-preflight job refuses the release before anything is pushed when a
+channel other than `none` comes without it, but the schema declares it `required: false`, so R10 cannot see
+the requirement. `secrets: inherit` satisfies it (Actions passes the callee every secret of the caller); an
+`index_channel` that is an expression (`${{ ... }}`) cannot be known and is treated as not `none`, which the
+output line says. The token is checked by name, not for validity. A caller pinned where the callee does not
+declare `index_channel` (below 2.0.0) is out of scope. A failure carries the decision, not only the name:
+either pass `charts_publish_token`, or set `index_channel: none` if this repo's charts are installed by the
+installer and never indexed. Some repositories must not get a channel, so adding one is never the
+default advice. R11 is VOID, never a pass, when the callee or its control probe cannot be read.
+
+### Reading an adoption report
+
+* R5, R10 and R11 are silent on a repository pinned below 2.0.0 (the callee does not declare
+  `index_channel`). That is correct by design, not a clean bill. Pair a zero with its denominator (the
+  output line counts the calls examined and the ones not examined) and with a positive control: a
+  repository that must be flagged, so a zero from a broken instrument is not mistaken for a fact.
+* A clean R10 together with a failing `pinned-uses` on a tag-pinned line is the designed split: R10 asks
+  whether the callee at the ref the line names gets its inputs, and the pin rule asks whether the ref is a
+  SHA. Report that line once, with both verdicts.
+* A clean R11 means the token is PASSED, not that it is valid: release-oci also refuses a token
+  containing whitespace (a shape check in its steps), which a caller-side rule cannot see. Read R11 green
+  as "present", never as "the publish will succeed".
 
 ## Checking a repository
 

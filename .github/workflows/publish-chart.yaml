@@ -116,7 +116,7 @@ jobs:
       # .github/actions/index-gate/gate.sh. Pinned by commit like any reusable (rule 9).
       - name: Index gate
         id: gate
-        uses: krateo-blueprints/charts/.github/actions/index-gate@96f48415c8ed1560617e74db371ab1b9b6d1f5da # the gate that refuses agent prompts (rule 16)
+        uses: krateo-blueprints/charts/.github/actions/index-gate@6c341b824bf89396e9c46eee5a936082894aa84f # the gate that refuses agent prompts (rule 16)
 
       - name: Content gate (right channel, complete archive)
         run: bash "${{ steps.gate.outputs.path }}" dist
@@ -145,14 +145,20 @@ jobs:
           [ -f "$IDX" ] || exit 0
           # [canon] A recorded owner is compared by its CURRENT name: a repository renamed on GitHub
           # still answers at its old name with its new full_name, so its own next version is not
-          # refused as another repository's. A lookup that fails keeps the recorded name, so an owner
-          # that cannot be resolved still refuses everyone else (fail closed). Byte-identical in both
-          # guards (test-publish-chart checks it).
+          # refused as another repository's. The owner may be recorded as an owner/repo slug or as a
+          # GitHub repository URL (https://github.com/owner/repo, http:// or www. allowed, a trailing
+          # slash or .git allowed): a URL is reduced to its slug before the lookup. Anything else (another
+          # host, extra path segments, a malformed value) is kept as given, lowercased and never looked
+          # up, so it can never equal a real owner/repo slug (fail closed). A lookup that fails keeps the
+          # recorded name, so an owner that cannot be resolved still refuses everyone else (fail closed).
+          # Byte-identical in both guards (test-publish-chart checks it).
           canon() {
-            local r c
-            r="$(tr '[:upper:]' '[:lower:]' <<< "$1" | sed 's#^braghettos/#krateo-blueprints/#')"
+            local r c u='^https?://(www\.)?github\.com/([^/]+/[^/]+)/?$' s='^[a-z0-9._-]+/[a-z0-9._-]+$'
+            r="$(tr '[:upper:]' '[:lower:]' <<< "$1")"
+            if [[ "$r" =~ $u ]]; then r="${BASH_REMATCH[2]%.git}"; fi
+            case "$r" in braghettos/*) r="krateo-blueprints/${r#braghettos/}" ;; esac
             [ -n "$r" ] || return 0
-            if c="$(gh api "repos/${r}" --jq .full_name 2>/dev/null)" && [ -n "$c" ]; then
+            if [[ "$r" =~ $s ]] && c="$(gh api "repos/${r}" --jq .full_name 2>/dev/null)" && [ -n "$c" ]; then
               tr '[:upper:]' '[:lower:]' <<< "$c"
             else
               echo "$r"
@@ -211,14 +217,20 @@ jobs:
           set -euo pipefail
           # [canon] A recorded owner is compared by its CURRENT name: a repository renamed on GitHub
           # still answers at its old name with its new full_name, so its own next version is not
-          # refused as another repository's. A lookup that fails keeps the recorded name, so an owner
-          # that cannot be resolved still refuses everyone else (fail closed). Byte-identical in both
-          # guards (test-publish-chart checks it).
+          # refused as another repository's. The owner may be recorded as an owner/repo slug or as a
+          # GitHub repository URL (https://github.com/owner/repo, http:// or www. allowed, a trailing
+          # slash or .git allowed): a URL is reduced to its slug before the lookup. Anything else (another
+          # host, extra path segments, a malformed value) is kept as given, lowercased and never looked
+          # up, so it can never equal a real owner/repo slug (fail closed). A lookup that fails keeps the
+          # recorded name, so an owner that cannot be resolved still refuses everyone else (fail closed).
+          # Byte-identical in both guards (test-publish-chart checks it).
           canon() {
-            local r c
-            r="$(tr '[:upper:]' '[:lower:]' <<< "$1" | sed 's#^braghettos/#krateo-blueprints/#')"
+            local r c u='^https?://(www\.)?github\.com/([^/]+/[^/]+)/?$' s='^[a-z0-9._-]+/[a-z0-9._-]+$'
+            r="$(tr '[:upper:]' '[:lower:]' <<< "$1")"
+            if [[ "$r" =~ $u ]]; then r="${BASH_REMATCH[2]%.git}"; fi
+            case "$r" in braghettos/*) r="krateo-blueprints/${r#braghettos/}" ;; esac
             [ -n "$r" ] || return 0
-            if c="$(gh api "repos/${r}" --jq .full_name 2>/dev/null)" && [ -n "$c" ]; then
+            if [[ "$r" =~ $s ]] && c="$(gh api "repos/${r}" --jq .full_name 2>/dev/null)" && [ -n "$c" ]; then
               tr '[:upper:]' '[:lower:]' <<< "$c"
             else
               echo "$r"
@@ -226,8 +238,63 @@ jobs:
           }
           # [/canon]
           me="$(canon "$SRC")"
+          # [name-check] The release tag is the tarball's basename, and the ownership guard below
+          # trusts a release whose notes carry no `from <repo>@` line (see there). So the basename
+          # must be exactly `<chart name>-<chart version>` from the Chart.yaml inside the archive,
+          # with a valid chart name and a full SemVer 2.0 version. Test: test/publish-chart/run-store-name-check.sh,
+          # which sources this block from this file.
+          # The chart's own name and version, from the archive and not from its file name: the one
+          # top-level directory is found by listing the members, so a renamed tarball is caught by
+          # check_base's comparison and not by a failed read. Anything unreadable fails closed with
+          # its own message ("unreadable chart"), distinct from a mismatch.
+          read_chart() {
+            local tgz="$1" members tops top yaml
+            CHART_NAME="" CHART_VERSION=""
+            if ! members="$(tar -tzf "$tgz" 2>/dev/null)"; then
+              echo "::error::${tgz}: unreadable chart: not a readable .tgz"; return 1
+            fi
+            tops="$(printf '%s\n' "$members" | sed 's#^\./##; s#/.*##' | sed '/^$/d' | sort -u)"
+            if [ -z "$tops" ] || [ "$(printf '%s\n' "$tops" | wc -l | tr -d ' ')" != 1 ]; then
+              echo "::error::${tgz}: unreadable chart: expected exactly one top-level directory"; return 1
+            fi
+            top="$tops"
+            # helm writes members as `<dir>/...`; an archive built with `tar .` writes `./<dir>/...`.
+            yaml="$(tar -xzOf "$tgz" "${top}/Chart.yaml" 2>/dev/null || tar -xzOf "$tgz" "./${top}/Chart.yaml" 2>/dev/null || true)"
+            if [ -z "$yaml" ]; then
+              echo "::error::${tgz}: unreadable chart: no ${top}/Chart.yaml"; return 1
+            fi
+            CHART_NAME="$(yq -r '.name // ""' <<< "$yaml" 2>/dev/null)" || CHART_NAME=""
+            CHART_VERSION="$(yq -r '.version // ""' <<< "$yaml" 2>/dev/null)" || CHART_VERSION=""
+            if [ -z "$CHART_NAME" ] || [ -z "$CHART_VERSION" ]; then
+              echo "::error::${tgz}: unreadable chart: Chart.yaml has an empty name or version"; return 1
+            fi
+          }
+          check_base() {
+            local base="$1" name="$2" version="$3" tgz="$4"
+            local name_re='^[a-z0-9]+(-[a-z0-9]+)*$'
+            local num='(0|[1-9][0-9]*)' pre='(0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*)'
+            local semver_re="^${num}\\.${num}\\.${num}(-${pre}(\\.${pre})*)?(\\+[0-9a-zA-Z-]+(\\.[0-9a-zA-Z-]+)*)?\$"
+            if ! [[ "$name" =~ $name_re ]]; then
+              echo "::error::${tgz}: Chart.yaml name '${name}' is not a valid chart name"; return 1
+            fi
+            if ! [[ "$version" =~ $semver_re ]]; then
+              echo "::error::${tgz}: Chart.yaml version '${version}' is not a SemVer 2.0 version"; return 1
+            fi
+            if [ "$base" != "${name}-${version}" ]; then
+              echo "::error::${tgz}: file name is not <chart name>-<chart version> (Chart.yaml says ${name}-${version})"; return 1
+            fi
+          }
+          # [/name-check]
           for tgz in dist/*.tgz; do
             base="$(basename "$tgz" .tgz)"
+            read_chart "$tgz" || exit 1
+            check_base "$base" "$CHART_NAME" "$CHART_VERSION" "$tgz" || exit 1
+            # INVARIANT: every release that reaches the --clobber below has notes naming its owner.
+            # The only releases without a `from <repo>@` line are this repository's own pure-semver
+            # tags (1.9.2 ... 1.15.0), and `base` can never equal one of those: check_base requires
+            # `<non-empty chart name>-<version>`, which always contains a letter or digit before the
+            # hyphen. If check_base is weakened, an unannotated release becomes reachable and
+            # --clobber would replace its assets with no owner to refuse.
             if notes="$(gh release view "$base" --repo "$STORE" --json body --jq .body 2>/dev/null)"; then
               owner="$(sed -n 's/^from \([^@]*\)@.*/\1/p' <<< "$notes" | head -n1)"
               if [ -n "$owner" ] && [ "$(canon "$owner")" != "$me" ]; then
@@ -266,7 +333,7 @@ jobs:
       # run 37413276858, 2026-10-06). There is no context for "the repo this workflow lives in", so the
       # index repository is named. The tarballs are stored in this same repository's Releases, above.
       # Merge into the index and push, from a fresh clone, retrying when another publish landed in
-      # between. Every channel and every caller pushes this one gh-pages branch. acmp's 0.2.58 ran its
+      # between. Every channel and every caller pushes this one gh-pages branch. a consumer's 0.2.58 release ran its
       # blueprints and operators channels in parallel: both cloned before either pushed, and the second
       # push was refused ("fetch first"), leaving operators unindexed. The index is merged, never
       # rebuilt, so redoing the merge on the newer index loses nobody's entry.
@@ -328,24 +395,53 @@ jobs:
           # Everything is missing until a served index has been read: an index that can never be fetched
           # must not read as one that lacks nothing.
           missing=("${want[@]}")
-          for attempt in $(seq 1 20); do
-            curl -fsSL --connect-timeout 10 --max-time 30 "${REPO_URL}/index.yaml?nocache=$(date +%s)" -o served.yaml || { sleep 30; continue; }
+          # One bounded loop for both checks, so the deadline is the same: each attempt reads the served
+          # index (curl busts caches, helm cannot), then pulls what is still unpulled the way the Marketplace
+          # does. While Pages rebuilds, helm can fail to read a repo whose index curl already sees, so only a
+          # served-state error ("not a valid chart repository", HTTP 5xx, a timeout) retries. A readable repo
+          # that reports the chart or version absent is the real defect and fails at once.
+          attempts="${PUBLISH_POLL_ATTEMPTS:-20}"; interval="${PUBLISH_POLL_INTERVAL:-30}"
+          mkdir -p pulled
+          pending=("${want[@]}"); unreadable=""
+          for attempt in $(seq 1 "$attempts"); do
+            curl -fsSL --connect-timeout 10 --max-time 30 "${REPO_URL}/index.yaml?nocache=$(date +%s)" -o served.yaml || { sleep "$interval"; continue; }
             missing=()
             for nv in "${want[@]}"; do
               n="${nv%%=*}"; v="${nv#*=}"
               yq -e ".entries.\"${n}\"[] | select(.version == \"${v}\")" served.yaml >/dev/null 2>&1 || missing+=("$nv")
             done
-            [ "${#missing[@]}" -eq 0 ] && break
-            echo "attempt ${attempt}: not served yet: ${missing[*]}"
-            sleep 30
+            if [ "${#missing[@]}" -ne 0 ]; then
+              echo "attempt ${attempt}: not served yet: ${missing[*]}"
+              sleep "$interval"; continue
+            fi
+            left=(); unreadable=""
+            for nv in "${pending[@]}"; do
+              n="${nv%%=*}"; v="${nv#*=}"
+              if out="$(env -u GH_TOKEN helm pull "$n" --version "$v" --repo "$REPO_URL" --destination pulled 2>&1)"; then
+                continue
+              fi
+              echo "$out"
+              if grep -Eiq 'not a valid chart repository|HTTP 5[0-9][0-9]|[^0-9]5[0-9][0-9] [A-Z]|timeout|timed out|connection (reset|refused)|unexpected EOF|TLS handshake' <<< "$out"; then
+                unreadable="$out"; left+=("$nv")
+              elif grep -Eiq 'not found|no chart version found|no chart name found' <<< "$out"; then
+                echo "::error::chart ${n} version ${v} absent from a readable index at ${REPO_URL}"
+                exit 1
+              else
+                echo "::error::helm pull ${n} version ${v} failed for a reason that is not a served-state error"
+                exit 1
+              fi
+            done
+            pending=("${left[@]}")
+            [ "${#pending[@]}" -eq 0 ] && break
+            echo "attempt ${attempt}: helm cannot read the repo yet: ${pending[*]}"
+            sleep "$interval"
           done
           if [ "${#missing[@]}" -gt 0 ]; then
             echo "::error::the served ${CHANNEL} index still lacks: ${missing[*]}"
             exit 1
           fi
-          mkdir -p pulled
-          for nv in "${want[@]}"; do
-            n="${nv%%=*}"; v="${nv#*=}"
-            env -u GH_TOKEN helm pull "$n" --version "$v" --repo "$REPO_URL" --destination pulled
-          done
+          if [ -n "$unreadable" ]; then
+            echo "::error::repo index not readable by helm after $(( attempts * interval ))s (${REPO_URL}); still unpulled: ${pending[*]}"
+            exit 1
+          fi
           echo "the Marketplace can install all ${#want[@]} chart(s) from ${REPO_URL}"

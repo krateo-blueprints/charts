@@ -54,6 +54,29 @@ No release reported any of this.
    - **`operators`:** every other chart, such as operators, KOGs without a CompositionDefinition,
      and helper or CRD charts.
 
+   **A page set must declare itself.** A chart that is a page set MUST carry
+   `annotations: krateo.io/kind: page-set` in its `Chart.yaml`, and it must ship a
+   CompositionDefinition and `values.schema.json` like any other pages chart: this publisher
+   defines a page set as exactly that, and nothing else (no name, no suffix) makes a chart one.
+   Its entry is written to `pages/index.yaml` on gh-pages, served at
+   `https://krateo-blueprints.github.io/charts/pages/index.yaml`; that file does not exist until
+   the first page set is published, and a made-up channel is likewise a 404.
+
+   A caller that lets release-oci derive the channel (`index_channel: auto`) gets this, in this
+   order, per chart:
+   1. no CompositionDefinition for the chart: `operators`, whatever its annotations say;
+   2. otherwise `krateo.io/kind: page-set`: `pages`;
+   3. otherwise: `blueprints`.
+   So the annotation is only read for a chart that has a CompositionDefinition. An annotated page
+   set without one is derived as `operators`, and a page set with a CompositionDefinition but
+   without the annotation is derived as `blueprints`, where the Marketplace lists it. A repository
+   that ships page sets must annotate them or set `index_channel: pages` explicitly; the
+   annotation is the thing to rely on with `auto`. The publisher's content gate refuses a chart
+   sent to a channel other than the one its content implies. The derivation is release-oci's own
+   behaviour in krateo-platformops/.github, not this repository's; its `derive: chart=<name>
+   channel=<channel> evidence=<no-cd|page-set|cd>` log lines and per-chart `{channel, evidence}`
+   output are the audit trail for what each chart was derived as.
+
    The publisher refuses a chart sent to any channel other than its own. The caller passes one
    `channel:` per call, and the publisher's refusal arrives after the GHCR push, so the caller's
    release must check each chart's channel itself, before pushing anything. A repository with
@@ -543,9 +566,23 @@ No release reported any of this.
       together with every other internal call there (rule 9, inside shared reusables).
     - **No bare push:** a `helm push` or `oras push` in any workflow is refused. `pinned-uses.yaml`
       checks this beside rule 9, so every repository that already runs it from its lint is checked
-      with no new job. It refuses every uncommented line that runs either command; a line that is a
-      YAML or shell comment is not a push. The check is textual:
-      - It refuses prose that names a command, such as a step name or an `echo` message. Reword it.
+      with no new job. It refuses every line that runs either command; a line that is a YAML or shell
+      comment is not a push. The check reads one line at a time, in shell terms (1.15.1):
+      - **The rule in one sentence:** the word pair `helm push` or `oras push` in the code of a line,
+        outside comments and quoted strings, wherever it stands, so every wrapper (`xargs`, `parallel`,
+        `watch`, `flock`, `sudo -u x`, `find -exec`, `timeout`, `env`) is covered.
+      - **Prose is not a push** (before 1.15.1 it was refused): a pair inside quotes, such as
+        `die "helm push failed"` or an `echo` message, and a trailing comment such as
+        `# helm push writes it as "_"`. A `$(...)` or backtick substitution is code even inside double
+        quotes, and so is the script string of `sh -c`, `bash -c` (dash, ksh, zsh, `-lc`, `-ec`),
+        `eval`, and a YAML-quoted one-line `run: "..."`, which are read again by the same rules.
+        **Unquoted prose** that names the pair (`echo helm push`, a YAML `name: helm push the chart`)
+        is a finding; quote the text.
+      - **Not seen:** a push through a variable (`$HELM push`), a quoted string that spans lines, and a
+        push by `curl`.
+      - **The action itself is exempt, and only it.** Its implementation cannot route through itself,
+        so when the caller is krateo-platformops/.github the files under `.github/actions/chart-push/`
+        are not findings. In any other repository that path is checked like the rest.
       - **Scripts are read too.** It reads every workflow file, and also every `*.sh`, `*.mk` and
         `Makefile` anywhere in the checkout. So a push inside a script or a make target a workflow runs
         is refused like one in a `run:` block. A heredoc line counts as live, since it runs.
@@ -564,8 +601,17 @@ No release reported any of this.
           scan of all 103 repositories found no `.py` that runs helm.
         - The summary line counts the scripts scanned, so "0 script(s)" shows when there was
           nothing to read.
-      - It can't tell an `oras push` of a chart from one of another artifact, so a non-chart
-        `oras push` is decided here first.
+      - **Scope (decided by the owner):** this rule governs publishing a chart to a registry that
+        callers pull from. Out of scope: (a) non-chart OCI artifacts, such as an `oras push` of an
+        index, a database or an SBOM; (b) raw-API pushes to a throwaway test registry inside a test.
+        A test that pushes a chart with helm still goes through the chart-push action in locate mode;
+        the checker has no test or path exclusion. To implement (a), `helm push` is always a chart
+        push, and an `oras push` is one unless its whole command (backslash-continuation lines
+        joined) positively declares a non-Helm artifact: `--artifact-type <X>` with no `vnd.cncf.helm`
+        in X, or every file argument carrying an explicit `:<mediatype>`; and, either way, no `--config`
+        value or file type containing `vnd.cncf.helm` and no argument ending in `.tgz`. Anything else,
+        a bare variable file included, is a chart push: doubt is a finding. A finding names the line
+        where `oras push` starts. A push by `curl` is not detected.
 
 15. **A chart's schema documents no default that values.yaml does not apply.** Krateo's
     core-provider generates a chart's CRD from `values.schema.json`, so a Composition gets the
