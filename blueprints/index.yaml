@@ -84194,6 +84194,43 @@ entries:
       krateo.io/maturity: beta
       krateo.io/source-repo: https://github.com/krateo-blueprints/openstack-nova-provider-kog
       krateoSupportedVersion: '>= 2.5.1'
+      org.opencontainers.image.ref.name: 0.1.14
+      org.opencontainers.image.revision: 4a6b94873229358a38c17536f7b90d7452400cbf
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/openstack-nova-provider-kog
+      org.opencontainers.image.version: 0.1.14
+    apiVersion: v2
+    appVersion: 0.1.14
+    created: "2026-12-07T12:45:14.370473924Z"
+    description: 'Krateo Operator Generator (KOG) packaging that turns OpenStack Nova
+      compute instances into native Kubernetes custom resources, validated against
+      OVH Public Cloud as the managed OpenStack target. '
+    digest: 5877f8e5aadbe211e9f40dd4df1097974c0235d7664835a4a9a38a7d35049b20
+    home: https://github.com/krateo-blueprints/openstack-nova-provider-kog
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - krateo
+    - kog
+    - oasgen-provider
+    - openstack
+    - nova
+    - ovh
+    - operator
+    - compute
+    maintainers:
+    - name: krateo
+    name: openstack-nova-operator-kog
+    sources:
+    - https://github.com/krateo-blueprints/openstack-nova-provider-kog
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/openstack-nova-operator-kog-0.1.14/openstack-nova-operator-kog-0.1.14.tgz
+    version: 0.1.14
+  - annotations:
+      krateo.io/category: compute
+      krateo.io/display-name: OpenStack Nova KOG
+      krateo.io/maturity: beta
+      krateo.io/source-repo: https://github.com/krateo-blueprints/openstack-nova-provider-kog
+      krateoSupportedVersion: '>= 2.5.1'
       org.opencontainers.image.ref.name: 0.1.13
       org.opencontainers.image.revision: 2c782f4e152ab25ab270f6f3aca688e22707ee07
       org.opencontainers.image.source: https://github.com/krateo-blueprints/openstack-nova-provider-kog
@@ -98282,4 +98319,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-06T21:17:34.090039443Z"
+generated: "2026-12-07T12:45:14.368453552Z"
