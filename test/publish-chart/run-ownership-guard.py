@@ -134,11 +134,13 @@ def main():
                    '  if c="$(gh api "repos/${r}" --jq .full_name 2>/dev/null)" && [ -n "$c" ]; then\n'
                    '    tr \'[:upper:]\' \'[:lower:]\' <<< "$c"\n  else\n    echo "$r"\n  fi\n}\n')
     cut = guard.replace(canon_block(guard), lookup_only)
-    rc, out = run(cut, "https://github.com/krateo-blueprints/acme-provider-kog")
-    ok = rc != 0
-    print(f"{'ok  ' if ok else 'FAIL'} without canon's URL normalization, the publisher's own URL is refused (exit {rc})")
-    if not ok:
-        bad.append("canon url normalization")
+    for what, url in (("the publisher's own URL", "https://github.com/krateo-blueprints/acme-provider-kog"),
+                      ("the URL of its former (renamed) name", "https://github.com/krateo-blueprints/krateo-acme-kog")):
+        rc, out = run(cut, url)
+        ok = rc != 0
+        print(f"{'ok  ' if ok else 'FAIL'} without canon's URL normalization, {what} is refused (exit {rc})")
+        if not ok:
+            bad.append("canon url normalization: " + what)
     # One definition, two places.
     a, b = canon_block(guard), canon_block(store)
     ok = a is not None and a == b
