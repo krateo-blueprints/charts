@@ -70619,6 +70619,37 @@ entries:
   - annotations:
       krateo.io/requires-keycloak-config-kog: '>= 0.16.0'
       krateo.io/requires-oasgen-provider: '>= 0.67.0'
+      org.opencontainers.image.ref.name: 0.7.5
+      org.opencontainers.image.revision: 269be24386ac9cc6bef935fede26bbd8b878728b
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-keycloak-realm
+      org.opencontainers.image.version: 0.7.5
+    apiVersion: v2
+    appVersion: 1.0.0
+    created: "2026-12-08T13:28:01.402245603Z"
+    description: 'A Keycloak parent realm for a Krateo platform, declared as keycloak-config-kog
+      custom resources: realm settings (registration off, set-password and verify-email
+      links by email, events), its groups, and the portal''s public PKCE OIDC client
+      with a groups claim, and the realm''s user profile. Requires keycloak-config-kog
+      >= 0.7.0 installed and authenticated against the target Keycloak.'
+    digest: fbd4c59bcca3fff1562ae9b567e449e0ed86f790d4d105d85d83551473e26173
+    home: https://github.com/krateo-blueprints/krateo-keycloak-realm
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - keycloak
+    - realm
+    - oidc
+    maintainers:
+    - name: krateo
+    name: krateo-keycloak-realm
+    sources:
+    - https://github.com/krateo-blueprints/krateo-keycloak-realm
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-keycloak-realm-0.7.5/krateo-keycloak-realm-0.7.5.tgz
+    version: 0.7.5
+  - annotations:
+      krateo.io/requires-keycloak-config-kog: '>= 0.16.0'
+      krateo.io/requires-oasgen-provider: '>= 0.67.0'
       org.opencontainers.image.ref.name: 0.7.4
       org.opencontainers.image.revision: 0b30b676b6dc85596ccd07bc3c070245d846b0ad
       org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-keycloak-realm
@@ -99660,4 +99691,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-08T11:42:26.433747201Z"
+generated: "2026-12-08T13:28:01.400854603Z"
