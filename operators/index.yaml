@@ -3506,6 +3506,36 @@ entries:
     version: 0.17.0
   github-provider-kog:
   - annotations:
+      krateo.io/requires-oasgen-provider: '>= 1.14.0'
+      org.opencontainers.image.ref.name: 0.24.0
+      org.opencontainers.image.revision: 847f73b27b2950180de3cc40bbb37da1390ae02b
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/github-provider-kog
+      org.opencontainers.image.version: 0.24.0
+    apiVersion: v2
+    appVersion: 0.24.0
+    created: "2026-12-08T21:16:50.436191557Z"
+    description: 'Krateo KOG provider (oasgen-provider >= 1.14.0) exposing GitHub''s
+      platform-engineering API — repositories, teams, memberships, webhooks, environments,
+      rulesets, Actions variables, branch protection, git references, file contents
+      and more — as 33 github.krateo.io Kubernetes kinds. Every kind is native: the
+      chart ships only RestDefinitions + trimmed OpenAPI specs, with no controller
+      image and no proxy plugin.'
+    digest: 8399d2c48977b5b6d31fb24ee4f5c2be05c06106187d31d7c2d21206beaae10f
+    home: https://github.com/krateo-blueprints/github-provider-kog
+    keywords:
+    - krateo
+    - kog
+    - oasgen-provider
+    - github
+    - blueprint-authoring
+    name: github-provider-kog
+    sources:
+    - https://github.com/krateo-blueprints/github-provider-kog
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/github-provider-kog-0.24.0/github-provider-kog-0.24.0.tgz
+    version: 0.24.0
+  - annotations:
       krateo.io/requires-oasgen-provider: '>= 1.8.6'
       org.opencontainers.image.ref.name: 0.23.0
       org.opencontainers.image.revision: 3553bc96cc58069e6eb9318b07700343ef10083d
@@ -4128,6 +4158,32 @@ entries:
     - https://github.com/krateo-blueprints/charts/releases/download/github-provider-kog-0.7.6/github-provider-kog-0.7.6.tgz
     version: 0.7.6
   github-provider-kog-config:
+  - annotations:
+      org.opencontainers.image.ref.name: 0.24.0
+      org.opencontainers.image.revision: 847f73b27b2950180de3cc40bbb37da1390ae02b
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/github-provider-kog
+      org.opencontainers.image.version: 0.24.0
+    apiVersion: v2
+    appVersion: 0.24.0
+    created: "2026-12-08T21:16:50.526530728Z"
+    description: 'The two install-level Configurations that builder publishing needs
+      from github-provider-kog: RepositoryConfiguration and PullRequestConfiguration.
+      They are a separate chart because their CRDs do not exist until oasgen-provider
+      has processed the github-provider-kog RestDefinitions. Holds no credential;
+      it only names the Secret.'
+    digest: a2762ae2c010d663a9c83ef14bc67016ff26952ac219bef0b9b2f85375225511
+    home: https://github.com/krateo-blueprints/github-provider-kog
+    keywords:
+    - krateo
+    - github
+    - blueprint-authoring
+    name: github-provider-kog-config
+    sources:
+    - https://github.com/krateo-blueprints/github-provider-kog
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/github-provider-kog-config-0.24.0/github-provider-kog-config-0.24.0.tgz
+    version: 0.24.0
   - annotations:
       org.opencontainers.image.ref.name: 0.23.0
       org.opencontainers.image.revision: 3553bc96cc58069e6eb9318b07700343ef10083d
@@ -7263,4 +7319,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/operators/wafv2-chart-1.4.2.tgz
     version: 1.4.2
-generated: "2026-12-08T17:39:19.37338306Z"
+generated: "2026-12-08T21:16:50.526250677Z"
