@@ -91428,6 +91428,34 @@ entries:
       krateo.io/display-name: Self-Service Krateo
       krateo.io/maturity: alpha
       krateoSupportedVersion: '>= 2.5.1'
+      org.opencontainers.image.ref.name: 0.2.99
+      org.opencontainers.image.revision: 145a4733285eda8678e0eab877411ec2b6fb409e
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-selfservice-blueprint
+      org.opencontainers.image.version: 0.2.99
+    apiVersion: v2
+    created: "2026-12-08T16:24:53.186575874Z"
+    description: Krateo blueprint that provisions an isolated child Krateo in a vcluster
+      virtual cluster with a tenant admin and the OpenStack catalog.
+    digest: 4c127eff7c489f186ed8fb756fbdab2e4210a4daa1deee66c5a8d88173257cf6
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateoplatformops/krateo/main/docs/media/logo.svg
+    keywords:
+    - selfservice
+    - vcluster
+    - openstack
+    - blueprint
+    name: selfservice-krateo
+    sources:
+    - https://github.com/krateo-blueprints/krateo-selfservice-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/selfservice-krateo-0.2.99/selfservice-krateo-0.2.99.tgz
+    version: 0.2.99
+  - annotations:
+      krateo.io/category: application
+      krateo.io/display-name: Self-Service Krateo
+      krateo.io/maturity: alpha
+      krateoSupportedVersion: '>= 2.5.1'
       org.opencontainers.image.ref.name: 0.2.98
       org.opencontainers.image.revision: d3e985c86b3ebfc909ddc7ea84ec0e74368da1b8
       org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-selfservice-blueprint
@@ -99691,4 +99719,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-08T13:28:01.400854603Z"
+generated: "2026-12-08T16:24:53.181963769Z"
