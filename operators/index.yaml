@@ -5409,6 +5409,32 @@ entries:
     version: 1.8.0
   keycloak-operator:
   - annotations:
+      org.opencontainers.image.ref.name: 0.5.1
+      org.opencontainers.image.revision: 151b83217d3d589a69b677de31915a666687c0f4
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-keycloak-blueprint
+      org.opencontainers.image.version: 0.5.1
+    apiVersion: v2
+    appVersion: 26.6.3
+    created: "2026-12-12T11:10:20.173352118Z"
+    description: 'Thin wrapper packaging the upstream Keycloak Operator: its Deployment,
+      RBAC and the two official CRDs (Keycloak, KeycloakRealmImport). Ships no Krateo
+      logic — it exists so the keycloak blueprint''s Keycloak CRs have a controller
+      to reconcile them.'
+    digest: 5ce39f8fcb76fafc0779cabc3ed60b3b86feee0e97403f851b66acc2bae5a23e
+    home: https://www.keycloak.org/
+    keywords:
+    - keycloak
+    - identity
+    - operator
+    name: keycloak-operator
+    sources:
+    - https://github.com/krateo-blueprints/krateo-keycloak-blueprint
+    - https://github.com/keycloak/keycloak-k8s-resources
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/keycloak-operator-0.5.1/keycloak-operator-0.5.1.tgz
+    version: 0.5.1
+  - annotations:
       org.opencontainers.image.ref.name: 0.5.0
       org.opencontainers.image.revision: 918f805ab94d023c5f54a1b46911920c4f0fc578
       org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-keycloak-blueprint
@@ -8311,4 +8337,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/operators/wafv2-chart-1.4.2.tgz
     version: 1.4.2
-generated: "2026-12-12T10:38:45.219361017Z"
+generated: "2026-12-12T11:10:20.171631667Z"
