@@ -99491,6 +99491,34 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/watcher-0.2.0.tgz
     version: 0.2.0
+  web-app:
+  - annotations:
+      krateo.io/images: public.ecr.aws/nginx/nginx-unprivileged@sha256:169b069632fc542f6cee7a4bc7df2c50c27364faa26df14a0fbff44ea2092607
+      krateo.io/source-repo: https://github.com/krateo-blueprints/web-app-blueprint
+      org.opencontainers.image.ref.name: 0.1.0
+      org.opencontainers.image.revision: 482d7f5d375547e99c8e4ae99c97eb4c9a66e4c2
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/web-app-blueprint
+      org.opencontainers.image.version: 0.1.0
+    apiVersion: v2
+    appVersion: 0.1.0
+    created: "2026-12-12T11:49:53.040493314Z"
+    description: 'A small web application: an unprivileged nginx serving a page you
+      configure, behind a ClusterIP Service, with an optional autoscaler.'
+    digest: 8f4652ac81954540520b6cd0d66d9a296f936f638027e8866ccd1f222cf2e362
+    home: https://github.com/krateo-blueprints/web-app-blueprint
+    icon: https://raw.githubusercontent.com/krateoplatformops/krateo/main/docs/media/logo.svg
+    keywords:
+    - web
+    - nginx
+    - application
+    - blueprint
+    name: web-app
+    sources:
+    - https://github.com/krateo-blueprints/web-app-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/web-app-0.1.0/web-app-0.1.0.tgz
+    version: 0.1.0
   zaqar:
   - annotations:
       krateo.io/category: application
@@ -100731,4 +100759,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-12T11:32:25.048991781Z"
+generated: "2026-12-12T11:49:53.040092621Z"
