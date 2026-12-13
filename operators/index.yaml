@@ -1893,6 +1893,30 @@ entries:
     version: 0.17.0
   child-parent-sso:
   - annotations:
+      org.opencontainers.image.ref.name: 0.2.128
+      org.opencontainers.image.revision: f8f7ea0ff98348ef3eca82f2fc0b04a2bd487d22
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-selfservice-blueprint
+      org.opencontainers.image.version: 0.2.128
+    apiVersion: v2
+    created: "2026-12-13T12:57:58.105690041Z"
+    description: The child authn's OIDCConfig for signing in through the parent platform's
+      Keycloak as a public client, and admin rights in the child for the instance's
+      parent group.
+    digest: 4fa69455baab93bca00b7bd8945939ea1d8428a777c1bc6618829b9ed747d2f8
+    home: https://krateo.io
+    keywords:
+    - krateo
+    - selfservice
+    - authn
+    - oidc
+    name: child-parent-sso
+    sources:
+    - https://github.com/krateo-blueprints/krateo-selfservice-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/child-parent-sso-0.2.128/child-parent-sso-0.2.128.tgz
+    version: 0.2.128
+  - annotations:
       org.opencontainers.image.ref.name: 0.2.127
       org.opencontainers.image.revision: d11cb195fab9be6b4781a833f51c2b83db4d0f4d
       org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-selfservice-blueprint
@@ -3540,6 +3564,29 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/operators/cognitoidentityprovider-chart-1.3.1.tgz
     version: 1.3.1
+  composition-images:
+  - annotations:
+      org.opencontainers.image.ref.name: 0.2.128
+      org.opencontainers.image.revision: f8f7ea0ff98348ef3eca82f2fc0b04a2bd487d22
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-selfservice-blueprint
+      org.opencontainers.image.version: 0.2.128
+    apiVersion: v2
+    created: "2026-12-13T12:57:58.239978252Z"
+    description: RESTAction that lists the image digests the pods of one composition
+      are running, for the composition's status.
+    digest: 509c12943e00d4ed8e3ccda058e3f5431bac960745a8ed15c0c231590f635a15
+    home: https://krateo.io
+    keywords:
+    - krateo
+    - restaction
+    - images
+    name: composition-images
+    sources:
+    - https://github.com/krateo-blueprints/krateo-selfservice-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/composition-images-0.2.128/composition-images-0.2.128.tgz
+    version: 0.2.128
   documentdb-chart:
   - apiVersion: v1
     appVersion: 1.4.1
@@ -7039,6 +7086,28 @@ entries:
     version: 1.3.1
   selfservice-status:
   - annotations:
+      org.opencontainers.image.ref.name: 0.2.128
+      org.opencontainers.image.revision: f8f7ea0ff98348ef3eca82f2fc0b04a2bd487d22
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-selfservice-blueprint
+      org.opencontainers.image.version: 0.2.128
+    apiVersion: v2
+    created: "2026-12-13T12:57:58.366915345Z"
+    description: RESTAction that gives a SelfserviceKrateo composition its portal
+      URL, plan and trial deadline.
+    digest: 44b49d0b4585e912526379d0d90015fc6e43e0f406548cd8291ccb39a6c764e1
+    home: https://krateo.io
+    keywords:
+    - krateo
+    - selfservice
+    - restaction
+    name: selfservice-status
+    sources:
+    - https://github.com/krateo-blueprints/krateo-selfservice-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/selfservice-status-0.2.128/selfservice-status-0.2.128.tgz
+    version: 0.2.128
+  - annotations:
       org.opencontainers.image.ref.name: 0.2.127
       org.opencontainers.image.revision: d11cb195fab9be6b4781a833f51c2b83db4d0f4d
       org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-selfservice-blueprint
@@ -8619,4 +8688,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/operators/wafv2-chart-1.4.2.tgz
     version: 1.4.2
-generated: "2026-12-13T11:19:23.927863073Z"
+generated: "2026-12-13T12:57:58.365780466Z"
