@@ -891,9 +891,11 @@ No release reported any of this.
       composition's managed children (`status.managed`) becomes a member of node `<id>`. A node may
       have several members. An object outside the managed set (one deleted by a hook, or created by
       a controller in turn) never binds.
-    - **`relation` is free text.** The recommended words, for consistency, are `dependsOn`,
-      `exposes`, `mounts`, `configures` and `owns`. They are not enforced, and the portal shows
-      whatever is written.
+    - **`relation` is deliberately open.** It is free text, and the portal treats it as a label,
+      not a type. The recommended words, for consistency, are `dependsOn`, `exposes`, `mounts`,
+      `configures` and `owns`. They are not enforced, and the portal shows whatever is written.
+    - **Self-edges and cycles are legal.** An edge with `from` equal to `to`, and a cycle of edges,
+      are not rejected, at publish time or at runtime.
     - **Resolution:** the controller publishes the result in the composition's `status.topology`.
       - When the file isn't shipped, `status.topology` is absent and the portal draws no graph.
       - An invalid file produces a warning (an Event and a log line) and never a failure. It never
@@ -911,14 +913,24 @@ No release reported any of this.
       `forPath` named `topology` is refused.
     - **Publish-time validation is a requirement on the shared release pipeline** (release-oci in
       krateo-platformops/.github, owned by its maintainer), not something this repository
-      implements, and it is not implemented yet. When the file is present, the publish must check
-      that the YAML parses, that the apiVersion is right, that ids are unique and non-empty, that
-      every edge's `from` and `to` is a declared id, and that every `krateo.io/topology-node`
-      annotation in the default render names a declared id. A failure fails the publish and names
-      the offending item.
-    - **The checker must be shown to fail,** in the spirit of rule 21: CI runs it against a valid
-      file and against planted bad files (one per check above) and requires the answers to differ.
-      A checker that cannot be made to fail has not been shown to work.
+      implements, and it is not implemented yet. When the file is present, it runs in two places:
+      - **In the fast lint stage, before anything expensive,** the checks that read only the file:
+        the YAML parses, the apiVersion is right, ids are unique and non-empty, and every edge's
+        `from` and `to` is a declared id. They fail in seconds.
+      - **Where the image gate already renders the chart,** next to the `krateo.io/creates`
+        census (rule 20), the check that needs a render: every `krateo.io/topology-node` annotation
+        names a declared id. "The render" is the union over the chart's worlds, as rule 20 defines
+        it.
+      - **Why two places:** a malformed file must not surface after an hour of image probing, or be
+        masked by an image failure.
+      - A failure fails the publish and names the offending item. The exception is an orphan
+        node, one declared in `nodes` that no template annotates in the render: that is a publish
+        warning, not a failure, because some configurations legitimately don't create every node.
+        It matches runtime, where the controller lists it under `unresolved` with `members: []`.
+    - **Each check must be shown to fail,** in the spirit of rule 21: CI runs the checks against a
+      valid file and against planted bad files, one per check (not one overall), and requires each
+      to fail on its own file and to name the item. A checker that cannot be made to fail has not
+      been shown to work.
 
 ## Scope
 
