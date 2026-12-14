@@ -892,8 +892,8 @@ No release reported any of this.
       children), never by label across the namespace, so two compositions in one namespace never
       mix graphs. The `krateo.io/topology: "true"` label only selects the topology ConfigMap from
       that composition's own children. Nothing is written to the composition's status.
-    - **One per render:** a chart render has at most one ConfigMap labelled
-      `krateo.io/topology: "true"`. More than one fails the publish.
+    - **One per world:** a world's render has at most one ConfigMap labelled
+      `krateo.io/topology: "true"`. More than one in a world fails the publish.
     - **`relation` is deliberately open.** It is free text, and the portal treats it as a label,
       not a type. The recommended words, for consistency, are `dependsOn`, `exposes`, `mounts`,
       `configures` and `owns`.
@@ -903,21 +903,29 @@ No release reported any of this.
       krateo-platformops/.github, owned by its maintainer), not something this repository
       implements, and it is not implemented yet. The ConfigMap is a template, so its data can be
       read reliably only from the rendered output. Every check therefore runs where the render
-      exists, in the image gate, beside the `krateo.io/creates` census (rule 20). "The render" is
-      the union over the chart's worlds, as rule 20 defines it. When the ConfigMap is present:
+      exists, in the image gate, beside the `krateo.io/creates` census (rule 20), and the gate runs
+      the topology checks before its image probing, so a bad file fails early in the job. When the
+      ConfigMap is present, every check is made **per world**: each world's rendered topology
+      ConfigMap against that world's own rendered annotations. A chart without worlds has one
+      render. Every finding names the world and the item.
       - **Fails the publish:** the data does not parse; ids are not unique and non-empty; an edge's
         `from` or `to` is not a declared id; a `krateo.io/topology-node` annotation in the render
         names an undeclared id; there is more than one labelled ConfigMap.
-      - **Warns, never fails:** a declared id that no resource in the render annotates (some
-        configurations legitimately don't create every node; an id annotated in any one world is
-        resolved and does not warn); and a `relation` that is a case or separator variant of a
+      - **Warns, never fails:** a declared id that no resource in that world's render annotates (some
+        configurations legitimately don't create every node); and a `relation` that is a case or separator variant of a
         recommended word without being an exact match. `dependson` and `depends-on` warn and name
         `dependsOn`, while `mounts` and an unrelated new word such as `feeds` pass. This catches
         spelling drift and keeps `relation` open.
+      - **The frame differs from rule 20's.** `krateo.io/creates` is a union question: what can
+        this chart create across its configurations? Topology is a per-configuration consistency
+        question: is this render internally coherent? A world is never repaired by another world's
+        content. The union would false-pass an annotation dangling in one world because another
+        world declares it, and would false-fail "at most one" by counting the same templated
+        ConfigMap once per world. The two share the render and don't share the frame.
       - A failing check names the offending item. If the release maintainer later adds a cheaper
         pre-check, that is an optimisation; this rule doesn't promise a separate early stage.
     - **Each check must be shown to fail,** in the spirit of rule 21: CI runs the checks against a
-      valid ConfigMap and against planted bad ones, one per failing check (not one overall), and
+      valid ConfigMap and against planted bad ones, including one that is bad in only one of two worlds, one per failing check (not one overall), and
       requires each to fail on its own file and to name the item. The two warnings are shown to
       fire on a planted file and to stay silent on a clean one. A checker that cannot be made to
       fail has not been shown to work.
