@@ -103,6 +103,8 @@ ORG = "https://github.com/krateo-agentiko/example-repo"
 ACCEPTED = [
     ("a complete blueprint", "blueprints", chart()),
     ("a page set", "pages", chart(kind="page-set")),
+    # PUBLISHING.md rule 17: an outcome is a blueprint for channel purposes.
+    ("an outcome", "blueprints", chart(kind="outcome")),
     ("an operator chart", "operators", chart(schema=False, cd=False, icon=None, keywords=[])),
     ("sources in another letter case", "blueprints", chart(sources=["https://github.com/Krateo-Blueprints/Example-Repo"])),
     ("sources with a trailing slash", "blueprints", chart(sources=[URL + "/"])),
@@ -153,6 +155,7 @@ REFUSED = [
     ("sources names another owner's repository", "operators", chart(schema=False, cd=False, sources=["https://github.com/someone/example-repo"]), "sources: must list", SOURCES),
     ("a blueprint sent to pages", "pages", chart(), "belongs in blueprints, not pages", (RULE2, "if false; then")),
     ("a page set sent to blueprints", "blueprints", chart(kind="page-set"), "belongs in pages, not blueprints", (RULE2, "if false; then")),
+    ("an outcome sent to pages", "pages", chart(kind="outcome"), "belongs in blueprints, not pages", (RULE2, "if false; then")),
     ("a blueprint sent to operators", "operators", chart(), "belongs in blueprints, not operators", (RULE2, "if false; then")),
     ("no icon", "blueprints", chart(icon=None), "icon must be", (ICON, "    *) : ;;")),
     ("an http icon", "blueprints", chart(icon="http://example.com/i.png"), "icon must be", (ICON, "    *) : ;;")),
