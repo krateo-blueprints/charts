@@ -776,8 +776,14 @@ No release reported any of this.
     - **Source render:** the union over every `ci/<world>-objects.yaml` world the chart ships, the
       same set the image gate renders; a chart with no worlds has one render. Documents carrying
       a `helm.sh/hook` annotation are excluded, because they are not what an install leaves
-      behind. `lookup` returns nothing under `helm template`, so what only a live cluster would
-      create is not counted.
+      behind. A chart with no worlds renders offline, where `lookup` returns nothing, so resources
+      that only a live cluster would reveal are not counted. A chart with worlds renders against
+      the throwaway cluster for each world, where `lookup` does resolve, so those resources are
+      counted. That is one more reason the union is over worlds and not over a single offline
+      render.
+    - **Implementation note:** the value comes from the image gate's existing render, which
+      already concatenates every world's output per chart, not from a fresh render in the package
+      step.
     - **A conflicting declaration fails the publish.** If the repository's `Chart.yaml` already
       has `krateo.io/creates` and it differs from the computed value (after normalising trailing
       whitespace), the publish fails and names both values. The same value is fine (idempotent).
