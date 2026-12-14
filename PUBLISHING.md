@@ -913,23 +913,31 @@ No release reported any of this.
       `forPath` named `topology` is refused.
     - **Publish-time validation is a requirement on the shared release pipeline** (release-oci in
       krateo-platformops/.github, owned by its maintainer), not something this repository
-      implements, and it is not implemented yet. When the file is present, it runs in two places:
-      - **In the fast lint stage, before anything expensive,** the checks that read only the file:
-        the YAML parses, the apiVersion is right, ids are unique and non-empty, and every edge's
-        `from` and `to` is a declared id. They fail in seconds.
+      implements, and it is not implemented yet. When the file is present, five checks run in two
+      places:
+      - **In the fast lint stage, before anything expensive,** the checks that read only the file,
+        which fail in seconds: (1) the YAML parses and the apiVersion is right; (2) ids are unique
+        and non-empty; (3) every edge's `from` and `to` is a declared id. Lint also WARNS, never
+        fails, when a `relation` is a case or separator variant of a recommended word without being
+        an exact match: `dependson` and `depends-on` warn and name `dependsOn`, while `mounts` and
+        an unrelated new word such as `feeds` pass. This catches spelling drift and keeps
+        `relation` open.
       - **Where the image gate already renders the chart,** next to the `krateo.io/creates`
-        census (rule 20), the check that needs a render: every `krateo.io/topology-node` annotation
-        names a declared id. "The render" is the union over the chart's worlds, as rule 20 defines
-        it.
+        census (rule 20), the checks that need a render: (4) every `krateo.io/topology-node`
+        annotation names a declared id, which FAILS the publish; (5) a declared id that no
+        template annotates WARNS, because some configurations legitimately don't create every node.
+        This matches runtime, where the controller lists it under `unresolved` with `members: []`.
+        "The render" is the union over the chart's worlds, as rule 20 defines it, so an id
+        annotated in any one world is resolved and does not warn.
       - **Why two places:** a malformed file must not surface after an hour of image probing, or be
-        masked by an image failure.
-      - A failure fails the publish and names the offending item. The exception is an orphan
-        node, one declared in `nodes` that no template annotates in the render: that is a publish
-        warning, not a failure, because some configurations legitimately don't create every node.
-        It matches runtime, where the controller lists it under `unresolved` with `members: []`.
+        masked by an image failure. The orphan warning belongs to the gate and not to lint because
+        lint sees only the file and would warn on every node, which teaches authors to ignore
+        warnings.
+      - A failing check fails the publish and names the offending item.
     - **Each check must be shown to fail,** in the spirit of rule 21: CI runs the checks against a
-      valid file and against planted bad files, one per check (not one overall), and requires each
-      to fail on its own file and to name the item. A checker that cannot be made to fail has not
+      valid file and against planted bad files, one per failing check (1 to 4, not one overall), and
+      requires each to fail on its own file and to name the item. The warnings (5 and the
+      `relation` near-miss) are shown to fire on a planted file and to stay silent on a clean one. A checker that cannot be made to fail has not
       been shown to work.
 
 ## Scope
