@@ -92,6 +92,9 @@ No release reported any of this.
      `oci://ghcr.io/krateo-blueprints/charts/<name>` and whose `spec.chart.version` is the
      chart's own version.
 
+   A blueprint may also ship a topology ConfigMap, `templates/krateo-topology.yaml` (rule 23). It
+   is optional, and a chart without it is conformant.
+
    `Chart.yaml` must have an absolute https `icon` and a non-empty `keywords` list. The
    Marketplace turns `keywords` into filter chips, so they must be words a user would filter by:
    the domain (`openstack`, `dns`, `events`) and the kind (`blueprint`, `controller`). Words true of
@@ -864,6 +867,68 @@ No release reported any of this.
       (inherited from `Chart.yaml`). The two live in different places.
     - **Blueprint contract v2** adherence is a separate, optional fact about a chart, declared and
       checked on its own. It is not a criterion of either level.
+
+23. **A blueprint may ship a topology: a labelled ConfigMap. This rule is optional.** The blueprint
+    builder produces it, and the portal draws a graph of a composition only when one is available.
+    A chart without the ConfigMap is fully conformant, the portal shows no graph for it, and
+    nothing in rules 1-22 changes for it.
+    - **The ConfigMap:** `templates/krateo-topology.yaml`, a ConfigMap labelled
+      `krateo.io/topology: "true"`, whose data key `topology.yaml` holds:
+
+      ```yaml
+      nodes:
+        - id: db
+          label: Database   # optional
+        - id: app
+      edges:
+        - from: app
+          to: db
+          relation: dependsOn
+      ```
+    - **Binding is by annotation:** the resource templates of a node carry
+      `krateo.io/topology-node: <id>`.
+    - **What reads it:** the portal reads the labelled ConfigMap and the annotated resources of the
+      composition. It finds the ConfigMap among the composition's managed resources (its own
+      children), never by label across the namespace, so two compositions in one namespace never
+      mix graphs. The `krateo.io/topology: "true"` label only selects the topology ConfigMap from
+      that composition's own children. Nothing is written to the composition's status.
+    - **One per world:** a world's render has at most one ConfigMap labelled
+      `krateo.io/topology: "true"`. More than one in a world fails the publish.
+    - **`relation` is deliberately open.** It is free text, and the portal treats it as a label,
+      not a type. The recommended words, for consistency, are `dependsOn`, `exposes`, `mounts`,
+      `configures` and `owns`.
+    - **Self-edges and cycles are legal.** An edge with `from` equal to `to`, and a cycle of edges,
+      are not rejected.
+    - **Publish-time validation is a requirement on the shared release pipeline** (release-oci in
+      krateo-platformops/.github, owned by its maintainer), not something this repository
+      implements, and it is not implemented yet. The ConfigMap is a template, so its data can be
+      read reliably only from the rendered output. Every check therefore runs where the render
+      exists, in the image gate, beside the `krateo.io/creates` census (rule 20), and the gate runs
+      the topology checks before its image probing, so a bad file fails early in the job. When the
+      ConfigMap is present, every check is made **per world**: each world's rendered topology
+      ConfigMap against that world's own rendered annotations. A chart without worlds has one
+      render. Every finding names the world and the item.
+      - **Fails the publish:** the data does not parse; ids are not unique and non-empty; an edge's
+        `from` or `to` is not a declared id; a `krateo.io/topology-node` annotation in the render
+        names an undeclared id; there is more than one labelled ConfigMap.
+      - **Warns, never fails:** a declared id that no resource in that world's render annotates (some
+        configurations legitimately don't create every node); and a `relation` that is a case or separator variant of a
+        recommended word without being an exact match. `dependson` and `depends-on` warn and name
+        `dependsOn`, while `mounts` and an unrelated new word such as `feeds` pass. This catches
+        spelling drift and keeps `relation` open.
+      - **The frame differs from rule 20's.** `krateo.io/creates` is a union question: what can
+        this chart create across its configurations? Topology is a per-configuration consistency
+        question: is this render internally coherent? A world is never repaired by another world's
+        content. The union would false-pass an annotation dangling in one world because another
+        world declares it, and would false-fail "at most one" by counting the same templated
+        ConfigMap once per world. The two share the render and don't share the frame.
+      - A failing check names the offending item. If the release maintainer later adds a cheaper
+        pre-check, that is an optimisation; this rule doesn't promise a separate early stage.
+    - **Each check must be shown to fail,** in the spirit of rule 21: CI runs the checks against a
+      valid ConfigMap and against planted bad ones, including one that is bad in only one of two worlds, one per failing check (not one overall), and
+      requires each to fail on its own file and to name the item. The two warnings are shown to
+      fire on a planted file and to stay silent on a clean one. A checker that cannot be made to
+      fail has not been shown to work.
 
 ## Scope
 
