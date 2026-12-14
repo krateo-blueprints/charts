@@ -844,10 +844,15 @@ No release reported any of this.
       predicate type is to be agreed and is not pinned here. Only when all of that holds does the
       rebuild write `certified: "true"` on that catalog entry. The value is exactly `"true"`: no
       tier, no date. Charts carrying any certification key are refused.
-    - **Revocation:** if the attestation is withdrawn or fails verification, the next rebuild does
-      not write `certified`. An immutable chart annotation could never be revoked; a catalog value
-      is recomputed each time. Index entries are never edited (see "What is never done"), so
-      revocation touches the catalog and nothing else.
+    - **Two withdrawals, kept apart.** **Certification is withdrawn** by withdrawing the
+      attestation: if it is withdrawn or fails verification, the next rebuild does not write
+      `certified`, and the chart stays listed and installable. An immutable chart annotation could
+      never be revoked; a catalog value is recomputed each time. **A chart version is withdrawn**
+      by its publisher removing it from the registry index: the next rebuild drops its catalog
+      entry entirely. The catalog tooling never edits index entries in either case (see "What is
+      never done").
+    - **Guidance:** when a blueprint's install test no longer holds, withdraw the attestation. Do
+      not remove a working chart from the index over a badge.
     - **Where readers look:** portal readers take `certified` from the catalog entry, never from
       `Chart.yaml` or the index annotations. They take `creates` from the index annotations
       (inherited from `Chart.yaml`). The two live in different places.
