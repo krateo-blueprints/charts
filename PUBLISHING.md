@@ -891,6 +891,17 @@ No release reported any of this.
       ```
 
       `label` is optional.
+
+      **Recommended, not required:** build the graph as ordinary template values and render it with
+      `toJson`, so helm produces valid JSON and the gate is only a backstop:
+
+      ```yaml
+      {{- $topology := dict
+            "nodes" (list (dict "id" "db" "label" "Database") (dict "id" "app"))
+            "edges" (list (dict "from" "app" "to" "db" "relation" "dependsOn")) }}
+      data:
+        topology.json: {{ toJson $topology | quote }}
+      ```
     - **Binding is by annotation:** the resource templates of a node carry
       `krateo.io/topology-node: <id>`.
     - **What reads it:** the portal reads the labelled ConfigMap and the annotated resources of the
@@ -914,7 +925,12 @@ No release reported any of this.
       ConfigMap is present, every check is made **per world**: each world's rendered topology
       ConfigMap against that world's own rendered annotations. A chart without worlds has one
       render. Every finding names the world and the item.
-      - **Fails the publish:** the value of `topology.json` does not parse as JSON (YAML that is not JSON fails); ids are not unique and non-empty; an edge's
+      - **Fails the publish:** one of three distinct failures, each with its own message: (a) the labelled
+        ConfigMap does not render or parse (a broken template, usually block-scalar indentation);
+        (b) the ConfigMap carries the `krateo.io/topology: "true"` label but has no `topology.json`
+        key, or an empty one, so it announces a topology and does not carry one; (c) `topology.json`
+        is present but does not parse as JSON, for example valid YAML that is not JSON (comments,
+        unquoted keys, single quotes, trailing commas); ids are not unique and non-empty; an edge's
         `from` or `to` is not a declared id; a `krateo.io/topology-node` annotation in the render
         names an undeclared id; there is more than one labelled ConfigMap.
       - **Warns, never fails:** a declared id that no resource in that world's render annotates (some
@@ -932,7 +948,9 @@ No release reported any of this.
         pre-check, that is an optimisation; this rule doesn't promise a separate early stage.
     - **Each check must be shown to fail,** in the spirit of rule 21: CI runs the checks against a
       valid ConfigMap and against planted bad ones, including one that is bad in only one of two worlds, one per failing check (not one overall), and
-      including a file whose value is valid YAML but not JSON, and
+      including one planted file for each of the three parse failures (a), (b) and (c) above, each
+      required to fail with its own message, where (c) is a file whose value is valid YAML but not
+      JSON, and
       requires each to fail on its own file and to name the item. The two warnings are shown to
       fire on a planted file and to stay silent on a clean one. A checker that cannot be made to
       fail has not been shown to work.
