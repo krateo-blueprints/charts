@@ -689,9 +689,11 @@ No release reported any of this.
       disagree with the first. The values are `page-set` (rule 2) and `outcome`. A chart without
       the annotation is a blueprint that is not listed.
     - **What an outcome must carry:** `krateo.io/kind: outcome`, plus `krateo.io/category` in the
-      closed vocabulary (rule 18), `krateo.io/maturity` (rule 19) and `krateo.io/creates` (rule 20),
-      plus any `krateo.io/requires-*` it needs (rule 21). An outcome missing one is a blueprint
-      that is not listed, and the release says which key.
+      closed vocabulary (rule 18), `krateo.io/maturity` (rule 19), plus any `krateo.io/requires-*` it needs
+      (rule 21). An outcome missing one is a blueprint that is not listed, and the release says
+      which key. `krateo.io/creates` (rule 20) is not authored: release-oci stamps it at publish
+      from the render. An outcome whose `creates` is absent (unknown) is still listed, and the
+      portal shows "unknown", never zero and never "creates nothing".
     - **Channel routing is explicit.** An outcome is still a blueprint for channel purposes: it has
       a CompositionDefinition and `values.schema.json`, so it goes to `blueprints` (rule 2). The
       derivation's order becomes: no CompositionDefinition, `operators`; `page-set`, `pages`;
@@ -740,44 +742,50 @@ No release reported any of this.
       approved jobs are these six, and the first outcome to need one uses it.
 
 19. **`krateo.io/maturity` is `alpha`, `beta` or `stable`, unchanged.** The product owner decided
-    to keep it as it is. It is how ready the chart is, and not how well supported (rule 22).
+    to keep it as it is. It is how ready the chart is, and not how well supported or certified (rule 22).
     One chart's latest version, openstack-monitoring, carries `experimental`, which is outside the
     set; it is not an outcome today, so nothing is refused, and an outcome must use one of the
     three.
 
-20. **`krateo.io/creates` declares what the chart creates, and CI checks the declaration against a
-    render.** It is the pattern of `krateo.io/images`: declared in `Chart.yaml`, checked in the
-    rendered output, and drift fails by name. Without the check a list of what an install creates
-    is a promise that rots, and this list is the one a person reads before pressing install.
-    - **Format:** an annotation holding a YAML block scalar, one line per kind, sorted:
+20. **`krateo.io/creates` is stamped at publish from a render, and nobody writes it.** It is
+    mechanical, the way `CHART_VERSION` and the provenance keys are: a list an author maintains
+    by hand is a promise that rots, and this list is the one a person reads before pressing install.
+    - **Where:** release-oci writes it into `Chart.yaml` with `yq` before `helm package`, in the
+      same step that stamps `CHART_VERSION` and the provenance keys. The index entry carries it
+      because Helm copies chart annotations into the index.
+    - **Grammar:** a YAML block scalar, one line per distinct `<group>/<Kind>`, each line
+      `<count> <group>/<Kind>` (count first, one space). This is the real value computed for the
+      `web-app` chart of web-app-blueprint on its defaults, the single-render case (no `ci` worlds),
+      with helm v3.19.0:
 
       ```yaml
       annotations:
         krateo.io/creates: |
-          compute.upbound.io/Instance: A virtual machine with a boot disk
-          core/Secret: The generated login for the machine
+          1 apps/Deployment
+          1 core/ConfigMap
+          1 core/Service
       ```
 
-      Each line is `<group>/<Kind>: <description>`. `group` is the API group without a version
-      (the core group is written `core`), because versions move with the chart (rule 4) and a
-      declaration that changed on every version would be noise. `Kind` is the `kind` as rendered.
-      The description is one line of at most 80 characters, plain text, in the words of the person
-      installing it: what they get, not the resource's technical name. Each `group/Kind` appears once.
-    - **The check:** render the chart with its own `values.yaml` and no other values (`helm
-      template`, with a fixed `--kube-version`; `lookup` returns nothing under `helm template`, so
-      a chart that depends on it must not declare what only a live cluster would create). Take the
-      distinct `group/Kind` of every rendered document, except those carrying a `helm.sh/hook`
-      annotation, which are not what an install leaves behind. The two sets must be equal. The
-      failure names each side: `declared, not rendered: <group/Kind>` and `rendered, not declared:
-      <group/Kind>`, and a duplicate or a malformed line is named too. Descriptions are not
-      checked, because nothing can.
-    - **An empty render fails:** a chart whose render has no documents, and a render that errors,
-      are failures and not "nothing to compare". A check that found no kinds must not read as a
-      match. The check is tested with a chart that matches, one with each kind of drift, and each
-      rule of the check disabled in turn, as rule 15's is.
-    - **What it doesn't cover:** what a controller creates in turn from a rendered resource is not in
-      the render. The install test (rule 22) is what observes that. A kind created only under
-      non-default values isn't declared here either; see the open question in the pull request.
+      `group` is the API group of `apiVersion` with the version stripped (the core group is
+      written `core`), because versions move with the chart (rule 4). `Kind` is the `kind` as
+      rendered. Lines are sorted by the `<group>/<Kind>` string, byte-wise (`LC_ALL=C`), and not
+      by count and not by locale collation; the count does not take part in the order. In the
+      example `apps/Deployment` < `core/ConfigMap` < `core/Service` by key.
+    - **No description text.** A description can't be derived from a render, so it would rot.
+      An explanation of each kind belongs in the chart's README or in the portal.
+    - **Source render:** the union over every `ci/<world>-objects.yaml` world the chart ships, the
+      same set the image gate renders; a chart with no worlds has one render. Documents carrying
+      a `helm.sh/hook` annotation are excluded, because they are not what an install leaves
+      behind. `lookup` returns nothing under `helm template`, so what only a live cluster would
+      create is not counted.
+    - **A conflicting declaration fails the publish.** If the repository's `Chart.yaml` already
+      has `krateo.io/creates` and it differs from the computed value (after normalising trailing
+      whitespace), the publish fails and names both values. The same value is fine (idempotent).
+    - **Absent, never zero.** When the render produces no documents (defaults render nothing,
+      required values missing, a library chart, a failed render), the key is not written.
+      Consumers read absent as "unknown" and must never show it as zero or as "creates nothing".
+    - **What it doesn't cover:** what a controller creates in turn from a rendered resource is not
+      in the render. The install test (rule 22) is what observes that.
 
 21. **`krateo.io/requires-*` declares what must exist first, in a small defined vocabulary, and a
     checker that ships is exercised.** An outcome that needs something from the installation says
@@ -803,46 +811,46 @@ No release reported any of this.
       requires three different answers. A checker that cannot be made to fail is a checker that
       has not been shown to work.
 
-22. **Certification has two levels in the chart and a third that isn't in the chart.**
-    - **Krateo certified.** A chart is certified when all of these hold for the exact digest being
+22. **Certification has two levels in the catalog and a third that belongs to an installation.**
+    Nothing about certification lives in `Chart.yaml`, and release-oci stamps nothing for it. The
+    ordering makes that impossible: the stamp happens before packaging, while the digest and the
+    attestation exist only after the push. A `Chart.yaml` that carries any certification key is
+    refused at publish.
+    - **Krateo certified.** A chart is certified when both of these hold for the exact digest being
       certified:
       1. **Provenance:** it was published from a Krateo-owned repository (an organisation in rule 9's
          owner list) and its OCI manifest carries `org.opencontainers.image.source` and
          `org.opencontainers.image.revision`, the repository and the commit that built it.
-      2. **A real install test, per release:** the chart at that digest, installed as a Composition
-         on a real cluster through the same path the Marketplace uses, reaches Ready with its
-         outputs filled, and, when deleted, leaves nothing behind: no resource of the composition,
-         namespaced or cluster-scoped, in the cluster. A `helm template` or a schema check is not
-         this test; rule 15 and rule 20 are those. A new release is a new digest and is tested again.
-      3. **A support window:** a date until which the owning team answers for that version.
+      2. **A real install test, per release digest:** the chart at that digest, installed as a
+         Composition on a real cluster through the same path the Marketplace uses, reaches Ready
+         with its outputs filled, and, when deleted, leaves nothing behind: no resource of the
+         composition, namespaced or cluster-scoped, in the cluster. A `helm template` or a schema
+         check is not this test. A new release is a new digest and is tested again.
+      Certified blueprints are supported indefinitely, so there is no support window and no
+      support record.
     - **Community.** Everything else. A community chart is published, installable and, if it is an
       outcome, listed; it makes no claim about its own quality.
     - **Approved here** is a third level that belongs to an installation, not to a chart: the
       installation's own onboarding gates decide it for its own catalog. It is outside this
       standard and is named only so the two are not confused. A chart never carries it.
-    - **Evidence and claim are two things.** A chart can't carry its own digest, because the digest
-      is of the bytes that would hold it, so evidence of what was tested must be attached after the
-      push, on the digest:
-      - **The evidence** is an attestation attached to the chart's digest in GHCR after the push
-        (an OCI referrer; the form is the release-oci maintainer's choice, and it must be
-        verifiable offline against a published key or identity). It states the digest, the source
-        and revision, the install test's result and the link to its run, the Krateo and cluster
-        versions it ran against, and when.
-      - **The claim** is the annotation `krateo.io/certified: krateo` with
-        `krateo.io/certified-digest: sha256:<digest>`, so that a portal rendering from the snapshot
-        with no network, an air-gapped installation, can show the level and can see which digest
-        the claim is about. It is written on the index entry by the publisher, not in `Chart.yaml`:
-        a claim inside the chart would change the digest it claims to be about, and would have to
-        be tested before it existed. **release-oci refuses to stamp the claim unless the
-        attestation for that digest exists and says the test passed.** A publisher never writes
-        the claim itself; a `Chart.yaml` that carries either key is refused.
-    - **The support window can't live in the chart.** A chart is immutable, and a window must be
-      able to move without a release: extending the support of a version that has not changed, or
-      ending it early because of a vulnerability. So it lives in a **support record**, appended as
-      a further attestation on the same digest, with its own timestamp; the newest record for a
-      digest is the one in force, and the older ones stay as history. The claim carries only the
-      window known when it was stamped, as `krateo.io/support-until`, so an offline reader sees a
-      date and the connected one checks the record. The record is authoritative.
+    - **Certification is a catalog fact, not a chart annotation.** It records that the chart was
+      certified at publish time, and it is written during the catalog rebuild once the
+      digest-bound attestation exists. The Marketplace catalog snapshot (the bundled ConfigMap) is
+      rebuilt on every release. At each rebuild, for every entry, the rebuild verifies an
+      attestation attached as an OCI referrer to the chart's manifest digest. The attestation must
+      be in-toto style, bound to that digest, resolvable, and verifiable offline against a
+      published identity, and its predicate must record the install-test outcome (install, Ready
+      with outputs, delete, nothing left behind) and the chart digest it ran against. The
+      predicate type is to be agreed and is not pinned here. Only when all of that holds does the
+      rebuild write `certified: "true"` on that catalog entry. The value is exactly `"true"`: no
+      tier, no date. Charts carrying any certification key are refused.
+    - **Revocation:** if the attestation is withdrawn or fails verification, the next rebuild does
+      not write `certified`. An immutable chart annotation could never be revoked; a catalog value
+      is recomputed each time. Index entries are never edited (see "What is never done"), so
+      revocation touches the catalog and nothing else.
+    - **Where readers look:** portal readers take `certified` from the catalog entry, never from
+      `Chart.yaml` or the index annotations. They take `creates` from the index annotations
+      (inherited from `Chart.yaml`). The two live in different places.
     - **Blueprint contract v2** adherence is a separate, optional fact about a chart, declared and
       checked on its own. It is not a criterion of either level.
 
