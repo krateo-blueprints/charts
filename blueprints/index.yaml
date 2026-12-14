@@ -91993,6 +91993,36 @@ entries:
       krateo.io/maturity: alpha
       krateo.io/render-values: render-values.yaml
       krateoSupportedVersion: '>= 2.5.1'
+      org.opencontainers.image.ref.name: 0.2.135
+      org.opencontainers.image.revision: d33a93bb24b775586c26e460b2fef004a3b486d3
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-selfservice-blueprint
+      org.opencontainers.image.version: 0.2.135
+    apiVersion: v2
+    created: "2026-12-14T14:39:44.709414938Z"
+    description: Krateo blueprint that provisions an isolated child Krateo in a vcluster
+      virtual cluster with a tenant admin and the OpenStack catalog.
+    digest: c22928cfebe0dd29f0fed9555606377c82e02c25f74c1f586d47ee9caebc2c2d
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateoplatformops/krateo/main/docs/media/logo.svg
+    keywords:
+    - selfservice
+    - vcluster
+    - openstack
+    - blueprint
+    name: selfservice-krateo
+    sources:
+    - https://github.com/krateo-blueprints/krateo-selfservice-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/selfservice-krateo-0.2.135/selfservice-krateo-0.2.135.tgz
+    version: 0.2.135
+  - annotations:
+      krateo.io/category: application
+      krateo.io/display-name: Self-Service Krateo
+      krateo.io/images: ghcr.io/krateo-blueprints/keystone-oidc:2025.1-ubuntu_jammy
+      krateo.io/maturity: alpha
+      krateo.io/render-values: render-values.yaml
+      krateoSupportedVersion: '>= 2.5.1'
       org.opencontainers.image.ref.name: 0.2.134
       org.opencontainers.image.revision: 65af043b4929bb77b7e17422e51f5605c5da88f7
       org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-selfservice-blueprint
@@ -101245,4 +101275,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-14T11:58:28.718542559Z"
+generated: "2026-12-14T14:39:44.707270242Z"
