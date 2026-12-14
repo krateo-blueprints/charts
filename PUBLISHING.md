@@ -92,8 +92,8 @@ No release reported any of this.
      `oci://ghcr.io/krateo-blueprints/charts/<name>` and whose `spec.chart.version` is the
      chart's own version.
 
-   A blueprint may also carry `krateo-topology.yaml` at the root (rule 23). It is optional, and a
-   chart without it is conformant.
+   A blueprint may also ship a topology ConfigMap, `templates/krateo-topology.yaml` (rule 23). It
+   is optional, and a chart without it is conformant.
 
    `Chart.yaml` must have an absolute https `icon` and a non-empty `keywords` list. The
    Marketplace turns `keywords` into filter chips, so they must be words a user would filter by:
@@ -868,18 +868,17 @@ No release reported any of this.
     - **Blueprint contract v2** adherence is a separate, optional fact about a chart, declared and
       checked on its own. It is not a criterion of either level.
 
-23. **A blueprint may ship a topology: `krateo-topology.yaml`. This rule is optional.** The blueprint
-    builder produces the file, and the portal draws a graph of a composition only when one is
-    available. A chart without the file is fully conformant, and nothing in rules 1-22 changes for it.
-    The resolver is implemented in krateo-platformops/core-provider#927.
-    - **The file:** an optional file at the chart root, not under `templates/`, so helm never
-      renders it as a manifest:
+23. **A blueprint may ship a topology: a labelled ConfigMap. This rule is optional.** The blueprint
+    builder produces it, and the portal draws a graph of a composition only when one is available.
+    A chart without the ConfigMap is fully conformant, the portal shows no graph for it, and
+    nothing in rules 1-22 changes for it.
+    - **The ConfigMap:** `templates/krateo-topology.yaml`, a ConfigMap labelled
+      `krateo.io/topology: "true"`, whose data key `topology.yaml` holds:
 
       ```yaml
-      apiVersion: topology.krateo.io/v1alpha1
       nodes:
         - id: db
-          label: Database        # optional
+          label: Database   # optional
         - id: app
       edges:
         - from: app
@@ -887,58 +886,38 @@ No release reported any of this.
           relation: dependsOn
       ```
     - **Binding is by annotation:** the resource templates of a node carry
-      `krateo.io/topology-node: <id>`. Every rendered object carrying it that is among the
-      composition's managed children (`status.managed`) becomes a member of node `<id>`. A node may
-      have several members. An object outside the managed set (one deleted by a hook, or created by
-      a controller in turn) never binds.
+      `krateo.io/topology-node: <id>`.
+    - **What reads it:** the portal reads the labelled ConfigMap and the annotated resources of the
+      composition. Nothing is written to the composition's status.
+    - **One per render:** a chart render has at most one ConfigMap labelled
+      `krateo.io/topology: "true"`. More than one fails the publish.
     - **`relation` is deliberately open.** It is free text, and the portal treats it as a label,
       not a type. The recommended words, for consistency, are `dependsOn`, `exposes`, `mounts`,
-      `configures` and `owns`. They are not enforced, and the portal shows whatever is written.
+      `configures` and `owns`.
     - **Self-edges and cycles are legal.** An edge with `from` equal to `to`, and a cycle of edges,
-      are not rejected, at publish time or at runtime.
-    - **Resolution:** the controller publishes the result in the composition's `status.topology`.
-      - When the file isn't shipped, `status.topology` is absent and the portal draws no graph.
-      - An invalid file produces a warning (an Event and a log line) and never a failure. It never
-        affects Ready or Synced. "Invalid" means: unparseable YAML, a wrong apiVersion, duplicate
-        node ids, an empty id, or an edge naming an undeclared id.
-    - **Edge cases:**
-      - An annotation id that isn't declared in `nodes` is ignored for binding and named in the
-        warning. The topology is still published.
-      - A declared node with no annotated object in a given render (for example, one rendered off
-        by a condition) is listed in `status.topology.unresolved` and appears in `nodes` with
-        `members: []`. It keeps its edges, and the portal shows it as unresolved.
-      - The bounds are 200 nodes and 500 edges. The excess is counted in `dropped`, and the order is
-        deterministic.
-    - **Reserved name:** `topology` is a reserved composition status name. A `statusDataTemplate`
-      `forPath` named `topology` is refused.
+      are not rejected.
     - **Publish-time validation is a requirement on the shared release pipeline** (release-oci in
       krateo-platformops/.github, owned by its maintainer), not something this repository
-      implements, and it is not implemented yet. When the file is present, five checks run in two
-      places:
-      - **In the fast lint stage, before anything expensive,** the checks that read only the file,
-        which fail in seconds: (1) the YAML parses and the apiVersion is right; (2) ids are unique
-        and non-empty; (3) every edge's `from` and `to` is a declared id. Lint also WARNS, never
-        fails, when a `relation` is a case or separator variant of a recommended word without being
-        an exact match: `dependson` and `depends-on` warn and name `dependsOn`, while `mounts` and
-        an unrelated new word such as `feeds` pass. This catches spelling drift and keeps
-        `relation` open.
-      - **Where the image gate already renders the chart,** next to the `krateo.io/creates`
-        census (rule 20), the checks that need a render: (4) every `krateo.io/topology-node`
-        annotation names a declared id, which FAILS the publish; (5) a declared id that no
-        template annotates WARNS, because some configurations legitimately don't create every node.
-        This matches runtime, where the controller lists it under `unresolved` with `members: []`.
-        "The render" is the union over the chart's worlds, as rule 20 defines it, so an id
-        annotated in any one world is resolved and does not warn.
-      - **Why two places:** a malformed file must not surface after an hour of image probing, or be
-        masked by an image failure. The orphan warning belongs to the gate and not to lint because
-        lint sees only the file and would warn on every node, which teaches authors to ignore
-        warnings.
-      - A failing check fails the publish and names the offending item.
+      implements, and it is not implemented yet. The ConfigMap is a template, so its data can be
+      read reliably only from the rendered output. Every check therefore runs where the render
+      exists, in the image gate, beside the `krateo.io/creates` census (rule 20). "The render" is
+      the union over the chart's worlds, as rule 20 defines it. When the ConfigMap is present:
+      - **Fails the publish:** the data does not parse; ids are not unique and non-empty; an edge's
+        `from` or `to` is not a declared id; a `krateo.io/topology-node` annotation in the render
+        names an undeclared id; there is more than one labelled ConfigMap.
+      - **Warns, never fails:** a declared id that no resource in the render annotates (some
+        configurations legitimately don't create every node; an id annotated in any one world is
+        resolved and does not warn); and a `relation` that is a case or separator variant of a
+        recommended word without being an exact match. `dependson` and `depends-on` warn and name
+        `dependsOn`, while `mounts` and an unrelated new word such as `feeds` pass. This catches
+        spelling drift and keeps `relation` open.
+      - A failing check names the offending item. If the release maintainer later adds a cheaper
+        pre-check, that is an optimisation; this rule doesn't promise a separate early stage.
     - **Each check must be shown to fail,** in the spirit of rule 21: CI runs the checks against a
-      valid file and against planted bad files, one per failing check (1 to 4, not one overall), and
-      requires each to fail on its own file and to name the item. The warnings (5 and the
-      `relation` near-miss) are shown to fire on a planted file and to stay silent on a clean one. A checker that cannot be made to fail has not
-      been shown to work.
+      valid ConfigMap and against planted bad ones, one per failing check (not one overall), and
+      requires each to fail on its own file and to name the item. The two warnings are shown to
+      fire on a planted file and to stay silent on a clean one. A checker that cannot be made to
+      fail has not been shown to work.
 
 ## Scope
 
