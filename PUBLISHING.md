@@ -92,6 +92,9 @@ No release reported any of this.
      `oci://ghcr.io/krateo-blueprints/charts/<name>` and whose `spec.chart.version` is the
      chart's own version.
 
+   A blueprint may also carry `krateo-topology.yaml` at the root (rule 23). It is optional, and a
+   chart without it is conformant.
+
    `Chart.yaml` must have an absolute https `icon` and a non-empty `keywords` list. The
    Marketplace turns `keywords` into filter chips, so they must be words a user would filter by:
    the domain (`openstack`, `dns`, `events`) and the kind (`blueprint`, `controller`). Words true of
@@ -864,6 +867,58 @@ No release reported any of this.
       (inherited from `Chart.yaml`). The two live in different places.
     - **Blueprint contract v2** adherence is a separate, optional fact about a chart, declared and
       checked on its own. It is not a criterion of either level.
+
+23. **A blueprint may ship a topology: `krateo-topology.yaml`. This rule is optional.** The blueprint
+    builder produces the file, and the portal draws a graph of a composition only when one is
+    available. A chart without the file is fully conformant, and nothing in rules 1-22 changes for it.
+    The resolver is implemented in krateo-platformops/core-provider#927.
+    - **The file:** an optional file at the chart root, not under `templates/`, so helm never
+      renders it as a manifest:
+
+      ```yaml
+      apiVersion: topology.krateo.io/v1alpha1
+      nodes:
+        - id: db
+          label: Database        # optional
+        - id: app
+      edges:
+        - from: app
+          to: db
+          relation: dependsOn
+      ```
+    - **Binding is by annotation:** the resource templates of a node carry
+      `krateo.io/topology-node: <id>`. Every rendered object carrying it that is among the
+      composition's managed children (`status.managed`) becomes a member of node `<id>`. A node may
+      have several members. An object outside the managed set (one deleted by a hook, or created by
+      a controller in turn) never binds.
+    - **`relation` is free text.** The recommended words, for consistency, are `dependsOn`,
+      `exposes`, `mounts`, `configures` and `owns`. They are not enforced, and the portal shows
+      whatever is written.
+    - **Resolution:** the controller publishes the result in the composition's `status.topology`.
+      - When the file isn't shipped, `status.topology` is absent and the portal draws no graph.
+      - An invalid file produces a warning (an Event and a log line) and never a failure. It never
+        affects Ready or Synced. "Invalid" means: unparseable YAML, a wrong apiVersion, duplicate
+        node ids, an empty id, or an edge naming an undeclared id.
+    - **Edge cases:**
+      - An annotation id that isn't declared in `nodes` is ignored for binding and named in the
+        warning. The topology is still published.
+      - A declared node with no annotated object in a given render (for example, one rendered off
+        by a condition) is listed in `status.topology.unresolved` and appears in `nodes` with
+        `members: []`. It keeps its edges, and the portal shows it as unresolved.
+      - The bounds are 200 nodes and 500 edges. The excess is counted in `dropped`, and the order is
+        deterministic.
+    - **Reserved name:** `topology` is a reserved composition status name. A `statusDataTemplate`
+      `forPath` named `topology` is refused.
+    - **Publish-time validation is a requirement on the shared release pipeline** (release-oci in
+      krateo-platformops/.github, owned by its maintainer), not something this repository
+      implements, and it is not implemented yet. When the file is present, the publish must check
+      that the YAML parses, that the apiVersion is right, that ids are unique and non-empty, that
+      every edge's `from` and `to` is a declared id, and that every `krateo.io/topology-node`
+      annotation in the default render names a declared id. A failure fails the publish and names
+      the offending item.
+    - **The checker must be shown to fail,** in the spirit of rule 21: CI runs it against a valid
+      file and against planted bad files (one per check above) and requires the answers to differ.
+      A checker that cannot be made to fail has not been shown to work.
 
 ## Scope
 
