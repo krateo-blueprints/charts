@@ -888,7 +888,10 @@ No release reported any of this.
     - **Binding is by annotation:** the resource templates of a node carry
       `krateo.io/topology-node: <id>`.
     - **What reads it:** the portal reads the labelled ConfigMap and the annotated resources of the
-      composition. Nothing is written to the composition's status.
+      composition. It finds the ConfigMap among the composition's managed resources (its own
+      children), never by label across the namespace, so two compositions in one namespace never
+      mix graphs. The `krateo.io/topology: "true"` label only selects the topology ConfigMap from
+      that composition's own children. Nothing is written to the composition's status.
     - **One per render:** a chart render has at most one ConfigMap labelled
       `krateo.io/topology: "true"`. More than one fails the publish.
     - **`relation` is deliberately open.** It is free text, and the portal treats it as a label,
