@@ -808,6 +808,24 @@ No release reported any of this.
     - **`krateo.io/requires-target: <target>`**: a target is connected, such as a cloud account or
       cluster the blueprint will create things in. The values of `<target>` are listed here when the
       first checker for one ships; a key is not added to this vocabulary without its checker.
+    - **Reserved words.** Only `krateo.io/requires-crd` and `krateo.io/requires-target` are
+      reserved forms. Every other `krateo.io/requires-<x>` key names a chart `<x>`. That form is
+      open, so a key can never be "unknown": a chart could legitimately be named `crds` or
+      `targets`.
+    - **Publish validates the value, not the key.** For a chart-name requirement, publish refuses
+      only a value that cannot be a version range under any reading, that is, one with no numeric
+      version component (for example `pods.v1` under `krateo.io/requires-crds`). It does not
+      validate the full range grammar: Helm's Masterminds constraints admit `>=1.2.3 <2.0.0`,
+      `^1.2`, `1.x`, `2.0.0 || 3.0.0` and prereleases, and a false refusal blocks a legitimate
+      publish while a false accept only fails later, at install.
+    - **A near-miss of a reserved word is a warning, not a failure.** When a key is a case or
+      separator variant of a reserved word (`requires-CRD`, `requires_crd`, `requires-crds`),
+      publish warns and names the key it likely meant.
+    - **`requires-target` is refused at publish while its vocabulary is empty.** The message says
+      why: the form is reserved, and no target value has shipped with its checker yet.
+    - **Where it runs.** One implementation, in the release pipeline's preflight, before
+      packaging. A PR-time check, if there is one, calls the same script; the grammar is never
+      implemented twice.
     - **Never "a Secret is present".** The portal reads through RESTActions, and a RESTAction never
       reads a Secret. A requirement that can only be checked by reading one is checked by a
       connected target or a CRD that stands for it, or is not declared.
