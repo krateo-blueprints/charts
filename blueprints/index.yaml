@@ -91993,6 +91993,36 @@ entries:
       krateo.io/maturity: alpha
       krateo.io/render-values: render-values.yaml
       krateoSupportedVersion: '>= 2.5.1'
+      org.opencontainers.image.ref.name: 0.2.136
+      org.opencontainers.image.revision: f6281b07535551bcc19cc29f5083a2b291c1a5f0
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-selfservice-blueprint
+      org.opencontainers.image.version: 0.2.136
+    apiVersion: v2
+    created: "2026-12-14T15:59:32.462982708Z"
+    description: Krateo blueprint that provisions an isolated child Krateo in a vcluster
+      virtual cluster with a tenant admin and the OpenStack catalog.
+    digest: 963d6e811cdd7784fac5d9daf4d7868f82cb9de5c900c9d791724553e18a707f
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateoplatformops/krateo/main/docs/media/logo.svg
+    keywords:
+    - selfservice
+    - vcluster
+    - openstack
+    - blueprint
+    name: selfservice-krateo
+    sources:
+    - https://github.com/krateo-blueprints/krateo-selfservice-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/selfservice-krateo-0.2.136/selfservice-krateo-0.2.136.tgz
+    version: 0.2.136
+  - annotations:
+      krateo.io/category: application
+      krateo.io/display-name: Self-Service Krateo
+      krateo.io/images: ghcr.io/krateo-blueprints/keystone-oidc:2025.1-ubuntu_jammy
+      krateo.io/maturity: alpha
+      krateo.io/render-values: render-values.yaml
+      krateoSupportedVersion: '>= 2.5.1'
       org.opencontainers.image.ref.name: 0.2.135
       org.opencontainers.image.revision: d33a93bb24b775586c26e460b2fef004a3b486d3
       org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-selfservice-blueprint
@@ -101275,4 +101305,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-14T14:39:44.707270242Z"
+generated: "2026-12-14T15:59:32.460659987Z"
