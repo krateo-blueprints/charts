@@ -54,6 +54,9 @@ No release reported any of this.
    - **`operators`:** every other chart, such as operators, KOGs without a CompositionDefinition,
      and helper or CRD charts.
 
+   `krateo.io/kind: outcome` (rule 17) marks a blueprint the Marketplace lists. It doesn't change the
+   channel: an outcome is a blueprint and is in `blueprints`.
+
    **A page set must declare itself.** A chart that is a page set MUST carry
    `annotations: krateo.io/kind: page-set` in its `Chart.yaml`, and it must ship a
    CompositionDefinition and `values.schema.json` like any other pages chart: this publisher
@@ -674,6 +677,187 @@ No release reported any of this.
     - `operators`: kagent-crds 0.1.3, krateo-authn-agent 0.1.7, krateo-clickstack-agent 0.1.6,
       krateo-core-provider-agent 0.1.8, krateo-frontend-agent 0.1.6, krateo-installer-agent 0.1.12,
       krateo-snowplow-agent 0.1.7.
+
+17. **The Marketplace lists outcomes, and an outcome says so with `krateo.io/kind: outcome`.** The
+    product owner decided on 2026-12-14 that the Marketplace lists only outcomes: a blueprint that
+    delivers a working result from its install form alone, or that declares and checks what it needs
+    first (rule 21). A blueprint that is neither is still published and installable, and the
+    Marketplace doesn't list it, the way page sets are not listed (rule 2).
+    - **One axis, no second marker:** the mark is a VALUE of `krateo.io/kind`, not a new key.
+      `kind` already answers "what sort of thing is this" and already routes index channels, so a
+      separate `krateo.io/outcome: "true"` would be a second answer to the same question that could
+      disagree with the first. The values are `page-set` (rule 2) and `outcome`. A chart without
+      the annotation is a blueprint that is not listed.
+    - **What an outcome must carry:** `krateo.io/kind: outcome`, plus `krateo.io/category` in the
+      closed vocabulary (rule 18), `krateo.io/maturity` (rule 19), plus any `krateo.io/requires-*` it needs
+      (rule 21). An outcome missing one is a blueprint that is not listed, and the release says
+      which key. `krateo.io/creates` (rule 20) is not authored: release-oci stamps it at publish
+      from the render. An outcome whose `creates` is absent (unknown) is still listed, and the
+      portal shows "unknown", never zero and never "creates nothing".
+    - **Channel routing is explicit.** An outcome is still a blueprint for channel purposes: it has
+      a CompositionDefinition and `values.schema.json`, so it goes to `blueprints` (rule 2). The
+      derivation's order becomes: no CompositionDefinition, `operators`; `page-set`, `pages`;
+      `outcome` or no kind, `blueprints`. An unknown `kind` value should be refused by release-oci
+      and not silently treated as a blueprint. release-oci's `index_channel: auto` must name `outcome` in its derivation and in its
+      `evidence=` output, and this repository's index gate already sends a chart with that value to
+      `blueprints` (test/index-gate/run-rules.py has the case). The change to release-oci is owned
+      by its maintainer in krateo-platformops/.github, not here.
+    - **How the metadata reaches the Marketplace:** the Marketplace catalog snapshot is rebuilt on
+      every release (decided 2026-12-14), from the index entries, so annotations reach the snapshot
+      through that rebuild with no step of their own. A chart published before this rule has none
+      of these annotations and so is not an outcome until its next release carries them. Index
+      entries are never edited (see "What is never done").
+
+18. **"What you need" is a closed vocabulary: `krateo.io/category`.** The Marketplace groups
+    outcomes by what a person needs, not by which cloud or operator provides it. There is no `job`
+    key; `category` is that axis. The values are:
+
+    | Value | A person needs |
+    |---|---|
+    | `virtual-machine` | a machine to log in to or run something on |
+    | `kubernetes-cluster` | a cluster to deploy to |
+    | `database` | a database |
+    | `storage` | somewhere to keep files or volumes |
+    | `network` | connectivity: a network, a gateway, a DNS name |
+    | `environment` | a whole working place made of several of the above |
+
+    - **Closed:** an outcome whose `category` is not one of these is refused. A new value is added
+      here first, in a change acmp reviews, and then used, so two publishers never invent two
+      spellings of one need. `environment` is for a blueprint that creates a set; it does not
+      replace the specific value when one thing is created.
+    - **What is in use today** (measured 2026-12-14 on the latest version of each of the 819 charts
+      in `blueprints/index.yaml`): 313 charts carry a category and 506 carry none. The values are
+      `compute` (79 charts), `network` (68), `application` (48), `database` (46), `security` (31),
+      `observability` (20), `storage` (20) and `generator` (1, krateo-oasgen-provider).
+    - **Migration:** `database`, `storage` and `network` are real and keep their spelling and
+      meaning. `compute` becomes `virtual-machine` for a chart that creates a machine; the other
+      `compute` charts (autoscaling policies, inference profiles) answer no "what you need" and have
+      no value in the new vocabulary. `application`, `observability`, `security` and `generator`
+      have no equivalent and are not needs. Where the vocabulary applies is the point: **only to
+      outcomes (rule 17).** A chart that is not an outcome keeps whatever it has; the Marketplace
+      doesn't list it and doesn't read it. The first release of a chart that becomes an outcome
+      sets a value from the table. Nothing already indexed is edited, so the old values stay in
+      the old versions.
+    - **`kubernetes-cluster` and `environment` have no chart today.** They exist because the
+      approved jobs are these six, and the first outcome to need one uses it.
+
+19. **`krateo.io/maturity` is `alpha`, `beta` or `stable`, unchanged.** The product owner decided
+    to keep it as it is. It is how ready the chart is, and not how well supported or certified (rule 22).
+    One chart's latest version, openstack-monitoring, carries `experimental`, which is outside the
+    set; it is not an outcome today, so nothing is refused, and an outcome must use one of the
+    three.
+
+20. **`krateo.io/creates` is stamped at publish from a render, and nobody writes it.** It is
+    mechanical, the way `CHART_VERSION` and the provenance keys are: a list an author maintains
+    by hand is a promise that rots, and this list is the one a person reads before pressing install.
+    - **Where:** release-oci writes it into `Chart.yaml` with `yq` before `helm package`, in the
+      same step that stamps `CHART_VERSION` and the provenance keys. The index entry carries it
+      because Helm copies chart annotations into the index.
+    - **Grammar:** a YAML block scalar, one line per distinct `<group>/<Kind>`, each line
+      `<count> <group>/<Kind>` (count first, one space). This is the real value computed for the
+      `web-app` chart of web-app-blueprint on its defaults, the single-render case (no `ci` worlds),
+      with helm v3.19.0:
+
+      ```yaml
+      annotations:
+        krateo.io/creates: |
+          1 apps/Deployment
+          1 core/ConfigMap
+          1 core/Service
+      ```
+
+      `group` is the API group of `apiVersion` with the version stripped (the core group is
+      written `core`), because versions move with the chart (rule 4). `Kind` is the `kind` as
+      rendered. Lines are sorted by the `<group>/<Kind>` string, byte-wise (`LC_ALL=C`), and not
+      by count and not by locale collation; the count does not take part in the order. In the
+      example `apps/Deployment` < `core/ConfigMap` < `core/Service` by key.
+    - **No description text.** A description can't be derived from a render, so it would rot.
+      An explanation of each kind belongs in the chart's README or in the portal.
+    - **Source render:** the union over every `ci/<world>-objects.yaml` world the chart ships, the
+      same set the image gate renders; a chart with no worlds has one render. Documents carrying
+      a `helm.sh/hook` annotation are excluded, because they are not what an install leaves
+      behind. `lookup` returns nothing under `helm template`, so what only a live cluster would
+      create is not counted.
+    - **A conflicting declaration fails the publish.** If the repository's `Chart.yaml` already
+      has `krateo.io/creates` and it differs from the computed value (after normalising trailing
+      whitespace), the publish fails and names both values. The same value is fine (idempotent).
+    - **Absent, never zero.** When the render produces no documents (defaults render nothing,
+      required values missing, a library chart, a failed render), the key is not written.
+      Consumers read absent as "unknown" and must never show it as zero or as "creates nothing".
+    - **What it doesn't cover:** what a controller creates in turn from a rendered resource is not
+      in the render. The install test (rule 22) is what observes that.
+
+21. **`krateo.io/requires-*` declares what must exist first, in a small defined vocabulary, and a
+    checker that ships is exercised.** An outcome that needs something from the installation says
+    so in a form the portal can check, so a person finds out before installing and not from a
+    failed Composition. The forms are:
+    - **`krateo.io/requires-<chart-name>: '<semver range>'`**: another Krateo chart installed at a
+      version in the range, for example `krateo.io/requires-oasgen-provider-crd: '>= 1.11.0, < 2.0.0'`.
+      This is the form in use today, and is unchanged.
+    - **`krateo.io/requires-crd: <plural>.<group>[, <plural>.<group>]`**: a CustomResourceDefinition
+      is present.
+    - **`krateo.io/requires-target: <target>`**: a target is connected, such as a cloud account or
+      cluster the blueprint will create things in. The values of `<target>` are listed here when the
+      first checker for one ships; a key is not added to this vocabulary without its checker.
+    - **Never "a Secret is present".** The portal reads through RESTActions, and a RESTAction never
+      reads a Secret. A requirement that can only be checked by reading one is checked by a
+      connected target or a CRD that stands for it, or is not declared.
+    - **A checker is exercised in CI and fails loudly.** The answer of a check has three values,
+      met, unmet and could-not-check (no permission, API unreachable, nothing to inspect). The
+      portal never shows could-not-check as met or as "no findings". "No findings" and "never ran"
+      must be distinguishable in the output: a checker that finds nothing prints that it looked and
+      at what, and one that did not run says so and fails. CI runs each checker against a fixture
+      where the requirement is met, one where it is unmet, and one where it can't be checked, and
+      requires three different answers. A checker that cannot be made to fail is a checker that
+      has not been shown to work.
+
+22. **Certification has two levels in the catalog and a third that belongs to an installation.**
+    Nothing about certification lives in `Chart.yaml`, and release-oci stamps nothing for it. The
+    ordering makes that impossible: the stamp happens before packaging, while the digest and the
+    attestation exist only after the push. A `Chart.yaml` that carries any certification key is
+    refused at publish.
+    - **Krateo certified.** A chart is certified when both of these hold for the exact digest being
+      certified:
+      1. **Provenance:** it was published from a Krateo-owned repository (an organisation in rule 9's
+         owner list) and its OCI manifest carries `org.opencontainers.image.source` and
+         `org.opencontainers.image.revision`, the repository and the commit that built it.
+      2. **A real install test, per release digest:** the chart at that digest, installed as a
+         Composition on a real cluster through the same path the Marketplace uses, reaches Ready
+         with its outputs filled, and, when deleted, leaves nothing behind: no resource of the
+         composition, namespaced or cluster-scoped, in the cluster. A `helm template` or a schema
+         check is not this test. A new release is a new digest and is tested again.
+      Certified blueprints are supported indefinitely, so there is no support window and no
+      support record.
+    - **Community.** Everything else. A community chart is published, installable and, if it is an
+      outcome, listed; it makes no claim about its own quality.
+    - **Approved here** is a third level that belongs to an installation, not to a chart: the
+      installation's own onboarding gates decide it for its own catalog. It is outside this
+      standard and is named only so the two are not confused. A chart never carries it.
+    - **Certification is a catalog fact, not a chart annotation.** It records that the chart was
+      certified at publish time, and it is written during the catalog rebuild once the
+      digest-bound attestation exists. The Marketplace catalog snapshot (the bundled ConfigMap) is
+      rebuilt on every release. At each rebuild, for every entry, the rebuild verifies an
+      attestation attached as an OCI referrer to the chart's manifest digest. The attestation must
+      be in-toto style, bound to that digest, resolvable, and verifiable offline against a
+      published identity, and its predicate must record the install-test outcome (install, Ready
+      with outputs, delete, nothing left behind) and the chart digest it ran against. The
+      predicate type is to be agreed and is not pinned here. Only when all of that holds does the
+      rebuild write `certified: "true"` on that catalog entry. The value is exactly `"true"`: no
+      tier, no date. Charts carrying any certification key are refused.
+    - **Two withdrawals, kept apart.** **Certification is withdrawn** by withdrawing the
+      attestation: if it is withdrawn or fails verification, the next rebuild does not write
+      `certified`, and the chart stays listed and installable. An immutable chart annotation could
+      never be revoked; a catalog value is recomputed each time. **A chart version is withdrawn**
+      by its publisher removing it from the registry index: the next rebuild drops its catalog
+      entry entirely. The catalog tooling never edits index entries in either case (see "What is
+      never done").
+    - **Guidance:** when a blueprint's install test no longer holds, withdraw the attestation. Do
+      not remove a working chart from the index over a badge.
+    - **Where readers look:** portal readers take `certified` from the catalog entry, never from
+      `Chart.yaml` or the index annotations. They take `creates` from the index annotations
+      (inherited from `Chart.yaml`). The two live in different places.
+    - **Blueprint contract v2** adherence is a separate, optional fact about a chart, declared and
+      checked on its own. It is not a criterion of either level.
 
 ## Scope
 
