@@ -1228,6 +1228,42 @@ entries:
       krateo.io/maturity: alpha
       krateo.io/requires-crd: repositories.github.krateo.io
       krateo.io/source-repo: https://github.com/krateo-blueprints/app-with-repo-blueprint
+      org.opencontainers.image.ref.name: 0.1.3
+      org.opencontainers.image.revision: 2c670b92a3353a4629cf8d8e11beed932d220a43
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/app-with-repo-blueprint
+      org.opencontainers.image.version: 0.1.3
+    apiVersion: v2
+    appVersion: 0.1.3
+    created: "2026-12-16T12:53:46.437327572Z"
+    description: 'A small workload and one GitHub repository, created together: an
+      unprivileged nginx Deployment behind a ClusterIP Service, and a github.krateo.io
+      Repository.'
+    digest: e9d3ec7cc954122b7e162c0e1cb07d0ec68c076afc1cd7c1cd24f1d36d28d608
+    home: https://github.com/krateo-blueprints/app-with-repo-blueprint
+    icon: https://raw.githubusercontent.com/krateoplatformops/krateo/main/docs/media/logo.svg
+    keywords:
+    - application
+    - github
+    - repository
+    - blueprint
+    name: app-with-repo
+    sources:
+    - https://github.com/krateo-blueprints/app-with-repo-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/app-with-repo-0.1.3/app-with-repo-0.1.3.tgz
+    version: 0.1.3
+  - annotations:
+      krateo.io/category: environment
+      krateo.io/creates: |-
+        apps/Deployment: A small web workload with CPU and memory requests
+        core/Service: A cluster-internal address for the workload
+        github.krateo.io/Repository: One GitHub repository in the organisation you name
+      krateo.io/images: public.ecr.aws/nginx/nginx-unprivileged@sha256:169b069632fc542f6cee7a4bc7df2c50c27364faa26df14a0fbff44ea2092607
+      krateo.io/kind: outcome
+      krateo.io/maturity: alpha
+      krateo.io/requires-crd: repositories.github.krateo.io
+      krateo.io/source-repo: https://github.com/krateo-blueprints/app-with-repo-blueprint
       org.opencontainers.image.ref.name: 0.1.2
       org.opencontainers.image.revision: 17ec4b34043f0f5b575b57773c2ba299b282f718
       org.opencontainers.image.source: https://github.com/krateo-blueprints/app-with-repo-blueprint
@@ -101722,4 +101758,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-16T12:27:58.910418196Z"
+generated: "2026-12-16T12:53:46.435825414Z"
