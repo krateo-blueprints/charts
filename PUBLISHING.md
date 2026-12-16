@@ -722,6 +722,7 @@ No release reported any of this.
     | `database` | a database |
     | `storage` | somewhere to keep files or volumes |
     | `network` | connectivity: a network, a gateway, a DNS name |
+    | `identity` | a sign-in and identity provider (an OIDC or SAML provider and its realms) that people and applications authenticate against |
     | `environment` | a whole working place made of several of the above |
 
     - **Closed:** an outcome whose `category` is not one of these is refused. A new value is added
@@ -742,7 +743,8 @@ No release reported any of this.
       sets a value from the table. Nothing already indexed is edited, so the old values stay in
       the old versions.
     - **`kubernetes-cluster` and `environment` have no chart today.** They exist because the
-      approved jobs are these six, and the first outcome to need one uses it.
+      approved jobs are these, and the first outcome to need one uses it. `identity` was added
+      for the first sign-in and identity provider blueprint to be listed in the Marketplace.
 
 19. **`krateo.io/maturity` is `alpha`, `beta` or `stable`, unchanged.** The product owner decided
     to keep it as it is. It is how ready the chart is, and not how well supported or certified (rule 22).
