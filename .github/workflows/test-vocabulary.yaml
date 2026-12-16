@@ -50,11 +50,11 @@ jobs:
           grep -v '^  - network$' vocabulary/marketplace.yaml > "$t/removed.yaml"
           test "$(diff vocabulary/marketplace.yaml "$t/removed.yaml" | grep -c '^<')" = 1
           expect_fail "(a) category removed from the file" "$t/removed.yaml" PUBLISHING.md \
-            'category: `network` is in PUBLISHING.md and missing from the file'
+            "category: \`network\` is in PUBLISHING.md and missing from the file"
           sed 's/^  - identity$/  - identity\n  - made-up-category/' vocabulary/marketplace.yaml > "$t/extra.yaml"
           grep -q made-up-category "$t/extra.yaml"
           expect_fail "(b) extra category in the file" "$t/extra.yaml" PUBLISHING.md \
-            'category: `made-up-category` is in the file and missing from PUBLISHING.md'
+            "category: \`made-up-category\` is in the file and missing from PUBLISHING.md"
           grep -v '^    | `' PUBLISHING.md > "$t/notable.md"
           expect_fail "(c) PUBLISHING.md table yields nothing" vocabulary/marketplace.yaml "$t/notable.md" \
             'category: extracted NOTHING from PUBLISHING.md'
