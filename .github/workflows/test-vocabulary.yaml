@@ -59,7 +59,7 @@ jobs:
           expect_fail "(c) PUBLISHING.md table yields nothing" vocabulary/marketplace.yaml "$t/notable.md" \
             'category: extracted NOTHING from PUBLISHING.md'
           sed 's/The values are/The kinds are/g' PUBLISHING.md > "$t/nokind.md"
-          ! cmp -s PUBLISHING.md "$t/nokind.md"
+          if cmp -s PUBLISHING.md "$t/nokind.md"; then echo "copy is identical"; exit 1; fi
           expect_fail "(d) rule 17 sentence changed, kind yields nothing" vocabulary/marketplace.yaml "$t/nokind.md" \
             "kind: extracted NOTHING"
           grep -v '^  - stable$' vocabulary/marketplace.yaml > "$t/nostable.yaml"
