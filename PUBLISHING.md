@@ -690,7 +690,9 @@ No release reported any of this.
       `kind` already answers "what sort of thing is this" and already routes index channels, so a
       separate `krateo.io/outcome: "true"` would be a second answer to the same question that could
       disagree with the first. The values are `page-set` (rule 2) and `outcome`. A chart without
-      the annotation is a blueprint that is not listed.
+      the annotation is a blueprint that is not listed. The values are also in
+      `vocabulary/marketplace.yaml`: a value is added here and to that file in the same change, and
+      test/vocabulary/run.py enforces it.
     - **What an outcome must carry:** `krateo.io/kind: outcome`, plus `krateo.io/category` in the
       closed vocabulary (rule 18), `krateo.io/maturity` (rule 19), plus any `krateo.io/requires-*` it needs
       (rule 21). An outcome missing one is a blueprint that is not listed, and the release says
@@ -725,6 +727,9 @@ No release reported any of this.
     | `identity` | a sign-in service for people and applications |
     | `environment` | a whole working place made of several of the above |
 
+    A value is added to this table and to `vocabulary/marketplace.yaml` in the same change; the test
+    in test/vocabulary/run.py enforces it.
+
     - **Closed:** an outcome whose `category` is not one of these is refused. A new value is added
       here first, in a change acmp reviews, and then used, so two publishers never invent two
       spellings of one need. `environment` is for a blueprint that creates a set; it does not
@@ -751,6 +756,8 @@ No release reported any of this.
     One chart's latest version, openstack-monitoring, carries `experimental`, which is outside the
     set; it is not an outcome today, so nothing is refused, and an outcome must use one of the
     three.
+    The set is also in `vocabulary/marketplace.yaml`, changed together with this rule and checked by
+    test/vocabulary/run.py.
 
 20. **`krateo.io/creates` is stamped at publish from a render, and nobody writes it.** It is
     mechanical, the way `CHART_VERSION` and the provenance keys are: a list an author maintains

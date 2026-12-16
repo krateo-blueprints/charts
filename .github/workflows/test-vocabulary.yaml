@@ -1,0 +1,68 @@
+name: test-vocabulary
+
+# vocabulary/marketplace.yaml is the machine-readable copy of the Marketplace vocabulary in PUBLISHING.md rules 17
+# to 19. The positive run requires the two to be equal in both directions for kind, category and maturity; the
+# three negative controls prove the test is not vacuous: a file with a category removed, a file with an extra
+# category, and a PUBLISHING.md whose table yields nothing must each make it fail.
+
+on:
+  pull_request:
+    paths:
+      - PUBLISHING.md
+      - vocabulary/**
+      - .github/workflows/test-vocabulary.yaml
+      - test/vocabulary/**
+  push:
+    branches:
+      - main
+    paths:
+      - PUBLISHING.md
+      - vocabulary/**
+      - .github/workflows/test-vocabulary.yaml
+      - test/vocabulary/**
+
+permissions:
+  contents: read
+
+jobs:
+  vocabulary:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The file equals PUBLISHING.md rules 17 to 19
+        run: python3 -I test/vocabulary/run.py vocabulary/marketplace.yaml PUBLISHING.md
+      - name: Negative controls, each must fail
+        run: |
+          set -euo pipefail
+          t=$(mktemp -d)
+          expect_fail() {
+            local label=$1 vocab=$2 md=$3 want=$4 out
+            if out=$(python3 -I test/vocabulary/run.py "$vocab" "$md" 2>&1); then
+              echo "::error::negative control '$label' PASSED, the test is vacuous"
+              exit 1
+            fi
+            echo "$out" | grep -qF "$want" || { echo "::error::control '$label' failed for another reason: $out"; exit 1; }
+            echo "negative control '$label': failed as required -> $out"
+          }
+          grep -v '^  - network$' vocabulary/marketplace.yaml > "$t/removed.yaml"
+          test "$(diff vocabulary/marketplace.yaml "$t/removed.yaml" | grep -c '^<')" = 1
+          expect_fail "(a) category removed from the file" "$t/removed.yaml" PUBLISHING.md \
+            "category: \`network\` is in PUBLISHING.md and missing from the file"
+          sed 's/^  - identity$/  - identity\n  - made-up-category/' vocabulary/marketplace.yaml > "$t/extra.yaml"
+          grep -q made-up-category "$t/extra.yaml"
+          expect_fail "(b) extra category in the file" "$t/extra.yaml" PUBLISHING.md \
+            "category: \`made-up-category\` is in the file and missing from PUBLISHING.md"
+          grep -v '^    | `' PUBLISHING.md > "$t/notable.md"
+          expect_fail "(c) PUBLISHING.md table yields nothing" vocabulary/marketplace.yaml "$t/notable.md" \
+            'category: extracted NOTHING from PUBLISHING.md'
+          sed 's/The values are/The kinds are/g' PUBLISHING.md > "$t/nokind.md"
+          if cmp -s PUBLISHING.md "$t/nokind.md"; then echo "copy is identical"; exit 1; fi
+          expect_fail "(d) rule 17 sentence changed, kind yields nothing" vocabulary/marketplace.yaml "$t/nokind.md" \
+            "kind: extracted NOTHING"
+          grep -v '^  - stable$' vocabulary/marketplace.yaml > "$t/nostable.yaml"
+          test "$(diff vocabulary/marketplace.yaml "$t/nostable.yaml" | grep -c '^<')" = 1
+          expect_fail "(e) maturity stable removed from the file" "$t/nostable.yaml" PUBLISHING.md \
+            "maturity: \`stable\` is in PUBLISHING.md and missing from the file"
