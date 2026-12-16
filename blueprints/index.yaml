@@ -1216,6 +1216,43 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/aodh-0.2.0.tgz
     version: 0.2.0
+  app-with-repo:
+  - annotations:
+      krateo.io/category: environment
+      krateo.io/creates: |-
+        apps/Deployment: A small web workload with CPU and memory requests
+        core/Service: A cluster-internal address for the workload
+        github.krateo.io/Repository: One GitHub repository in the organisation you name
+      krateo.io/images: public.ecr.aws/nginx/nginx-unprivileged@sha256:169b069632fc542f6cee7a4bc7df2c50c27364faa26df14a0fbff44ea2092607
+      krateo.io/kind: outcome
+      krateo.io/maturity: alpha
+      krateo.io/requires-crd: repositories.github.krateo.io
+      krateo.io/source-repo: https://github.com/krateo-blueprints/app-with-repo-blueprint
+      org.opencontainers.image.ref.name: 0.1.2
+      org.opencontainers.image.revision: 17ec4b34043f0f5b575b57773c2ba299b282f718
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/app-with-repo-blueprint
+      org.opencontainers.image.version: 0.1.2
+    apiVersion: v2
+    appVersion: 0.1.2
+    created: "2026-12-16T06:36:10.000879634Z"
+    description: 'A small workload and one GitHub repository, created together: an
+      unprivileged nginx Deployment behind a ClusterIP Service, and a github.krateo.io
+      Repository.'
+    digest: 7036c71d4f931276183888e563b28b25f3223aa5a9100fc6d0a2dc987b385813
+    home: https://github.com/krateo-blueprints/app-with-repo-blueprint
+    icon: https://raw.githubusercontent.com/krateoplatformops/krateo/main/docs/media/logo.svg
+    keywords:
+    - application
+    - github
+    - repository
+    - blueprint
+    name: app-with-repo
+    sources:
+    - https://github.com/krateo-blueprints/app-with-repo-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/app-with-repo-0.1.2/app-with-repo-0.1.2.tgz
+    version: 0.1.2
   aruba-network-environment:
   - annotations:
       krateo.io/source-repo: https://github.com/krateo-blueprints/arubacloud-provider-kog
@@ -101558,4 +101595,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-15T09:37:07.677607046Z"
+generated: "2026-12-16T06:36:10.00039672Z"
