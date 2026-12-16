@@ -58,3 +58,11 @@ jobs:
           grep -v '^    | `' PUBLISHING.md > "$t/notable.md"
           expect_fail "(c) PUBLISHING.md table yields nothing" vocabulary/marketplace.yaml "$t/notable.md" \
             'category: extracted NOTHING from PUBLISHING.md'
+          sed 's/The values are/The kinds are/g' PUBLISHING.md > "$t/nokind.md"
+          ! cmp -s PUBLISHING.md "$t/nokind.md"
+          expect_fail "(d) rule 17 sentence changed, kind yields nothing" vocabulary/marketplace.yaml "$t/nokind.md" \
+            "kind: extracted NOTHING"
+          grep -v '^  - stable$' vocabulary/marketplace.yaml > "$t/nostable.yaml"
+          test "$(diff vocabulary/marketplace.yaml "$t/nostable.yaml" | grep -c '^<')" = 1
+          expect_fail "(e) maturity stable removed from the file" "$t/nostable.yaml" PUBLISHING.md \
+            "maturity: \`stable\` is in PUBLISHING.md and missing from the file"
