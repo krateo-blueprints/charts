@@ -68492,6 +68492,39 @@ entries:
     version: 0.2.0
   keycloak:
   - annotations:
+      krateo.io/category: identity
+      krateo.io/kind: outcome
+      krateo.io/maturity: beta
+      krateoSupportedVersion: '>= 2.5.1'
+      org.opencontainers.image.ref.name: 0.5.4
+      org.opencontainers.image.revision: b30e506a7a429dc49a0043490b0adf3065320d41
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-keycloak-blueprint
+      org.opencontainers.image.version: 0.5.4
+    apiVersion: v2
+    appVersion: "26.0"
+    created: "2026-12-17T08:36:16.561550065Z"
+    description: Krateo blueprint that deploys and manages a Keycloak server via the
+      official Keycloak Operator.
+    digest: ccd6da4b6f684709ee89ed749a4a42fd80651debf921438338dba25999ce9899
+    home: https://www.keycloak.org/operator/installation
+    icon: https://raw.githubusercontent.com/cncf/artwork/master/projects/keycloak/icon/color/keycloak-icon-color.svg
+    keywords:
+    - keycloak
+    - identity
+    - sso
+    - security
+    - authentication
+    maintainers:
+    - name: krateo
+    name: keycloak
+    sources:
+    - https://github.com/krateo-blueprints/krateo-keycloak-blueprint
+    - https://github.com/keycloak/keycloak/tree/main/operator
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/keycloak-0.5.4/keycloak-0.5.4.tgz
+    version: 0.5.4
+  - annotations:
       krateo.io/category: security
       krateo.io/maturity: beta
       krateoSupportedVersion: '>= 2.5.1'
@@ -102953,4 +102986,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-17T00:17:34.103738428Z"
+generated: "2026-12-17T08:36:16.559989818Z"
