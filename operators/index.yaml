@@ -320,6 +320,43 @@ entries:
         the PullRequest RestDefinition's pagination.type offsetLimit, so the install
         fails loudly; upgrade oasgen-provider-crds and oasgen-provider to 1.16.0 before
         this chart.
+      org.opencontainers.image.ref.name: 0.29.0
+      org.opencontainers.image.revision: 891b55d6a5991e6dee35ad3e77cc25d2bff8574b
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/azuredevops-provider-kog
+      org.opencontainers.image.version: 0.29.0
+    apiVersion: v2
+    appVersion: 0.29.0
+    created: "2026-12-19T22:45:50.27617789Z"
+    description: 'Krateo KOG provider (oasgen-provider 1.17.0) exposing Azure DevOps
+      (projects, Git repositories, pipelines, permissions, service connections, variable
+      groups, artifact feeds, teams, groups and users) as azuredevops.krateo.io Kubernetes
+      kinds. Every kind is native: the chart ships only RestDefinitions and trimmed
+      OpenAPI specs, with no controller image and no proxy plugin.'
+    digest: b7b4860c3d4ab3b451e6b64daa0eb76d5928869aeabd1b2090a72fcdcf2df513
+    home: https://github.com/krateo-blueprints/azuredevops-provider-kog
+    keywords:
+    - krateo
+    - kog
+    - oasgen-provider
+    - azure-devops
+    name: azuredevops-provider-kog
+    sources:
+    - https://github.com/krateo-blueprints/azuredevops-provider-kog
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/azuredevops-provider-kog-0.29.0/azuredevops-provider-kog-0.29.0.tgz
+    version: 0.29.0
+  - annotations:
+      krateo.io/requires-oasgen-provider: '>= 1.16.0'
+      krateo.io/requires-oasgen-provider-crd: '>= 1.16.0'
+      krateo.io/requires-oasgen-provider-crd-reason: Below 1.16.0 the API server rejects
+        the PullRequest RestDefinition's pagination.type offsetLimit, so the install
+        fails loudly; upgrade oasgen-provider-crds and oasgen-provider to 1.16.0 before
+        this chart.
+      krateo.io/requires-oasgen-provider-reason: Below 1.16.0 the API server rejects
+        the PullRequest RestDefinition's pagination.type offsetLimit, so the install
+        fails loudly; upgrade oasgen-provider-crds and oasgen-provider to 1.16.0 before
+        this chart.
       org.opencontainers.image.ref.name: 0.28.1
       org.opencontainers.image.revision: c06e0bbb65e638eddf2479f0e4117ec2d8017d34
       org.opencontainers.image.source: https://github.com/krateo-blueprints/azuredevops-provider-kog
@@ -1103,6 +1140,41 @@ entries:
     - https://github.com/krateo-blueprints/charts/releases/download/azuredevops-provider-kog-0.1.0/azuredevops-provider-kog-0.1.0.tgz
     version: 0.1.0
   azuredevops-provider-kog-config:
+  - annotations:
+      krateo.io/requires-oasgen-provider: '>= 1.16.0'
+      krateo.io/requires-oasgen-provider-crd: '>= 1.16.0'
+      krateo.io/requires-oasgen-provider-crd-reason: Below 1.16.0 the API server rejects
+        the PullRequest RestDefinition's pagination.type offsetLimit, so the install
+        fails loudly; upgrade oasgen-provider-crds and oasgen-provider to 1.16.0 before
+        this chart.
+      krateo.io/requires-oasgen-provider-reason: Below 1.16.0 the API server rejects
+        the PullRequest RestDefinition's pagination.type offsetLimit, so the install
+        fails loudly; upgrade oasgen-provider-crds and oasgen-provider to 1.16.0 before
+        this chart.
+      org.opencontainers.image.ref.name: 0.29.0
+      org.opencontainers.image.revision: 891b55d6a5991e6dee35ad3e77cc25d2bff8574b
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/azuredevops-provider-kog
+      org.opencontainers.image.version: 0.29.0
+    apiVersion: v2
+    appVersion: 0.29.0
+    created: "2026-12-19T22:45:50.403308517Z"
+    description: The per-kind <Kind>Configuration objects for azuredevops-provider-kog,
+      all naming one Secret that holds an Azure DevOps PAT. A separate chart because
+      these CRDs exist only after oasgen-provider has processed the azuredevops-provider-kog
+      RestDefinitions. Holds no credential.
+    digest: b58fd3b5f6edd2e25e66de01ecc37e28839710192e0abc50f5d2a3359f0f0324
+    home: https://github.com/krateo-blueprints/azuredevops-provider-kog
+    keywords:
+    - krateo
+    - kog
+    - azure-devops
+    name: azuredevops-provider-kog-config
+    sources:
+    - https://github.com/krateo-blueprints/azuredevops-provider-kog
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/azuredevops-provider-kog-config-0.29.0/azuredevops-provider-kog-config-0.29.0.tgz
+    version: 0.29.0
   - annotations:
       krateo.io/requires-oasgen-provider: '>= 1.16.0'
       krateo.io/requires-oasgen-provider-crd: '>= 1.16.0'
@@ -11750,4 +11822,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/operators/wafv2-chart-1.4.2.tgz
     version: 1.4.2
-generated: "2026-12-19T22:35:41.719294137Z"
+generated: "2026-12-19T22:45:50.402401018Z"
