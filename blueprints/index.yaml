@@ -93365,6 +93365,38 @@ entries:
       krateo.io/render-values: render-values.yaml
       krateo.io/requires-crd: vclusters.composition.krateo.io
       krateoSupportedVersion: '>= 2.5.1'
+      org.opencontainers.image.ref.name: 0.2.148
+      org.opencontainers.image.revision: 6cd84ecd0922daf42eba6864a9713a30664870d0
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-selfservice-blueprint
+      org.opencontainers.image.version: 0.2.148
+    apiVersion: v2
+    created: "2026-12-19T07:10:46.832481757Z"
+    description: Krateo blueprint that provisions an isolated child Krateo in a vcluster
+      virtual cluster with a tenant admin and the OpenStack catalog.
+    digest: f80842f577fc1a82e645f09e84b86674d63b9e3ead0002b4ca76f7b6b29b9fc6
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateoplatformops/krateo/main/docs/media/logo.svg
+    keywords:
+    - selfservice
+    - vcluster
+    - openstack
+    - blueprint
+    name: selfservice-krateo
+    sources:
+    - https://github.com/krateo-blueprints/krateo-selfservice-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/selfservice-krateo-0.2.148/selfservice-krateo-0.2.148.tgz
+    version: 0.2.148
+  - annotations:
+      krateo.io/category: environment
+      krateo.io/display-name: Self-Service Krateo
+      krateo.io/images: ghcr.io/krateo-blueprints/keystone-oidc:2025.1-ubuntu_jammy
+      krateo.io/kind: outcome
+      krateo.io/maturity: alpha
+      krateo.io/render-values: render-values.yaml
+      krateo.io/requires-crd: vclusters.composition.krateo.io
+      krateoSupportedVersion: '>= 2.5.1'
       org.opencontainers.image.ref.name: 0.2.147
       org.opencontainers.image.revision: 4bc644a560b24e6fa81338789af513d921890220
       org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-selfservice-blueprint
@@ -103191,4 +103223,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-19T04:24:31.190124397Z"
+generated: "2026-12-19T07:10:46.829738788Z"
