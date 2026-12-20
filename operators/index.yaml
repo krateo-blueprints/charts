@@ -8902,6 +8902,34 @@ entries:
     version: 0.1.4
   kyverno:
   - annotations:
+      org.opencontainers.image.ref.name: 3.9.6
+      org.opencontainers.image.revision: b34fbcbaacaebeefb71caa4bf9e80cccecc820e6
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/kyverno-blueprint
+      org.opencontainers.image.version: 3.9.6
+    apiVersion: v2
+    created: "2026-12-20T09:03:14.422645947Z"
+    dependencies:
+    - name: kyverno
+      repository: oci://ghcr.io/kyverno/charts
+      version: 3.9.2
+    digest: 1f823ee6a1db6c425555aecaa5312c1b77a4cadbe471af41b5a7fc68897d3f3e
+    home: https://github.com/krateo-blueprints/kyverno-blueprint
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - policy
+    - admission-control
+    - operator
+    maintainers:
+    - name: krateo
+    name: kyverno
+    sources:
+    - https://github.com/krateo-blueprints/kyverno-blueprint
+    - https://github.com/kyverno/kyverno
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/kyverno-3.9.6/kyverno-3.9.6.tgz
+    version: 3.9.6
+  - annotations:
       org.opencontainers.image.ref.name: 3.9.5
       org.opencontainers.image.revision: 2c5468b234012c6f4e6c022ef43b2a1f0061f714
       org.opencontainers.image.source: https://github.com/krateo-blueprints/kyverno-blueprint
@@ -11848,4 +11876,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/operators/wafv2-chart-1.4.2.tgz
     version: 1.4.2
-generated: "2026-12-20T08:05:41.052949474Z"
+generated: "2026-12-20T09:03:14.385179331Z"
