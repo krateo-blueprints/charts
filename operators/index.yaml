@@ -50,6 +50,41 @@ entries:
     version: 1.3.1
   agentgateway:
   - annotations:
+      org.opencontainers.image.ref.name: 0.20.0
+      org.opencontainers.image.revision: d6770eb4cadad8323d762e039988a0d3e64be64a
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/ingress-blueprint
+      org.opencontainers.image.version: 0.20.0
+    apiVersion: v2
+    appVersion: 1.8.1
+    created: "2026-12-21T20:07:45.742493582Z"
+    dependencies:
+    - name: agentgateway-crds
+      repository: oci://ghcr.io/agentgateway/charts
+      version: 1.8.1
+    - name: agentgateway
+      repository: oci://ghcr.io/agentgateway/charts
+      version: 1.8.1
+    description: 'Krateo blueprint for the agentgateway edge: installs the upstream
+      agentgateway controller and renders the platform GatewayClass + Gateway that
+      per-component HTTPRoutes (installer exposure.type=Gateway), external-dns, and
+      cert-manager-issuers'' ACME gatewayRef attach to. Requires the Gateway API CRDs
+      (gateway-api-crds blueprint).'
+    digest: 1ead498b617208691effdf13f5dc25443f5c343b1ebaea21c1b2540fd7355855
+    home: https://krateo.io
+    keywords:
+    - krateo
+    - platformops
+    - gateway
+    - agentgateway
+    name: agentgateway
+    sources:
+    - https://github.com/krateo-blueprints/ingress-blueprint
+    - https://github.com/agentgateway/agentgateway
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/agentgateway-0.20.0/agentgateway-0.20.0.tgz
+    version: 0.20.0
+  - annotations:
       org.opencontainers.image.ref.name: 0.19.0
       org.opencontainers.image.revision: f4dce7c9c916ca78a0e88d559ccd1aeb107d2456
       org.opencontainers.image.source: https://github.com/krateo-blueprints/ingress-blueprint
@@ -2006,6 +2041,36 @@ entries:
     version: 1.9.1
   cert-manager:
   - annotations:
+      org.opencontainers.image.ref.name: 0.20.0
+      org.opencontainers.image.revision: d6770eb4cadad8323d762e039988a0d3e64be64a
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/ingress-blueprint
+      org.opencontainers.image.version: 0.20.0
+    apiVersion: v2
+    appVersion: v1.21.4
+    created: "2026-12-21T20:07:45.932807792Z"
+    dependencies:
+    - name: cert-manager
+      repository: https://charts.jetstack.io
+      version: v1.21.4
+    description: Krateo blueprint that installs upstream cert-manager (operator +
+      CRDs). Ships no Issuers or Certificates of its own — those live in the cert-manager-issuers
+      blueprint, which depends on this one.
+    digest: 632b6d55f485da058833682f73996bfdee79659f75576384c7154f468be2f6eb
+    home: https://krateo.io
+    keywords:
+    - krateo
+    - platformops
+    - tls
+    - cert-manager
+    name: cert-manager
+    sources:
+    - https://github.com/krateo-blueprints/ingress-blueprint
+    - https://github.com/cert-manager/cert-manager
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/cert-manager-0.20.0/cert-manager-0.20.0.tgz
+    version: 0.20.0
+  - annotations:
       org.opencontainers.image.ref.name: 0.19.0
       org.opencontainers.image.revision: f4dce7c9c916ca78a0e88d559ccd1aeb107d2456
       org.opencontainers.image.source: https://github.com/krateo-blueprints/ingress-blueprint
@@ -2126,6 +2191,32 @@ entries:
     - https://github.com/krateo-blueprints/charts/releases/download/cert-manager-0.17.0/cert-manager-0.17.0.tgz
     version: 0.17.0
   cert-manager-issuers:
+  - annotations:
+      org.opencontainers.image.ref.name: 0.20.0
+      org.opencontainers.image.revision: d6770eb4cadad8323d762e039988a0d3e64be64a
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/ingress-blueprint
+      org.opencontainers.image.version: 0.20.0
+    apiVersion: v2
+    appVersion: v1.21.4
+    created: "2026-12-21T20:07:46.120909566Z"
+    description: 'Krateo blueprint for the platform''s cert-manager ClusterIssuers:
+      an internal self-signed CA chain and, optionally, a public ACME issuer solving
+      HTTP-01 through the Gateway API edge. Requires cert-manager to be installed
+      first (the cert-manager blueprint); it deliberately does NOT install it.'
+    digest: eceb3b5d207279fdfa4407d9bd11906535c515da6de4d876a08d1d96fbc74e9f
+    home: https://krateo.io
+    keywords:
+    - krateo
+    - platformops
+    - tls
+    - cert-manager
+    name: cert-manager-issuers
+    sources:
+    - https://github.com/krateo-blueprints/ingress-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/cert-manager-issuers-0.20.0/cert-manager-issuers-0.20.0.tgz
+    version: 0.20.0
   - annotations:
       org.opencontainers.image.ref.name: 0.19.0
       org.opencontainers.image.revision: f4dce7c9c916ca78a0e88d559ccd1aeb107d2456
@@ -6687,6 +6778,36 @@ entries:
     version: 1.3.2
   external-dns:
   - annotations:
+      org.opencontainers.image.ref.name: 0.20.0
+      org.opencontainers.image.revision: d6770eb4cadad8323d762e039988a0d3e64be64a
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/ingress-blueprint
+      org.opencontainers.image.version: 0.20.0
+    apiVersion: v2
+    appVersion: 0.21.1
+    created: "2026-12-21T20:07:46.294974187Z"
+    dependencies:
+    - name: external-dns
+      repository: https://kubernetes-sigs.github.io/external-dns/
+      version: 1.21.1
+    description: Krateo blueprint for ExternalDNS — publishes DNS records for Gateway
+      API and Service/Ingress resources to an external provider. Depends on the upstream
+      chart; exposes only the surface a platform operator should set.
+    digest: d5bcf5aa16bc520dcce758f98af2c47c7284ae3633da1d47ccf790373e700189
+    home: https://krateo.io
+    keywords:
+    - krateo
+    - platformops
+    - dns
+    - ingress
+    name: external-dns
+    sources:
+    - https://github.com/krateo-blueprints/ingress-blueprint
+    - https://github.com/kubernetes-sigs/external-dns
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/external-dns-0.20.0/external-dns-0.20.0.tgz
+    version: 0.20.0
+  - annotations:
       org.opencontainers.image.ref.name: 0.19.0
       org.opencontainers.image.revision: f4dce7c9c916ca78a0e88d559ccd1aeb107d2456
       org.opencontainers.image.source: https://github.com/krateo-blueprints/ingress-blueprint
@@ -6861,6 +6982,35 @@ entries:
     - https://krateo-blueprints.github.io/charts/operators/firehose-chart-0.3.1.tgz
     version: 0.3.1
   gateway-api-crds:
+  - annotations:
+      org.opencontainers.image.ref.name: 0.20.0
+      org.opencontainers.image.revision: d6770eb4cadad8323d762e039988a0d3e64be64a
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/ingress-blueprint
+      org.opencontainers.image.version: 0.20.0
+    apiVersion: v2
+    appVersion: v1.7.1
+    created: "2026-12-21T20:07:46.474115821Z"
+    description: Krateo blueprint shipping the upstream Kubernetes Gateway API standard
+      CRDs (GatewayClass, Gateway, HTTPRoute, GRPCRoute, ReferenceGrant, ListenerSet,
+      TLSRoute, TCPRoute, UDPRoute, BackendTLSPolicy) and the safe-upgrades ValidatingAdmissionPolicy.
+      Shared edge infrastructure that the agentgateway blueprint, the installer's
+      exposure.type=Gateway HTTPRoutes, and cert-manager-issuers' ACME gatewayRef
+      all require. Bundle-version v1.7.1, standard channel.
+    digest: ca87d3e231b2cb4e1bc245f26c811d7574482ed49ce21cd933707a5acddc9080
+    home: https://krateo.io
+    keywords:
+    - krateo
+    - platformops
+    - gateway-api
+    - crds
+    name: gateway-api-crds
+    sources:
+    - https://github.com/krateo-blueprints/ingress-blueprint
+    - https://github.com/kubernetes-sigs/gateway-api
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/gateway-api-crds-0.20.0/gateway-api-crds-0.20.0.tgz
+    version: 0.20.0
   - annotations:
       org.opencontainers.image.ref.name: 0.19.0
       org.opencontainers.image.revision: f4dce7c9c916ca78a0e88d559ccd1aeb107d2456
@@ -8384,6 +8534,32 @@ entries:
     - https://krateo-blueprints.github.io/charts/operators/iam-chart-1.7.2.tgz
     version: 1.7.2
   internal-ca-bundle:
+  - annotations:
+      org.opencontainers.image.ref.name: 0.20.0
+      org.opencontainers.image.revision: d6770eb4cadad8323d762e039988a0d3e64be64a
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/ingress-blueprint
+      org.opencontainers.image.version: 0.20.0
+    apiVersion: v2
+    appVersion: v0.20.0
+    created: "2026-12-21T20:07:46.65185514Z"
+    description: Krateo blueprint distributing the platform's internal CA certificate
+      (from cert-manager-issuers) to the namespaces whose workloads must trust it,
+      as a trust-manager Bundle. Renders only the Bundle. Requires trust-manager to
+      be installed first; it deliberately does NOT install it.
+    digest: 145d885a4482b71b3a4058a5ffbe2fa23b914802cdd8e5be5fbd71cadcf1ae7f
+    home: https://krateo.io
+    keywords:
+    - krateo
+    - platformops
+    - tls
+    - trust-manager
+    name: internal-ca-bundle
+    sources:
+    - https://github.com/krateo-blueprints/ingress-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/internal-ca-bundle-0.20.0/internal-ca-bundle-0.20.0.tgz
+    version: 0.20.0
   - annotations:
       org.opencontainers.image.ref.name: 0.19.0
       org.opencontainers.image.revision: f4dce7c9c916ca78a0e88d559ccd1aeb107d2456
@@ -12450,6 +12626,37 @@ entries:
     version: 1.4.2
   trust-manager:
   - annotations:
+      org.opencontainers.image.ref.name: 0.20.0
+      org.opencontainers.image.revision: d6770eb4cadad8323d762e039988a0d3e64be64a
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/ingress-blueprint
+      org.opencontainers.image.version: 0.20.0
+    apiVersion: v2
+    appVersion: v0.20.0
+    created: "2026-12-21T20:07:46.841028101Z"
+    dependencies:
+    - name: trust-manager
+      repository: https://charts.jetstack.io
+      version: v0.20.0
+    description: 'Krateo blueprint that installs upstream trust-manager (operator,
+      Bundle CRD and its admission webhook). Ships no Bundle of its own: internal-ca-bundle
+      renders the platform''s Bundle once trust-manager''s API is served.'
+    digest: 637b92368d83f9ae7e71046799c82f822e058f835b8ac726f2fed3be2f703fa2
+    home: https://krateo.io
+    keywords:
+    - krateo
+    - platformops
+    - tls
+    - trust-manager
+    - cert-manager
+    name: trust-manager
+    sources:
+    - https://github.com/krateo-blueprints/ingress-blueprint
+    - https://github.com/cert-manager/trust-manager
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/trust-manager-0.20.0/trust-manager-0.20.0.tgz
+    version: 0.20.0
+  - annotations:
       org.opencontainers.image.ref.name: 0.19.0
       org.opencontainers.image.revision: f4dce7c9c916ca78a0e88d559ccd1aeb107d2456
       org.opencontainers.image.source: https://github.com/krateo-blueprints/ingress-blueprint
@@ -12597,4 +12804,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/operators/wafv2-chart-1.4.2.tgz
     version: 1.4.2
-generated: "2026-12-21T20:06:04.662563011Z"
+generated: "2026-12-21T20:07:46.838538194Z"
