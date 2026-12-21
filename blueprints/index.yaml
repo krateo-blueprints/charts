@@ -37365,7 +37365,7 @@ entries:
       org.opencontainers.image.version: 0.3.16
     apiVersion: v2
     appVersion: "1.0"
-    created: "2026-12-21T19:23:44.201577891Z"
+    created: "2026-12-21T21:10:44.630818611Z"
     description: Register, inspect, provision and release a physical server through
       OpenStack Ironic, as one Kubernetes resource. Declare the host's BMC, its NICs
       and the OS image to deploy; the composition drives Ironic's state machine from
@@ -73796,7 +73796,7 @@ entries:
       org.opencontainers.image.version: 0.3.17
     apiVersion: v2
     appVersion: "1.0"
-    created: "2026-12-21T19:23:45.011313723Z"
+    created: "2026-12-21T21:10:45.25451693Z"
     description: Turn a set of physical servers into a working Kubernetes cluster.
       Declare the control plane and worker blades and the OS image; the composition
       provisions each machine through OpenStack Ironic, bootstraps the cluster with
@@ -105596,4 +105596,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-21T20:05:10.615422564Z"
+generated: "2026-12-21T21:10:45.252353906Z"
