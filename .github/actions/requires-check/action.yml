@@ -1,0 +1,42 @@
+name: requires-check
+description: >-
+  The krateo.io/requires-* check (PUBLISHING.md rule 21) as one definition: refuses a value that cannot be valid for
+  its form, warns about a near miss of a reserved word, refuses requires-target, and validates nothing else. The
+  release preflight runs it before packaging and a repository can run the same step in a pull request, so the
+  grammar is never implemented twice.
+
+# A caller pins it by full commit SHA with its version comment (PUBLISHING.md rule 9), as for a reusable workflow:
+#
+#   - uses: krateo-blueprints/charts/.github/actions/requires-check@<40-hex sha> # X.Y.Z
+#     with:
+#       path: helm            # optional; the directory searched for Chart.yaml files (default: the repository root)
+#
+# It finds charts the way release-oci does (a Chart.yaml that is not a vendored subchart, pruning examples, fixtures,
+# tests and docs), prints each chart it read and how many annotations, and fails when it finds no chart at all.
+# Needs python3 and network access to install PyYAML on the runner (a pinned version, in a venv).
+
+inputs:
+  path:
+    description: Directory searched for Chart.yaml files, relative to the working directory.
+    required: false
+    default: "."
+  warnings-fail:
+    description: "'true' makes a warning (a near miss of a reserved word) fail the step too. The default is that it does not."
+    required: false
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: Check krateo.io/requires-*
+      shell: bash
+      env:
+        CHECK_PATH: ${{ inputs.path }}
+        WARNINGS_FAIL: ${{ inputs.warnings-fail }}
+      run: |
+        set -euo pipefail
+        venv="$(mktemp -d)"
+        python3 -m venv "${venv}"
+        "${venv}/bin/pip" install --quiet "pyyaml==6.0.2"
+        if [ "${WARNINGS_FAIL}" = "true" ]; then export REQUIRES_WARNINGS_FAIL=1; fi
+        "${venv}/bin/python" "${GITHUB_ACTION_PATH}/check.py" "${CHECK_PATH}"

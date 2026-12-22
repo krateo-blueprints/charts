@@ -1,0 +1,5 @@
+apiVersion: v2
+name: crd-uppercase
+version: 0.0.0
+annotations:
+  krateo.io/requires-crd: "VClusters.composition.krateo.io"
