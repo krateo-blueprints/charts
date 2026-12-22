@@ -1283,6 +1283,42 @@ entries:
         apps/Deployment: A small web workload with CPU and memory requests
         core/Service: A cluster-internal address for the workload
         github.krateo.io/Repository: One GitHub repository in the organisation you name
+      krateo.io/images: public.ecr.aws/nginx/nginx-unprivileged@sha256:2f4941bde3c236817a85477f838e0a327cca4f221a20d01bcd49d5b34153636f
+      krateo.io/kind: outcome
+      krateo.io/maturity: alpha
+      krateo.io/requires-crd: repositories.github.krateo.io
+      krateo.io/source-repo: https://github.com/krateo-blueprints/app-with-repo-blueprint
+      org.opencontainers.image.ref.name: 0.1.4
+      org.opencontainers.image.revision: 77e04d1677e35f3b79a67d21ea1d535a75c006b4
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/app-with-repo-blueprint
+      org.opencontainers.image.version: 0.1.4
+    apiVersion: v2
+    appVersion: 0.1.4
+    created: "2026-12-22T11:42:53.995925688Z"
+    description: 'A small workload and one GitHub repository, created together: an
+      unprivileged nginx Deployment behind a ClusterIP Service, and a github.krateo.io
+      Repository.'
+    digest: a52b7ba25447c397545d5468a9e3efc76b63e45950ce9ddeb3bcc4d941e2a8ba
+    home: https://github.com/krateo-blueprints/app-with-repo-blueprint
+    icon: https://raw.githubusercontent.com/krateoplatformops/krateo/main/docs/media/logo.svg
+    keywords:
+    - application
+    - github
+    - repository
+    - blueprint
+    name: app-with-repo
+    sources:
+    - https://github.com/krateo-blueprints/app-with-repo-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/app-with-repo-0.1.4/app-with-repo-0.1.4.tgz
+    version: 0.1.4
+  - annotations:
+      krateo.io/category: environment
+      krateo.io/creates: |-
+        apps/Deployment: A small web workload with CPU and memory requests
+        core/Service: A cluster-internal address for the workload
+        github.krateo.io/Repository: One GitHub repository in the organisation you name
       krateo.io/images: public.ecr.aws/nginx/nginx-unprivileged@sha256:169b069632fc542f6cee7a4bc7df2c50c27364faa26df14a0fbff44ea2092607
       krateo.io/kind: outcome
       krateo.io/maturity: alpha
@@ -105920,4 +105956,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-22T08:19:39.422891137Z"
+generated: "2026-12-22T11:42:53.995340555Z"
