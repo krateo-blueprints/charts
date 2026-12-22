@@ -807,8 +807,11 @@ No release reported any of this.
     so in a form the portal can check, so a person finds out before installing and not from a
     failed Composition. The forms are:
     - **`krateo.io/requires-<name>: '<range>'`**: a Helm chart is installed at a version in the range,
-      for example `krateo.io/requires-oasgen-provider-crd: '>= 1.11.0, < 2.0.0'`. This is the form in
-      use today. How the portal finds it:
+      for example `krateo.io/requires-cert-manager: '>= 1.14.0, < 2.0.0'` (cert-manager's controller
+      Deployment carries `app.kubernetes.io/name: cert-manager` and `helm.sh/chart: cert-manager-v1.14.5`;
+      read from its chart's templates). This is the form in use today. A key that ends in `-crd`
+      (`requires-oasgen-provider-crd`) is the version of a CRD pack, not a component: the portal lists it as
+      declared and does not check it. How the portal finds a component:
       - **Any Helm chart, Krateo's or not.** `<name>` is the value of the label
         `app.kubernetes.io/name` on a Deployment of the chart, which is not always the chart's own
         name. Write the name the Deployment carries.
@@ -837,7 +840,7 @@ No release reported any of this.
       first checker for one ships; a key is not added to this vocabulary without its checker.
     - **`krateo.io/requires-<x>-reason: <one plain sentence>`**, for every form above
       (`requires-crd-reason`, `requires-namespace-reason`, `requires-provider-reason`,
-      `requires-<chart-name>-reason`): why the blueprint needs it, shown beside the requirement.
+      `requires-<name>-reason`): why the blueprint needs it, shown beside the requirement.
       Give one when the need is not obvious.
     - **Reserved words.** `krateo.io/requires-crd`, `requires-namespace`, `requires-provider` and
       `requires-target` are the reserved forms (`requires-target` is reserved and unused, see below).
@@ -856,7 +859,7 @@ No release reported any of this.
 
       | Requirement | Answers |
       |---|---|
-      | `requires-<chart-name>` | **met** (a Deployment runs a version in the range); **not met** (found, no version satisfies it; the versions found are listed); **not found here** (no Deployment the person may read carries the name); **could not be read** (the list failed and nothing was found); **range not understood**. |
+      | `requires-<name>` | **met** (a Deployment runs a version in the range); **not met** (found, no version satisfies it; the versions found are listed); **not found here** (no Deployment the person may read carries the name); **could not be read** (the list failed and nothing was found); **range not understood**. |
       | `requires-crd` | **found and Established**, or **not found here**, which means the CRD is absent, not Established, or not readable by this person: the page cannot tell these apart today. |
       | `requires-namespace` | **found**; **not found here**, only when the person may read that namespace and it is absent; **can not be checked with your access**, when the person may not read it. |
       | `requires-provider` | **N ready** (at least one object is Ready); **found, none Ready**; **not found here** (no API server serves the kind, or reading the API group itself failed: as the portal does today, to be checked again against the final portal version); **can not be checked with your access** (the kind is served but the person's list of it was refused or failed, or the first page held no Ready object and there are more). |
@@ -874,7 +877,7 @@ No release reported any of this.
     - **Publish validates the value, not the key.** It refuses a value that cannot be valid for its
       form: a `requires-crd` or `requires-provider` element that is not `<plural>.<group>`, a
       `requires-namespace` element that is not a lowercase DNS label, an empty element (a stray or
-      trailing comma), and a value that is not a string. For a chart-name requirement it refuses
+      trailing comma), and a value that is not a string. For a `requires-<name>` requirement it refuses
       only a value that cannot be a version range under any reading, that is, one with no numeric
       version component (for example `pods.v1` under `krateo.io/requires-crds`). It does not
       validate the full range grammar: Helm's Masterminds constraints admit `>=1.2.3 <2.0.0`,
