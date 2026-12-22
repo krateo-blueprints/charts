@@ -849,7 +849,7 @@ No release reported any of this.
       has not been shown to work.
     - **A CRD pack's version, `krateo.io/requires-<name>-crd: '<range>'`,** is read against the version the
       pack's CRDs carry (rule 25). The key is a `requires-<name>` key whose `-crd` ending says the range is that of
-      a pack. A key ending in `-crds` is a near miss: publish warns and names the key it likely meant. A pack range
+      the definitions of the component `<name>` (the same `<name>` as in `provides-component`). A key ending in `-crds` is a near miss: publish warns and names the key it likely meant. A pack range
       the portal would not read (comparisons separated by commas, each an operator then a version) is warned too.
 
 22. **Certification has two levels in the catalog and a third that belongs to an installation.**
@@ -1047,7 +1047,7 @@ No release reported any of this.
     - **`krateo.io/kind: operator` and `krateo.io/kind: definitions`.** Two new values of rule 17, and in
       `vocabulary/marketplace.yaml`. They route nothing (rule 17). **Rule 25 applies to a chart that says so
       with its kind and to no other.** A chart with another kind, or with none, gets nothing from this rule, not
-      even a warning, however many CRDs or Deployments it renders: the check runs in every repository's release,
+      even a warning, however many CRDs or Deployments it renders: the check runs in every repository that has copied it,
       and a chart of CRDs that predates this rule must pass it unchanged.
     - **`krateo.io/provides-component: <name>[,<name>]`**: the components the operator makes available. Each
       `<name>` is the value of the label `app.kubernetes.io/name` on one of the operator's Deployments, and it
@@ -1061,8 +1061,11 @@ No release reported any of this.
     - **`krateo.io/definitions-chart: <chart name>`**: the pack of CRDs (a chart of kind `definitions`) the operator's blueprints need, as a
       chart name in the index of this repository (rule 1). One name. The check refuses a value that cannot
       be a chart name; that the chart exists in the index is read by the portal, which shows "unknown" otherwise.
-    - **`krateo.io/requires-<name>-crd: '<range>'`**: the range of the pack's version the blueprint needs, where
-      `<name>` is the chart name of the pack. The portal holds it to the value in the next point.
+    - **`krateo.io/requires-<name>-crd: '<range>'`**: the range of the version of the definitions that component needs. `<name>` is
+      the COMPONENT, the same name as in `provides-component` and in `requires-<name>` (for a component `ec2-chart`,
+      `requires-ec2-chart-crd`), not the name of a chart. Which chart holds the definitions is said only by
+      `definitions-chart`. The operator carries the key (which definitions it needs); a blueprint may carry it too.
+      The portal holds it to the value in the next point.
     - **`krateo.io/definitions-version` on every CRD of a `definitions` chart.** The render of a chart of kind
       `definitions` holds at least one CustomResourceDefinition and no Deployment, StatefulSet or DaemonSet; a chart
       that runs a controller is an `operator`, and the operator names its pack with `definitions-chart`. Every CRD
