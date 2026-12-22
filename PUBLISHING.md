@@ -829,7 +829,11 @@ No release reported any of this.
     - **Reserved words.** `krateo.io/requires-crd`, `requires-namespace`, `requires-provider` and
       `requires-target` are the reserved forms (`requires-target` is reserved and unused, see below).
       Every other `krateo.io/requires-<x>` key names a chart `<x>`. That form is open, so a key can
-      never be "unknown": a chart could legitimately be named `crds` or `targets`. The price of the
+      never be "unknown", and publish only warns about a near miss, because a chart named `crds` or
+      `targets` may exist. But the portal reads `requires-crds`, `requires-namespaces`,
+      `requires-providers` and the other plurals as a near miss ("not understood, did you mean ..."),
+      so a requirement on a chart with such a name would never be checked: do not name a chart `crds`,
+      `namespaces`, `providers` or `targets`. The price of the
       reserved words is that a chart called `crd`, `namespace`, `provider` or `target`, and a chart
       whose name ends in `-reason`, can't be named in a requirement: its key would be read as the
       reserved form or as a reason. Name such a chart differently before another chart depends on it.
