@@ -788,7 +788,9 @@ No release reported any of this.
       duplicate or unsorted line, and an empty render (a check that found nothing must not read as a
       match). The common template is `templates/check_creates.py`: copy it to `hack/` of the chart's
       repository (`check_creates.py CHART_YAML RENDER_YAML`, with `--self-test` run first). Its own
-      test is the workflow test-creates.
+      test is the workflow test-creates. Beside it, `templates/check_marketplace.py CHART_YAML
+      vocabulary/marketplace.yaml` holds `krateo.io/kind`, category, maturity and `runs-on` to the vocabulary
+      (rules 17, 18, 19 and 24); a repository fetches the vocabulary at a pinned commit, never from a branch.
     - **The render the check holds it to:** the render with every input set, counted over the objects
       the chart can make: a chart whose defaults render nothing (a required value, a switch off) is
       checked on a fixture that names every optional input, and a chart with several worlds counts the

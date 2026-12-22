@@ -1,19 +1,19 @@
 name: test-creates
 
-# templates/check_creates.py is the common checker for PUBLISHING.md rule 20 that chart repositories copy. Its self-test
+# templates/check_creates.py (rule 20) and templates/check_marketplace.py (rules 17, 18, 19, 24) are the common checkers that chart repositories copy. Its self-test
 # plants each fault (malformed, duplicate, unsorted, declared-not-rendered, rendered-not-declared, wrong count, empty
 # render) and must see each fail; the good case must pass.
 
 on:
   pull_request:
     paths:
-      - templates/check_creates.py
+      - templates/*.py
       - .github/workflows/test-creates.yaml
   push:
     branches:
       - main
     paths:
-      - templates/check_creates.py
+      - templates/*.py
       - .github/workflows/test-creates.yaml
 
 permissions:
@@ -32,3 +32,9 @@ jobs:
           set -euo pipefail
           python3 -m pip install --quiet pyyaml
           python3 -I templates/check_creates.py --self-test
+          python3 -I templates/check_marketplace.py --self-test
+          # the marketplace checker against this repository's own vocabulary: a good chart passes, the old values fail
+          printf 'annotations:\n  krateo.io/kind: outcome\n  krateo.io/category: environment\n  krateo.io/maturity: alpha\n  krateo.io/runs-on: any-cluster\n' > /tmp/good.yaml
+          python3 -I templates/check_marketplace.py /tmp/good.yaml vocabulary/marketplace.yaml
+          printf 'annotations:\n  krateo.io/kind: blueprint\n  krateo.io/category: security\n' > /tmp/bad.yaml
+          if python3 -I templates/check_marketplace.py /tmp/bad.yaml vocabulary/marketplace.yaml; then echo '::error::the old values passed'; exit 1; fi
