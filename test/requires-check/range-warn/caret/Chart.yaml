@@ -1,0 +1,5 @@
+apiVersion: v2
+name: caret
+version: 0.0.0
+annotations:
+  krateo.io/requires-example-pack-crd: "^1.2"

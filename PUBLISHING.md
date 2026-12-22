@@ -689,7 +689,7 @@ No release reported any of this.
     - **One axis, no second marker:** the mark is a VALUE of `krateo.io/kind`, not a new key.
       `kind` already answers "what sort of thing is this" and already routes index channels, so a
       separate `krateo.io/outcome: "true"` would be a second answer to the same question that could
-      disagree with the first. The values are `page-set` (rule 2) and `outcome`. A chart without
+      disagree with the first. The values are `page-set` (rule 2), `outcome`, `operator` and `definitions` (rule 25). A chart without
       the annotation is a blueprint that is not listed. The values are also in
       `vocabulary/marketplace.yaml`: a value is added here and to that file in the same change, and
       test/vocabulary/run.py enforces it.
@@ -699,6 +699,10 @@ No release reported any of this.
       which key. `krateo.io/creates` (rule 20) is authored in the count form and held to the render by the
       repository's own check. An outcome whose `creates` is absent (unknown) is still listed, and the
       portal shows "unknown", never zero and never "creates nothing".
+    - **`operator` and `definitions` route nothing.** `operator` marks a chart that installs a controller and is
+      what the Marketplace's Operators list reads; `definitions` marks a pack of CRDs and is not listed next
+      to it (rule 25). The channel stays derived: a chart with no CompositionDefinition goes to `operators`
+      whatever its `kind` says, so the annotation can never send a chart somewhere the derivation would not.
     - **Channel routing is explicit.** An outcome is still a blueprint for channel purposes: it has
       a CompositionDefinition and `values.schema.json`, so it goes to `blueprints` (rule 2). The
       derivation's order becomes: no CompositionDefinition, `operators`; `page-set`, `pages`;
@@ -843,6 +847,10 @@ No release reported any of this.
       where the requirement is met, one where it is unmet, and one where it can't be checked, and
       requires three different answers. A checker that cannot be made to fail is a checker that
       has not been shown to work.
+    - **A CRD pack's version, `krateo.io/requires-<name>-crd: '<range>'`,** is read against the version the
+      pack's CRDs carry (rule 25). The key is a `requires-<name>` key whose `-crd` ending says the range is that of
+      the definitions of the component `<name>` (the same `<name>` as in `provides-component`). A key ending in `-crds` is a near miss: publish warns and names the key it likely meant. A pack range
+      the portal would not read (comparisons separated by commas, each an operator then a version) is warned too.
 
 22. **Certification has two levels in the catalog and a third that belongs to an installation.**
     Nothing about certification lives in `Chart.yaml`, and release-oci stamps nothing for it. The
@@ -1004,6 +1012,8 @@ No release reported any of this.
     A value is added to this table and to `vocabulary/marketplace.yaml` in the same change; the test
     in test/vocabulary/run.py enforces it.
 
+    This table is also the list of ids of `krateo.io/manages` (rule 25): one table, not copied.
+
     - **Who and where:** the author, in the chart's `Chart.yaml` annotations, as
       `krateo.io/runs-on: "<id>[,<id>...]"`. Nobody stamps it and nothing derives it: the author
       knows where the result runs, and a render cannot tell.
@@ -1024,6 +1034,56 @@ No release reported any of this.
     - **How it reaches the Marketplace:** like the other annotations (rule 17), through the
       catalog snapshot rebuilt on every release. A chart published before this rule has none and
       gets it with its next release; index entries are never edited.
+
+25. **An operator says what it is, what it provides and what it manages: `krateo.io/kind: operator`.** The
+    Marketplace has an Operators list next to the outcomes. An operator is a chart that installs a controller. The
+    pack of definitions (CRDs) its blueprints write is another chart, of its own kind, `definitions`; it is not an
+    operator and is not listed with them. The annotations below let the portal show what
+    an operator provides, what it manages and whether a blueprint's requirement is met by it. Everything here
+    informs; nothing blocks an installation. The check is `templates/check_marketplace.py` (rules 17 to 19, 24
+    and this one), with the rendered chart as a third argument, and the requires keys are held by the
+    requires-check (rule 21). The fixtures, right and wrong, are in `test/operators/` and are built for anyone
+    reading the annotations.
+    - **`krateo.io/kind: operator` and `krateo.io/kind: definitions`.** Two new values of rule 17, and in
+      `vocabulary/marketplace.yaml`. They route nothing (rule 17). **Rule 25 applies to a chart that says so
+      with its kind and to no other.** A chart with another kind, or with none, gets nothing from this rule, not
+      even a warning, however many CRDs or Deployments it renders: the check runs in every repository that has copied it,
+      and a chart of CRDs that predates this rule must pass it unchanged.
+    - **`krateo.io/provides-component: <name>[,<name>]`**: the components the operator makes available. Each
+      `<name>` is the value of the label `app.kubernetes.io/name` on one of the operator's Deployments, and it
+      is the `<name>` of `krateo.io/requires-<name>` (rule 21) in a blueprint. Names are separated by commas, no
+      spaces, each at most once. The check compares each name with the render's Deployment labels and refuses a
+      name no Deployment carries; a chart with no name declared is warned, because no blueprint can then be
+      told that this operator meets its requirement. 
+    - **`krateo.io/manages: <id>[,<id>]`**: where the operator's work lands, in the ids of rule 24 (one table,
+      not a copy). An unknown id is refused at publishing for `kind: operator`, and the message names it; an
+      id twice is refused; a missing key is warned.
+    - **`krateo.io/definitions-chart: <chart name>`**: the pack of CRDs (a chart of kind `definitions`) the operator's blueprints need, as a
+      chart name in the index of this repository (rule 1). One name. The check refuses a value that cannot
+      be a chart name; that the chart exists in the index is read by the portal, which shows "unknown" otherwise.
+    - **`krateo.io/requires-<name>-crd: '<range>'`**: the range of the version of the definitions that component needs. `<name>` is
+      the COMPONENT, the same name as in `provides-component` and in `requires-<name>` (for a component `ec2-chart`,
+      `requires-ec2-chart-crd`), not the name of a chart. Which chart holds the definitions is said only by
+      `definitions-chart`. The operator carries the key (which definitions it needs); a blueprint may carry it too.
+      The portal holds it to the value in the next point.
+    - **`krateo.io/definitions-version` on every CRD of a `definitions` chart.** The render of a chart of kind
+      `definitions` holds at least one CustomResourceDefinition and no Deployment, StatefulSet or DaemonSet; a chart
+      that runs a controller is an `operator`, and the operator names its pack with `definitions-chart`. Every CRD
+      in the render (the `crds/` directory included) carries the annotation `krateo.io/definitions-version`, whose
+      value is the chart's `appVersion` as `major.minor.patch`, without a `v`. A `definitions` chart whose render
+      has no CRD or has a workload, whose `appVersion` is not of that form, a CRD with no annotation and a CRD with
+      another version are refused. The portal reads the annotation from the CRDs on the cluster; when versions
+      differ the lowest counts, and when none carries it the answer is "version unknown".
+    - **`krateo.io/setup: <one sentence>`**: what a person does before the first blueprint of the operator, as
+      plain text: at most 200 characters, one line, no Markdown (no backtick, asterisk, link, heading, list
+      start or angle bracket). The portal shows it as written. It is refused when longer, on several
+      lines, or when it holds Markdown.
+    - **What the check does not do.** It does not read the cluster, and it does not check that
+      `definitions-chart` is in the index or that a pack satisfies the range of a `requires-<name>-crd`: that
+      is what the portal answers when a person looks. A chart that carries none of these keys is still
+      published and installable, and the portal shows its fields as unknown.
+    - **The render the check holds it to** is `helm template --include-crds` with the chart's defaults, or with
+      a fixture that names every input when the defaults render nothing (rule 20).
 
 ## Scope
 
