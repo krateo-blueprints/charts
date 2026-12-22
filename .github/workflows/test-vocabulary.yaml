@@ -32,7 +32,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: The file equals PUBLISHING.md rules 17 to 19 and 24 and 24
+      - name: The file equals PUBLISHING.md rules 17 to 19 and 24
         run: python3 -I test/vocabulary/run.py vocabulary/marketplace.yaml PUBLISHING.md
       - name: Negative controls, each must fail
         run: |

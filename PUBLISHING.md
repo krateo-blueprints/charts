@@ -731,7 +731,7 @@ No release reported any of this.
     in test/vocabulary/run.py enforces it.
 
     - **Closed:** an outcome whose `category` is not one of these is refused. A new value is added
-      here first, in a change acmp reviews, and then used, so two publishers never invent two
+      here first, in a reviewed change, and then used, so two publishers never invent two
       spellings of one need. `environment` is for a blueprint that creates a set; it does not
       replace the specific value when one thing is created.
     - **What is in use today** (measured 2026-12-14 on the latest version of each of the 819 charts
@@ -1017,8 +1017,8 @@ No release reported any of this.
       annotation is not "any-cluster": it is unknown, and the Marketplace says nothing about where it
       runs. It may be combined with others only when both are true.
     - **Unknown value:** an outcome whose `runs-on` has a value outside the table is refused at
-      publishing, and the message names the value. A new value is added here first, in a change acmp
-      reviews, and then used, so two publishers never invent two spellings of one place.
+      publishing, and the message names the value. A new value is added here first, in a reviewed
+      change, and then used, so two publishers never invent two spellings of one place.
     - **Missing:** an outcome without `krateo.io/runs-on` publishes with a warning that names the key;
       the Marketplace lists it without the filter value. The check in the release pipeline's preflight is
       owned by its maintainer, not here; this repository owns the vocabulary and the rule.
