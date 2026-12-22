@@ -731,7 +731,7 @@ No release reported any of this.
     in test/vocabulary/run.py enforces it.
 
     - **Closed:** an outcome whose `category` is not one of these is refused. A new value is added
-      here first, in a change acmp reviews, and then used, so two publishers never invent two
+      here first, in a reviewed change, and then used, so two publishers never invent two
       spellings of one need. `environment` is for a blueprint that creates a set; it does not
       replace the specific value when one thing is created.
     - **What is in use today** (measured 2026-12-14 on the latest version of each of the 819 charts
@@ -987,6 +987,46 @@ No release reported any of this.
       requires each to fail on its own file and to name the item. The two warnings are shown to
       fire on a planted file and to stay silent on a clean one. A checker that cannot be made to
       fail has not been shown to work.
+
+24. **`krateo.io/runs-on` says where the RESULT of an outcome runs, and the author sets it.** The
+    Marketplace has a filter "Where" that shows where what a blueprint creates lives. It is not
+    where the chart is delivered from: every chart comes from the same registry, and a blueprint
+    that creates a machine on OpenStack is `openstack` whatever cluster installs it.
+    The values are:
+
+    | Value | The result runs |
+    |---|---|
+    | `google-cloud` | on Google Cloud |
+    | `aws` | on Amazon Web Services |
+    | `azure` | on Microsoft Azure |
+    | `ovhcloud` | on OVHcloud |
+    | `openstack` | on an OpenStack cloud |
+    | `github` | on GitHub (repositories, workflows, organisations) |
+    | `any-cluster` | on any Kubernetes cluster, whoever provides it |
+
+    A value is added to this table and to `vocabulary/marketplace.yaml` in the same change; the test
+    in test/vocabulary/run.py enforces it.
+
+    - **Who and where:** the author, in the chart's `Chart.yaml` annotations, as
+      `krateo.io/runs-on: "<id>[,<id>...]"`. Nobody stamps it and nothing derives it: the author
+      knows where the result runs, and a render cannot tell.
+    - **Format:** ids exactly as in the table, separated by commas, no spaces, each at most once.
+      Several are allowed (a blueprint that builds the same thing on two providers lists both).
+    - **`any-cluster` is a value of its own, not the default.** It means the result is ordinary
+      Kubernetes objects that run on whichever cluster they are installed to. A chart without the
+      annotation is not "any-cluster": it is unknown, and the Marketplace says nothing about where it
+      runs. It may be combined with others only when both are true.
+    - **Unknown value:** an outcome whose `runs-on` has a value outside the table is refused at
+      publishing, and the message names the value. A new value is added here first, in a reviewed
+      change, and then used, so two publishers never invent two spellings of one place.
+    - **Missing:** an outcome without `krateo.io/runs-on` publishes with a warning that names the key;
+      the Marketplace lists it without the filter value. The check in the release pipeline's preflight is
+      owned by its maintainer, not here; this repository owns the vocabulary and the rule.
+    - **Names and icons belong to the portal.** The ids are stable keys; their display names, their
+      translations and their icons are the portal's, and are not repeated here.
+    - **How it reaches the Marketplace:** like the other annotations (rule 17), through the
+      catalog snapshot rebuilt on every release. A chart published before this rule has none and
+      gets it with its next release; index entries are never edited.
 
 ## Scope
 

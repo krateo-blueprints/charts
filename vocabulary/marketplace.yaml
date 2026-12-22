@@ -1,6 +1,7 @@
 # The closed vocabulary of the Marketplace annotations on an outcome chart, in a form a program can read.
 #
-# Source: PUBLISHING.md rules 17 (krateo.io/kind), 18 (krateo.io/category) and 19 (krateo.io/maturity). The text
+# Source: PUBLISHING.md rules 17 (krateo.io/kind), 18 (krateo.io/category), 19 (krateo.io/maturity) and 24
+# (krateo.io/runs-on, the list `runsOn`). The text
 # there is the human source; this file is its machine-readable copy. A value is added to PUBLISHING.md and to
 # this file in the same change, and test/vocabulary/run.py (workflow test-vocabulary) fails if the two differ.
 #
@@ -20,3 +21,11 @@ maturity:
   - alpha
   - beta
   - stable
+runsOn:
+  - google-cloud
+  - aws
+  - azure
+  - ovhcloud
+  - openstack
+  - github
+  - any-cluster
