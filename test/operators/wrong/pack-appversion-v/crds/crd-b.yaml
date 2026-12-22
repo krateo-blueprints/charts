@@ -3,7 +3,7 @@ kind: CustomResourceDefinition
 metadata:
   name: gadgets.example.invalid
   annotations:
-    krateo.io/definitions-version: {{ .Chart.AppVersion | quote }}
+    krateo.io/definitions-version: "1.4.2"
 spec:
   group: example.invalid
   names:

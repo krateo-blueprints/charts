@@ -182,7 +182,11 @@ if __name__ == "__main__":
         sys.exit(__doc__)
     chart = yaml.safe_load(open(sys.argv[1]))
     render = open(sys.argv[3]).read() if len(sys.argv) == 4 else None
-    errs, warns = check(chart, yaml.safe_load(open(sys.argv[2])), render)
+    try:
+        errs, warns = check(chart, yaml.safe_load(open(sys.argv[2])), render)
+    except yaml.YAMLError as e:  # an unreadable render is a failure, never a pass
+        print("::error::the render cannot be read as YAML: " + str(e).splitlines()[0])
+        sys.exit(1)
     for w in warns:
         print("::warning::" + w)
     for e in errs:

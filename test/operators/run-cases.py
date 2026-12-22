@@ -99,7 +99,8 @@ def main():
         print("== wrong/")
         for c in sorted(WRONG):
             code, out = run(SCRIPT, "wrong", c, tmp)
-            expect("wrong/%s refused with its own message" % c, code == 1 and WRONG[c] in out, out.strip()[:400])
+            expect("wrong/%s refused with its own message" % c, code == 1 and WRONG[c] in out and "Traceback" not in out,
+                   out.strip()[-600:])
         print("== mutants: each rule disabled must change the answer")
         src = open(SCRIPT).read()
         mutants = [
