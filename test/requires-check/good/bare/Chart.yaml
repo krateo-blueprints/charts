@@ -1,0 +1,11 @@
+apiVersion: v2
+name: bare
+version: 0.0.0
+# The comma-separated lists as the charts write them (a space after the comma is the common spelling), and the
+# two forms the portal learns after 1.8.313.
+annotations:
+  krateo.io/requires-crd: "externalsecrets.external-secrets.io, secretstores.external-secrets.io,passwords.generators.external-secrets.io"
+  krateo.io/requires-namespace: "krateo-system, cert-manager"
+  krateo.io/requires-namespace-reason: "The blueprint writes its Secret there."
+  krateo.io/requires-provider: "providers.openstack.krateo.io,configurations.github.krateo.io"
+  krateo.io/requires-provider-reason: "The provider's configuration object must be Ready."
