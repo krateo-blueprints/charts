@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""vocabulary/marketplace.yaml must equal the values PUBLISHING.md rules 17 to 19 define, in both directions.
+"""vocabulary/marketplace.yaml must equal the values PUBLISHING.md rules 17 to 19 and 24 define, in both directions.
 
 usage: run.py VOCABULARY_YAML PUBLISHING_MD
 Exit 0 when equal; exit 1 with one line per difference; exit 1 when a key extracts nothing from either side.
@@ -8,11 +8,12 @@ Extraction from PUBLISHING.md (each is scoped to its own numbered rule, so a bac
   category  the first cell of every table row `| `value` | ... |` inside rule 18
   maturity  the backticked words of rule 19's heading, "`krateo.io/maturity` is `a`, `b` or `c`, unchanged."
   kind      the backticked words of the sentence "The values are `a` (rule 2) and `b`." inside rule 17
+  runsOn    the first cell of every table row `| `value` | ... |` inside rule 24
 """
 import re
 import sys
 
-KEYS = ("kind", "category", "maturity")
+KEYS = ("kind", "category", "maturity", "runsOn")
 
 
 def rule(md, n):
@@ -27,9 +28,10 @@ def ticks(s):
 
 
 def from_publishing(md):
-    r17, r18, r19 = rule(md, 17), rule(md, 18), rule(md, 19)
+    r17, r18, r19, r24 = rule(md, 17), rule(md, 18), rule(md, 19), rule(md, 24)
     out = {}
     out["category"] = re.findall(r"^\s*\| `([a-z][a-z0-9-]*)` \|", r18, re.M)
+    out["runsOn"] = re.findall(r"^\s*\| `([a-z][a-z0-9-]*)` \|", r24, re.M)
     h = re.match(r"19\. \*\*`krateo\.io/maturity` is ((?:`[a-z]+`(?:, | or )?)+), unchanged\.", r19)
     out["maturity"] = ticks(h.group(1)) if h else []
     s = re.search(r"The values are (.*?)\.(?:\s|$)", " ".join(r17.split()))
@@ -42,7 +44,7 @@ def from_yaml(text):
     for n, line in enumerate(text.splitlines(), 1):
         if not line.strip() or line.lstrip().startswith("#"):
             continue
-        if m := re.fullmatch(r"([a-z]+):", line):
+        if m := re.fullmatch(r"([a-zA-Z]+):", line):
             key = m.group(1)
             out[key] = []
         elif m := re.fullmatch(r"  - ([a-z][a-z0-9-]*)", line):

@@ -1,8 +1,8 @@
 name: test-vocabulary
 
 # vocabulary/marketplace.yaml is the machine-readable copy of the Marketplace vocabulary in PUBLISHING.md rules 17
-# to 19. The positive run requires the two to be equal in both directions for kind, category and maturity; the
-# three negative controls prove the test is not vacuous: a file with a category removed, a file with an extra
+# to 19 and 24. The positive run requires the two to be equal in both directions for kind, category, maturity and
+# runsOn; the negative controls prove the test is not vacuous: a file with a category removed, a file with an extra
 # category, and a PUBLISHING.md whose table yields nothing must each make it fail.
 
 on:
@@ -32,7 +32,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: The file equals PUBLISHING.md rules 17 to 19
+      - name: The file equals PUBLISHING.md rules 17 to 19 and 24 and 24
         run: python3 -I test/vocabulary/run.py vocabulary/marketplace.yaml PUBLISHING.md
       - name: Negative controls, each must fail
         run: |
@@ -66,3 +66,15 @@ jobs:
           test "$(diff vocabulary/marketplace.yaml "$t/nostable.yaml" | grep -c '^<')" = 1
           expect_fail "(e) maturity stable removed from the file" "$t/nostable.yaml" PUBLISHING.md \
             "maturity: \`stable\` is in PUBLISHING.md and missing from the file"
+          grep -v '^  - aws$' vocabulary/marketplace.yaml > "$t/noaws.yaml"
+          test "$(diff vocabulary/marketplace.yaml "$t/noaws.yaml" | grep -c '^<')" = 1
+          expect_fail "(f) runsOn value removed from the file" "$t/noaws.yaml" PUBLISHING.md \
+            "runsOn: \`aws\` is in PUBLISHING.md and missing from the file"
+          sed 's/^  - github$/  - github\n  - made-up-place/' vocabulary/marketplace.yaml > "$t/extraplace.yaml"
+          grep -q made-up-place "$t/extraplace.yaml"
+          expect_fail "(g) extra runsOn value in the file" "$t/extraplace.yaml" PUBLISHING.md \
+            "runsOn: \`made-up-place\` is in the file and missing from PUBLISHING.md"
+          grep -Ev '^    \| `(google-cloud|aws|azure|ovhcloud|openstack|github|any-cluster)` \|' PUBLISHING.md > "$t/norunson.md"
+          test "$(diff PUBLISHING.md "$t/norunson.md" | grep -c '^<')" = 7
+          expect_fail "(h) rule 24 table yields nothing" vocabulary/marketplace.yaml "$t/norunson.md" \
+            "runsOn: extracted NOTHING"
