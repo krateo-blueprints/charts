@@ -867,6 +867,9 @@ No release reported any of this.
       `requires-namespaces`, `requires-providers`, `requires-targets`), publish warns and names the
       key it likely meant. The value is still judged by its own form, so `requires-crds: a.example.io`
       is refused as a version range and warned about.
+    - **"These cloud APIs must be enabled" can't be declared today.** There is no form for it, and a
+      key such as `krateo.io/requires-gcp-apis` is not one: it names a chart called `gcp-apis` and is
+      refused at publish for having no version. Say it in the blueprint's description.
     - **`requires-target` is refused at publish while its vocabulary is empty.** The message says
       why: the form is reserved, and no target value has shipped with its checker yet.
     - **Where it runs.** One implementation, the `requires-check` action
