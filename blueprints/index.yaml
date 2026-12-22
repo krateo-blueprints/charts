@@ -1280,6 +1280,42 @@ entries:
   - annotations:
       krateo.io/category: environment
       krateo.io/creates: |-
+        1 apps/Deployment
+        1 core/Service
+        1 github.krateo.io/Repository
+      krateo.io/images: public.ecr.aws/nginx/nginx-unprivileged@sha256:2f4941bde3c236817a85477f838e0a327cca4f221a20d01bcd49d5b34153636f
+      krateo.io/kind: outcome
+      krateo.io/maturity: alpha
+      krateo.io/requires-crd: repositories.github.krateo.io
+      krateo.io/source-repo: https://github.com/krateo-blueprints/app-with-repo-blueprint
+      org.opencontainers.image.ref.name: 0.1.5
+      org.opencontainers.image.revision: 27adb68876321e43f361f836eca179afdd528584
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/app-with-repo-blueprint
+      org.opencontainers.image.version: 0.1.5
+    apiVersion: v2
+    appVersion: 0.1.5
+    created: "2026-12-22T14:14:01.648727058Z"
+    description: 'A small workload and one GitHub repository, created together: an
+      unprivileged nginx Deployment behind a ClusterIP Service, and a github.krateo.io
+      Repository.'
+    digest: eca8806859d1b18b2f69835a070c24a4a224fb5a6ae64c0ef8d8a86534173dd3
+    home: https://github.com/krateo-blueprints/app-with-repo-blueprint
+    icon: https://raw.githubusercontent.com/krateoplatformops/krateo/main/docs/media/logo.svg
+    keywords:
+    - application
+    - github
+    - repository
+    - blueprint
+    name: app-with-repo
+    sources:
+    - https://github.com/krateo-blueprints/app-with-repo-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/app-with-repo-0.1.5/app-with-repo-0.1.5.tgz
+    version: 0.1.5
+  - annotations:
+      krateo.io/category: environment
+      krateo.io/creates: |-
         apps/Deployment: A small web workload with CPU and memory requests
         core/Service: A cluster-internal address for the workload
         github.krateo.io/Repository: One GitHub repository in the organisation you name
@@ -106062,4 +106098,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-22T14:13:18.535042285Z"
+generated: "2026-12-22T14:14:01.648251637Z"
