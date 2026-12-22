@@ -90753,6 +90753,43 @@ entries:
       krateo.io/maturity: beta
       krateo.io/source-repo: https://github.com/krateo-blueprints/openstack-nova-provider-kog
       krateoSupportedVersion: '>= 2.5.1'
+      org.opencontainers.image.ref.name: 0.1.16
+      org.opencontainers.image.revision: e7d73f36f42cec0f8ea17c848da373e679a09878
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/openstack-nova-provider-kog
+      org.opencontainers.image.version: 0.1.16
+    apiVersion: v2
+    appVersion: 0.1.16
+    created: "2026-12-22T23:56:29.532818623Z"
+    description: 'Krateo Operator Generator (KOG) packaging that turns OpenStack Nova
+      compute instances into native Kubernetes custom resources, validated against
+      OVH Public Cloud as the managed OpenStack target. '
+    digest: a2fae3241be1fc0601595319d9fd05fbe60c64601564fc5e42237c44d1dcaf69
+    home: https://github.com/krateo-blueprints/openstack-nova-provider-kog
+    icon: https://raw.githubusercontent.com/krateo-blueprints/openstack-nova-provider-kog/747bd24bc459e2afd36cc57245df2734a24530b7/docs/images/icon.svg
+    keywords:
+    - krateo
+    - kog
+    - oasgen-provider
+    - openstack
+    - nova
+    - ovh
+    - operator
+    - compute
+    maintainers:
+    - name: krateo
+    name: openstack-nova-operator-kog
+    sources:
+    - https://github.com/krateo-blueprints/openstack-nova-provider-kog
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/openstack-nova-operator-kog-0.1.16/openstack-nova-operator-kog-0.1.16.tgz
+    version: 0.1.16
+  - annotations:
+      krateo.io/category: compute
+      krateo.io/display-name: OpenStack Nova KOG
+      krateo.io/maturity: beta
+      krateo.io/source-repo: https://github.com/krateo-blueprints/openstack-nova-provider-kog
+      krateoSupportedVersion: '>= 2.5.1'
       org.opencontainers.image.ref.name: 0.1.15
       org.opencontainers.image.revision: bd5933029ddb43e25b053bb870e1c8fc228f1cff
       org.opencontainers.image.source: https://github.com/krateo-blueprints/openstack-nova-provider-kog
@@ -108744,4 +108781,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-22T22:39:27.424703811Z"
+generated: "2026-12-22T23:56:29.531378783Z"
