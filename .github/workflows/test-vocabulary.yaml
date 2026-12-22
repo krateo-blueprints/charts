@@ -74,6 +74,7 @@ jobs:
           grep -q made-up-place "$t/extraplace.yaml"
           expect_fail "(g) extra runsOn value in the file" "$t/extraplace.yaml" PUBLISHING.md \
             "runsOn: \`made-up-place\` is in the file and missing from PUBLISHING.md"
+          # shellcheck disable=SC2016  # the backticks are Markdown, nothing is meant to expand
           grep -Ev '^    \| `(google-cloud|aws|azure|ovhcloud|openstack|github|any-cluster)` \|' PUBLISHING.md > "$t/norunson.md"
           test "$(diff PUBLISHING.md "$t/norunson.md" | grep -c '^<')" = 7
           expect_fail "(h) rule 24 table yields nothing" vocabulary/marketplace.yaml "$t/norunson.md" \
