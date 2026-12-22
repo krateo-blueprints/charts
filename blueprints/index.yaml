@@ -70255,6 +70255,43 @@ entries:
       krateo.io/requires-oasgen-provider: '>= 1.11.0, < 2.0.0'
       krateo.io/requires-oasgen-provider-crd: '>= 1.11.0, < 2.0.0'
       krateoSupportedVersion: '>= 2.5.1'
+      org.opencontainers.image.ref.name: 0.29.0
+      org.opencontainers.image.revision: 163b719e46deea7c85c113fe48d06c3ed3f9c926
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/keycloak-provider-kog
+      org.opencontainers.image.version: 0.29.0
+    apiVersion: v2
+    appVersion: "26.0"
+    created: "2026-12-22T19:00:13.540539534Z"
+    description: Krateo Operator Generator (KOG) packaging that exposes Keycloak Admin
+      API resources (realms, clients, users, groups, roles, authentication flows and
+      more; see values.yaml restDefinitions for the full list) as native Kubernetes
+      custom resources. oasgen-provider + rest-dynamic-controller reconcile each CR
+      against a running Keycloak's Admin REST API. The bearer admin token is delivered/rotated
+      into a Secret by the External Secrets Operator.
+    digest: 79bd96133539b1493e2c6484b756910982f41b766158dc9ae8b6de71eb35d28b
+    home: https://github.com/krateo-blueprints/keycloak-provider-kog
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - security
+    - keycloak
+    - identity
+    - kog
+    maintainers:
+    - name: krateo
+    name: keycloak-config-kog
+    sources:
+    - https://github.com/krateo-blueprints/keycloak-provider-kog
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/keycloak-config-kog-0.29.0/keycloak-config-kog-0.29.0.tgz
+    version: 0.29.0
+  - annotations:
+      krateo.io/category: security
+      krateo.io/display-name: Keycloak Config KOG
+      krateo.io/maturity: beta
+      krateo.io/requires-oasgen-provider: '>= 1.11.0, < 2.0.0'
+      krateo.io/requires-oasgen-provider-crd: '>= 1.11.0, < 2.0.0'
+      krateoSupportedVersion: '>= 2.5.1'
       org.opencontainers.image.ref.name: 0.28.0
       org.opencontainers.image.revision: 99b189543c4da14cf13ab93a84f4c0ffb08aa754
       org.opencontainers.image.source: https://github.com/krateo-blueprints/keycloak-provider-kog
@@ -107472,4 +107509,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-22T18:55:50.185243684Z"
+generated: "2026-12-22T19:00:13.536628522Z"
