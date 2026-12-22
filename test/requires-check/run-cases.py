@@ -70,6 +70,7 @@ BAD = {
     "chart-int": "must be a string",
     "chart-list": "must be a string",
     "chart-near-miss-with-list": "no numeric version component",
+    "crd-pack-no-numeric": "no numeric version component",
 }
 NEAR = {
     "upper-case": "krateo.io/requires-crd",
@@ -80,7 +81,12 @@ NEAR = {
     "plural-targets": "krateo.io/requires-target",
     "upper-namespace": "krateo.io/requires-namespace",
     "reason-plural": "krateo.io/requires-crd-reason",
+    "plural-crd-suffix": "krateo.io/requires-example-pack-crd",
+    "plural-crd-suffix-reason": "krateo.io/requires-example-pack-crd-reason",
 }
+# A CRD pack's range the portal would not read: exit 0, one warning with this phrase, exit 1 when warnings fail.
+RANGE = {"caret": "range not understood: '^1.2'", "space-separated": "range not understood: '>=1.2.3 <2.0.0'",
+         "bare-version": "range not understood: '1.2.0'"}
 
 
 def check_good(script, tag):
@@ -121,6 +127,21 @@ def check_near(script, tag, only=None):
     return res
 
 
+def check_range(script, tag, only=None):
+    res = {}
+    for c in cases("range-warn"):
+        if only and c not in only:
+            continue
+        code, out = run(script, os.path.join(HERE, "range-warn", c))
+        res[c] = (code, out)
+        if tag == "":
+            expect("range-warn/%s warns that the range is not understood" % c,
+                   code == 0 and RANGE[c] in out and out.count("::warning") == 1 and "::error" not in out, out.strip()[:300])
+            code2, _ = run(script, os.path.join(HERE, "range-warn", c), warnings_fail=True)
+            expect("range-warn/%s fails when warnings are made to fail" % c, code2 == 1)
+    return res
+
+
 def tree_cases():
     good = open(os.path.join(HERE, "good", "absent", "Chart.yaml")).read()
     bad = open(os.path.join(HERE, "bad", "target", "Chart.yaml")).read()
@@ -146,6 +167,7 @@ def main():
     check_good(CHECK, "")
     check_bad(CHECK, "")
     check_near(CHECK, "")
+    check_range(CHECK, "")
 
     print("== discovery and failure modes")
     t, put = tree_cases()
@@ -190,10 +212,19 @@ def main():
          [], ["plural-crds", "plural-namespaces", "plural-providers", "plural-targets"]),
         ("near-miss case", 'norm = key.lower().replace("_", "-")', 'norm = key.replace("_", "-")', [],
          ["upper-case", "upper-namespace"]),
+        ("near-miss crd suffix", '    m = re.match(r"^requires-(.+)-crds(-reason)?$", norm)\n    if m:',
+         '    m = re.match(r"^requires-(.+)-crds(-reason)?$", norm)\n    if False:', [],
+         ["plural-crd-suffix", "plural-crd-suffix-reason"]),
         ("near-miss separator", 'norm = key.lower().replace("_", "-")', "norm = key.lower()", [], ["underscore"]),
     ]
     tmp = tempfile.mkdtemp()
     try:
+        m = os.path.join(tmp, "check.py")
+        old = "elif not RANGE.match(value):"
+        assert src.count(old) == 1, "VOID: the range mutant's text is not in check.py exactly once"
+        open(m, "w").write(src.replace(old, "elif False:"))
+        for c, (code, out) in check_range(m, "m").items():
+            expect("mutant 'crd range grammar': range-warn/%s no longer warns" % c, "::warning" not in out, out.strip()[:200])
         for name, old, new, bad_now_ok, near_now_silent in mutants:
             if src.count(old) != 1:
                 print("VOID: mutant '%s': its text is not in check.py exactly once" % name)

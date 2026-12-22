@@ -13,6 +13,8 @@ annotations:
   krateo.io/requires-space-and: ">=1.2.3 <2.0.0"
   krateo.io/requires-either: "2.0.0 || 3.0.0"
   krateo.io/requires-prerelease: ">= 1.2.3-rc.1"
+  krateo.io/requires-example-pack-crd: '>=1.2.0,<2.0.0'
+  krateo.io/requires-example-pack-crd-reason: "The blueprint writes kinds of this pack."
   krateo.io/requires-crd: "repositories.github.krateo.io"
   krateo.io/requires-crd-reason: "The blueprint writes Repository objects."
   krateo.io/something-else: "not a requirement"

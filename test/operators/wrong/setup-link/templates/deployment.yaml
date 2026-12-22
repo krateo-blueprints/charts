@@ -1,0 +1,18 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-manager
+  labels:
+    app.kubernetes.io/name: {{ .Values.componentName }}
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Values.componentName }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ .Values.componentName }}
+    spec:
+      containers:
+        - name: manager
+          image: registry.example.invalid/example-operator:{{ .Chart.AppVersion }}

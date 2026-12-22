@@ -1,0 +1,18 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-webhook
+  labels:
+    app.kubernetes.io/name: example-operator-webhook
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: example-operator-webhook
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: example-operator-webhook
+    spec:
+      containers:
+        - name: manager
+          image: registry.example.invalid/example-operator:{{ .Chart.AppVersion }}

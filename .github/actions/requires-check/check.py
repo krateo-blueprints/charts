@@ -16,8 +16,9 @@ and:
       requires-target      always, while its vocabulary is empty
       any of the above     a value that is not a string
   - WARNS (::warning::) about a near miss of a reserved word (requires-CRD, requires_crd, requires-crds,
-    requires-namespaces, requires-providers, requires-targets), naming the key it likely meant.
-  - never validates more than that: a -reason value, and a chart-name range's grammar, are not looked at.
+    requires-namespaces, requires-providers, requires-targets) or of the CRD-pack ending (requires-<x>-crds),
+    naming the key it likely meant, and about a requires-<x>-crd range the portal would not understand.
+  - never validates more than that: a -reason value, and a chart-name range's grammar (a CRD pack's -crd range excepted: it is warned), are not looked at.
 
 It prints each chart it looked at and how many annotations it read, so "no findings" and "never ran" differ. Finding
 no chart at all is a failure. Needs python3 and PyYAML.
@@ -62,11 +63,19 @@ def check_list(form, value):
     return out
 
 
+# The version range a portal understands (rule 21): comparisons joined by commas, each operator then a version.
+RANGE = re.compile(r"^\s*(>=|<=|==|!=|>|<|=)\s*v?[0-9]+(\.[0-9]+){0,2}(-[0-9A-Za-z.-]+)?"
+                   r"(\s*,\s*(>=|<=|==|!=|>|<|=)\s*v?[0-9]+(\.[0-9]+){0,2}(-[0-9A-Za-z.-]+)?)*\s*$")
+
+
 def near_miss(key):
     """The reserved key a near miss most likely meant, or None. `key` has no krateo.io/ prefix."""
     if key in ("requires-" + r for r in RESERVED) or key in ("requires-" + r + "-reason" for r in RESERVED):
         return None
     norm = key.lower().replace("_", "-")
+    m = re.match(r"^requires-(.+)-crds(-reason)?$", norm)
+    if m:
+        return "requires-%s-crd%s" % (m.group(1), m.group(2) or "")
     m = re.match(r"^requires-(.+?)(-reason)?$", norm)
     if not m:
         return None
@@ -101,6 +110,15 @@ def check_chart(path, annotations):
         elif rest in ("crd", "namespace", "provider"):
             for p in check_list(rest, value):
                 errors.append("%s: %s %s" % (path, full, p))
+        elif rest.endswith("-crd") and rest != "crd":
+            # The version of a CRD pack: the portal checks it against krateo.io/definitions-version (rule 25).
+            if not NUMERIC_COMPONENT.search(value):
+                errors.append("%s: %s: '%s' cannot be a version range under any reading (no numeric version component)"
+                              % (path, full, value))
+            elif not RANGE.match(value):
+                warnings.append("%s: %s: range not understood: '%s'. The portal reads comparisons separated by commas, "
+                                "for example '>= 1.2.0, < 2.0.0'; anything else it shows as \"range not understood\""
+                                % (path, full, value))
         elif not NUMERIC_COMPONENT.search(value):
             errors.append("%s: %s: '%s' cannot be a version range under any reading (no numeric version "
                           "component). The key names a chart called '%s'; if you meant a CRD, a namespace or a "

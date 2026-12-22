@@ -9,6 +9,7 @@
 kind:
   - page-set
   - outcome
+  - operator
 category:
   - virtual-machine
   - kubernetes-cluster
