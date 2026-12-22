@@ -102106,6 +102106,40 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/tacker-0.2.0.tgz
     version: 0.2.0
+  team-environment:
+  - annotations:
+      krateo.io/category: security
+      krateo.io/kind: blueprint
+      krateo.io/maturity: alpha
+      krateo.io/source-repo: https://github.com/krateo-blueprints/team-environment-blueprint
+      org.opencontainers.image.ref.name: 0.1.0
+      org.opencontainers.image.revision: d2fc88903dee3c3768a432111c656314c68ed711
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/team-environment-blueprint
+      org.opencontainers.image.version: 0.1.0
+    apiVersion: v2
+    appVersion: 0.1.0
+    created: "2026-12-22T12:44:05.626913085Z"
+    description: 'A team environment inside a cluster you already own: one namespace
+      with a resource quota and limit range, namespaced admin, editor and viewer access
+      for the groups you name, and a default-deny network policy with explicit allows.
+      Provider-independent; it needs no cloud and no operator.'
+    digest: 5d97efe71e02e6919894159ea6b23ccc9194833bf2082bd50e075995c5980e91
+    home: https://github.com/krateo-blueprints/team-environment-blueprint
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - namespace
+    - quota
+    - rbac
+    - networkpolicy
+    - environment
+    - blueprint
+    name: team-environment
+    sources:
+    - https://github.com/krateo-blueprints/team-environment-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/team-environment-0.1.0/team-environment-0.1.0.tgz
+    version: 0.1.0
   trove:
   - annotations:
       krateo.io/category: database
@@ -105956,4 +105990,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-22T11:42:53.995340555Z"
+generated: "2026-12-22T12:44:05.626488604Z"
