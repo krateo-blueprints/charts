@@ -1,0 +1,34 @@
+name: test-creates
+
+# templates/check_creates.py is the common checker for PUBLISHING.md rule 20 that chart repositories copy. Its self-test
+# plants each fault (malformed, duplicate, unsorted, declared-not-rendered, rendered-not-declared, wrong count, empty
+# render) and must see each fail; the good case must pass.
+
+on:
+  pull_request:
+    paths:
+      - templates/check_creates.py
+      - .github/workflows/test-creates.yaml
+  push:
+    branches:
+      - main
+    paths:
+      - templates/check_creates.py
+      - .github/workflows/test-creates.yaml
+
+permissions:
+  contents: read
+
+jobs:
+  creates:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The checker's self-test
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet pyyaml
+          python3 -I templates/check_creates.py --self-test
