@@ -9,8 +9,9 @@ render (rule 25). Exit 0 when the chart is right; exit 1 with one ::error:: line
 and does not change the exit code.
 An outcome (krateo.io/kind: outcome) must carry a category, a maturity and a runs-on, each from the vocabulary.
 An operator (krateo.io/kind: operator) is held to rule 25: manages (the runsOn ids), provides-component (held to the
-render's Deployment labels), definitions-chart and setup. A definitions pack, a chart whose render holds CustomResourceDefinitions
-and no Deployment, StatefulSet or DaemonSet, must carry krateo.io/definitions-version equal to its appVersion on every CRD.
+render's Deployment labels), definitions-chart and setup. A definitions chart (krateo.io/kind: definitions) must render at
+least one CustomResourceDefinition and no Deployment, StatefulSet or DaemonSet, and carry krateo.io/definitions-version equal to
+its appVersion on every CRD. Rule 25 looks at these two kinds only: a chart with another kind, or none, gets nothing from it.
 """
 import re
 import sys
@@ -34,7 +35,7 @@ def names(value):
     return [n for n in str(value).split(",")]
 
 
-def check_operator(a, vocab, render, errs, warns, pack=False):
+def check_operator(a, vocab, render, errs, warns):
     m = a.get("krateo.io/manages")
     if m is None or str(m) == "":
         warns.append("krateo.io/manages is missing: the Marketplace cannot say what this operator manages (allowed ids: %s)"
@@ -48,9 +49,7 @@ def check_operator(a, vocab, render, errs, warns, pack=False):
         if len(set(ids)) != len(ids):
             errs.append("krateo.io/manages names an id twice: %r" % m)
     p = a.get("krateo.io/provides-component")
-    if (p is None or str(p) == "") and pack:
-        pass  # a definitions pack ships no controller, so it provides no component
-    elif p is None or str(p) == "":
+    if p is None or str(p) == "":
         warns.append("krateo.io/provides-component is missing: no blueprint's requires-<name> can be met by this operator")
     else:
         comps = names(p)
@@ -87,25 +86,32 @@ def check_operator(a, vocab, render, errs, warns, pack=False):
                             "start): plain text only")
 
 
-def check_pack(chart, render, errs):
+def check_definitions(chart, render, errs):
+    """A chart of kind definitions (rule 25): a pack of CRDs, each carrying its appVersion. Only for that kind."""
+    if render is None:
+        errs.append("krateo.io/kind is definitions and no render was given: the CRDs cannot be checked "
+                    "(usage: check_marketplace.py CHART_YAML VOCABULARY_YAML RENDER_YAML)")
+        return
     ds = docs(render)
     crds = [d for d in ds if d.get("kind") == "CustomResourceDefinition"]
-    if not crds or any(d.get("kind") in WORKLOADS for d in ds):
-        return False
+    if not crds:
+        errs.append("krateo.io/kind is definitions and the render holds no CustomResourceDefinition")
+    for w in sorted({d.get("kind") for d in ds if d.get("kind") in WORKLOADS}):
+        errs.append("krateo.io/kind is definitions and the render holds a %s: a pack of definitions ships no workload; "
+                    "a chart that runs a controller is kind operator" % w)
     app = str((chart or {}).get("appVersion") or "")
     if not VERSION.match(app):
-        errs.append("a definitions pack's appVersion is %r: want major.minor.patch without v, it is the version of its CRDs"
+        errs.append("a definitions chart's appVersion is %r: want major.minor.patch without v, it is the version of its CRDs"
                     % app)
-        return True
+        return
     for d in crds:
         n = (d.get("metadata") or {}).get("name", "?")
         v = (((d.get("metadata") or {}).get("annotations")) or {}).get("krateo.io/definitions-version")
         if v is None:
-            errs.append("CRD %s has no krateo.io/definitions-version: every CRD of a definitions pack carries its "
+            errs.append("CRD %s has no krateo.io/definitions-version: every CRD of a definitions chart carries its "
                         "appVersion (%s)" % (n, app))
         elif str(v) != app:
-            errs.append("CRD %s has krateo.io/definitions-version %r, the pack's appVersion is %r" % (n, v, app))
-    return True
+            errs.append("CRD %s has krateo.io/definitions-version %r, the chart's appVersion is %r" % (n, v, app))
 
 
 def check(chart, vocab, render=None):
@@ -115,9 +121,11 @@ def check(chart, vocab, render=None):
     kind = a.get("krateo.io/kind")
     if kind not in vocab["kind"]:
         errs.append("krateo.io/kind is %r, allowed: %s" % (kind, ", ".join(vocab["kind"])))
-    pack = check_pack(chart, render, errs) if render is not None else False
+    # Rule 25 applies to a chart that says so with its kind, and to no other: a chart with neither value gets nothing from it.
+    if kind == "definitions":
+        check_definitions(chart, render, errs)
     if kind == "operator":
-        check_operator(a, vocab, render, errs, warns, pack)
+        check_operator(a, vocab, render, errs, warns)
     if kind != "outcome":
         return errs, warns
     for key, voc in (("krateo.io/category", "category"), ("krateo.io/maturity", "maturity")):
@@ -138,7 +146,7 @@ def check(chart, vocab, render=None):
 
 
 def self_test():
-    vocab = {"kind": ["page-set", "outcome", "operator"], "category": ["network", "environment"],
+    vocab = {"kind": ["page-set", "outcome", "operator", "definitions"], "category": ["network", "environment"],
              "maturity": ["alpha", "beta"], "runsOn": ["github", "any-cluster"]}
     good = {"annotations": {"krateo.io/kind": "outcome", "krateo.io/category": "environment",
                             "krateo.io/maturity": "alpha", "krateo.io/runs-on": "any-cluster"}}
@@ -165,12 +173,17 @@ def self_test():
         c = {"annotations": dict(op["annotations"])}
         c["annotations"][key] = bad
         assert check(c, vocab)[0], "a planted fault must fail: %s=%r" % (key, bad)
-    pack = {"appVersion": "1.4.2", "annotations": {"krateo.io/kind": "operator"}}
+    pack = {"appVersion": "1.4.2", "annotations": {"krateo.io/kind": "definitions"}}
     crd = "kind: CustomResourceDefinition\nmetadata:\n  name: a.example.io\n  annotations:\n    krateo.io/definitions-version: %s\n"
-    assert check(pack, vocab, crd % "1.4.2")[0] == [], "a right pack must pass"
+    assert check(pack, vocab, crd % "1.4.2")[0] == [], "a right definitions chart must pass"
     assert any("1.3.0" in e for e in check(pack, vocab, crd % "1.3.0")[0]), "another version must fail"
     assert any("no krateo.io/definitions-version" in e for e in
                check(pack, vocab, "kind: CustomResourceDefinition\nmetadata:\n  name: a.example.io\n")[0]), "none must fail"
+    assert check(pack, vocab, "kind: ConfigMap\n")[0], "no CRD must fail"
+    assert check(pack, vocab, crd % "1.4.2" + "---\nkind: Deployment\n")[0], "a workload must fail"
+    old = {"appVersion": "1.0.0", "annotations": {"krateo.io/kind": "page-set"}}
+    assert check(old, vocab, "kind: CustomResourceDefinition\nmetadata:\n  name: a.example.io\n") == ([], []), \
+        "a chart of another kind is not looked at by rule 25"
     print("check_marketplace self-test ok")
 
 

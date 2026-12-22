@@ -3,5 +3,4 @@ name: pack-no-annotation
 version: 0.1.0
 appVersion: "1.4.2"
 annotations:
-  krateo.io/kind: operator
-  krateo.io/manages: "ovhcloud"
+  krateo.io/kind: definitions

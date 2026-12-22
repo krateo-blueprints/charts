@@ -5,6 +5,9 @@ render is the render and not a copy of it. The fixtures are for anyone building 
 accepted, wrong/ must be refused with the message named below.
 
   right/   exit 0, no ::error::, and exactly the warnings named in WARN.
+  control/ a chart of CRDs that knows nothing of rule 25 (no krateo.io annotation): rule 25 says nothing about it. The only
+           line is the kind line the checker has always printed for a chart with no kind (PUBLISHING.md rule 17); the
+           requires-check passes it with no finding.
   wrong/   exit 1, with the phrase named in WRONG among the ::error:: lines.
 
 Then each mutant is a copy of templates/check_marketplace.py with one rule disabled; the wrong/ fixtures that depend on it
@@ -20,12 +23,14 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 SCRIPT = os.path.join(ROOT, "templates", "check_marketplace.py")
+REQUIRES = os.path.join(ROOT, ".github", "actions", "requires-check", "check.py")
 VOCAB = os.path.join(ROOT, "vocabulary", "marketplace.yaml")
 failures = []
 
 # Warnings a right/ fixture must produce (a phrase of each), and nothing else. Absent from the table: none.
 WARN = {
     "minimal": ["krateo.io/manages is missing", "krateo.io/provides-component is missing"],
+    "provides-missing": ["krateo.io/provides-component is missing"],
 }
 # What each wrong/ fixture is refused for: a phrase of the message.
 WRONG = {
@@ -43,10 +48,12 @@ WRONG = {
     "definitions-chart-bad": "krateo.io/definitions-chart is 'Not A Name'",
     "kind-unknown": "krateo.io/kind is 'operators'",
     "pack-no-annotation": "CRD widgets.example.invalid has no krateo.io/definitions-version",
-    "pack-other-version": "CRD widgets.example.invalid has krateo.io/definitions-version '1.3.0', the pack's appVersion is '1.4.2'",
-    "pack-v-prefix": "CRD widgets.example.invalid has krateo.io/definitions-version 'v1.4.2', the pack's appVersion is '1.4.2'",
+    "pack-other-version": "CRD widgets.example.invalid has krateo.io/definitions-version '1.3.0', the chart's appVersion is '1.4.2'",
+    "pack-v-prefix": "CRD widgets.example.invalid has krateo.io/definitions-version 'v1.4.2', the chart's appVersion is '1.4.2'",
     "pack-second-crd-other": "CRD gadgets.example.invalid has krateo.io/definitions-version '1.4.1'",
-    "pack-appversion-v": "a definitions pack's appVersion is 'v1.4.2'",
+    "pack-appversion-v": "a definitions chart's appVersion is 'v1.4.2'",
+    "definitions-no-crd": "the render holds no CustomResourceDefinition",
+    "definitions-with-deployment": "the render holds a Deployment",
 }
 
 
@@ -86,7 +93,7 @@ def main():
     try:
         for g in ("right", "wrong"):
             have = sorted(os.listdir(os.path.join(HERE, g)))
-            known = sorted(WARN.keys() | {"full", "pack"}) if g == "right" else sorted(WRONG)
+            known = sorted(WARN.keys() | {"full", "pack", "manages-two", "pack-older"}) if g == "right" else sorted(WRONG)
             expect("%s/ holds exactly the fixtures this runner knows" % g, have == known, "%s vs %s" % (have, known))
         print("== right/")
         for c in sorted(os.listdir(os.path.join(HERE, "right"))):
@@ -96,6 +103,15 @@ def main():
             expect("right/%s accepted" % c, code == 0 and not lines(out, "error"), out.strip()[:400])
             expect("right/%s warns exactly as named (%d)" % (c, len(want)),
                    len(warns) == len(want) and all(any(w in l for l in warns) for w in want), "\n".join(warns))
+        print("== control/")
+        code, out = run(SCRIPT, "control", "old-crds-chart", tmp)
+        errs = lines(out, "error")
+        expect("control/old-crds-chart: rule 25 adds nothing (only the kind line that is there without it)",
+               code == 1 and len(errs) == 1 and "krateo.io/kind is None" in errs[0] and not lines(out, "warning"), out.strip()[-600:])
+        rc = subprocess.run([sys.executable, "-I", REQUIRES, os.path.join(HERE, "control", "old-crds-chart")],
+                            capture_output=True, text=True)
+        expect("control/old-crds-chart: the requires-check finds nothing",
+               rc.returncode == 0 and "0 refused, 0 warned" in rc.stdout, (rc.stdout + rc.stderr)[-300:])
         print("== wrong/")
         for c in sorted(WRONG):
             code, out = run(SCRIPT, "wrong", c, tmp)
@@ -117,12 +133,13 @@ def main():
             ("setup plain text", "if MARKDOWN.search(s):", "if False:", ["setup-markdown", "setup-link"]),
             ("definitions chart name", "if d is not None and not (", "if False and not (", ["definitions-chart-bad"]),
             ("kind from the vocabulary", "if kind not in vocab[\"kind\"]:", "if False:", ["kind-unknown"]),
-            ("pack CRD without version", "if v is None:", "if False:", ["pack-no-annotation"]),
-            ("pack CRD other version", "elif str(v) != app:", "elif False:",
+            ("definitions CRD without version", "if v is None:", "if False:", ["pack-no-annotation"]),
+            ("definitions CRD other version", "elif str(v) != app:", "elif False:",
              ["pack-other-version", "pack-v-prefix", "pack-second-crd-other"]),
-            ("pack appVersion form", "if not VERSION.match(app):", "if False:", ["pack-appversion-v"]),
-            ("pack recognised", 'if not crds or any(d.get("kind") in WORKLOADS for d in ds):', "if True:",
-             ["pack-no-annotation", "pack-other-version", "pack-v-prefix", "pack-second-crd-other", "pack-appversion-v"]),
+            ("definitions appVersion form", "if not VERSION.match(app):", "if False:", ["pack-appversion-v"]),
+            ("definitions needs a CRD", "if not crds:", "if False:", ["definitions-no-crd"]),
+            ("definitions has no workload", 'for w in sorted({d.get("kind") for d in ds if d.get("kind") in WORKLOADS}):',
+             "for w in []:", ["definitions-with-deployment"]),
         ]
         for name, old, new, cases in mutants:
             if src.count(old) != 1:
@@ -134,6 +151,14 @@ def main():
                 code, out = run(m, "wrong", c, tmp)
                 expect("mutant '%s': wrong/%s is no longer refused for its own reason" % (name, c),
                        "Traceback" not in out and (code == 0 or WRONG[c] not in out), out.strip()[:300])
+        # The safety of everybody else's release: if the definitions rules applied to any chart, the control would be hit.
+        old = 'if kind == "definitions":'
+        assert src.count(old) == 1, "VOID: definitions-scope mutant"
+        m = os.path.join(tmp, "mutant.py")
+        open(m, "w").write(src.replace(old, "if True:"))
+        code, out = run(m, "control", "old-crds-chart", tmp)
+        expect("mutant 'definitions rules for every chart': the control is now refused for its CRDs",
+               "definitions-version" in out, out.strip()[-300:])
         # The warning for a missing key is a warning: disabling the warning must make it silent, and the fixture still passes.
         old = 'warns.append("krateo.io/manages is missing'
         assert src.count(old) == 1, "VOID: manages warning mutant"

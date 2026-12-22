@@ -3,5 +3,4 @@ name: pack-appversion-v
 version: 0.1.0
 appVersion: "v1.4.2"
 annotations:
-  krateo.io/kind: operator
-  krateo.io/manages: "ovhcloud"
+  krateo.io/kind: definitions

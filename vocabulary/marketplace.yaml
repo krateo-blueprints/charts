@@ -10,6 +10,7 @@ kind:
   - page-set
   - outcome
   - operator
+  - definitions
 category:
   - virtual-machine
   - kubernetes-cluster
