@@ -1,0 +1,72 @@
+name: test-requires-check
+
+# Self-test for the krateo.io/requires-* check (PUBLISHING.md rule 21).
+#
+#   - cases: test/requires-check/run-cases.py. Every good, bad and near-miss fixture gets its answer, then each rule
+#     is disabled in a copy of check.py and the fixtures that depend on it must change their answer.
+#   - call-good: the composite action run through `uses:` on the good fixtures, which proves the wiring (the venv,
+#     the path input, the exit code). Its refusals are proven by the cases, because a refusing job would turn this
+#     repository's CI red.
+
+on:
+  pull_request:
+    paths:
+      - .github/actions/requires-check/**
+      - .github/workflows/test-requires-check.yaml
+      - test/requires-check/**
+  push:
+    branches:
+      - main
+    paths:
+      - .github/actions/requires-check/**
+      - .github/workflows/test-requires-check.yaml
+      - test/requires-check/**
+
+permissions:
+  contents: read
+
+jobs:
+  cases:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Every fixture gets the answer it should, and every rule is proven by disabling it
+        run: |
+          set -euo pipefail
+          python3 -m venv /tmp/venv
+          /tmp/venv/bin/pip install --quiet "pyyaml==6.0.2"
+          /tmp/venv/bin/python test/requires-check/run-cases.py
+
+  call-good:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: The action accepts every good fixture and says what it read
+        id: good
+        uses: ./.github/actions/requires-check
+        with:
+          path: test/requires-check/good
+
+      - name: The action refuses a bad fixture
+        id: bad
+        continue-on-error: true
+        uses: ./.github/actions/requires-check
+        with:
+          path: test/requires-check/bad/target
+
+      - name: The refusal is a failed step, not a pass
+        env:
+          OUTCOME: ${{ steps.bad.outcome }}
+        run: |
+          if [ "${OUTCOME}" != "failure" ]; then
+            echo "::error::the action should have failed on bad/target and its outcome was '${OUTCOME}'"
+            exit 1
+          fi

@@ -1,0 +1,19 @@
+apiVersion: v2
+name: in-use
+version: 0.0.0
+# Every form in use in the public repositories of both organisations on the day this was written, one of each
+# new form, and every spelling of a range that rule 21 says is not validated.
+annotations:
+  krateo.io/requires-core-provider: ">= 2.13.153"
+  krateo.io/requires-core-provider-reason: "Logs the refusal line the alert reads."
+  krateo.io/requires-oasgen-provider-crd: '>= 1.11.0, < 2.0.0'
+  krateo.io/requires-operator: "krateo-gcp-configconnector >= 0.1.6"
+  krateo.io/requires-caret: "^1.2"
+  krateo.io/requires-wildcard: "1.x"
+  krateo.io/requires-space-and: ">=1.2.3 <2.0.0"
+  krateo.io/requires-either: "2.0.0 || 3.0.0"
+  krateo.io/requires-prerelease: ">= 1.2.3-rc.1"
+  krateo.io/requires-crd: "repositories.github.krateo.io"
+  krateo.io/requires-crd-reason: "The blueprint writes Repository objects."
+  krateo.io/something-else: "not a requirement"
+  other.example/requires-crd: "not ours"

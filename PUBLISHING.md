@@ -696,8 +696,8 @@ No release reported any of this.
     - **What an outcome must carry:** `krateo.io/kind: outcome`, plus `krateo.io/category` in the
       closed vocabulary (rule 18), `krateo.io/maturity` (rule 19), plus any `krateo.io/requires-*` it needs
       (rule 21). An outcome missing one is a blueprint that is not listed, and the release says
-      which key. `krateo.io/creates` (rule 20) is not authored: release-oci stamps it at publish
-      from the render. An outcome whose `creates` is absent (unknown) is still listed, and the
+      which key. `krateo.io/creates` (rule 20) is authored in the count form and held to the render by the
+      repository's own check. An outcome whose `creates` is absent (unknown) is still listed, and the
       portal shows "unknown", never zero and never "creates nothing".
     - **Channel routing is explicit.** An outcome is still a blueprint for channel purposes: it has
       a CompositionDefinition and `values.schema.json`, so it goes to `blueprints` (rule 2). The
@@ -731,7 +731,7 @@ No release reported any of this.
     in test/vocabulary/run.py enforces it.
 
     - **Closed:** an outcome whose `category` is not one of these is refused. A new value is added
-      here first, in a change acmp reviews, and then used, so two publishers never invent two
+      here first, in a reviewed change, and then used, so two publishers never invent two
       spellings of one need. `environment` is for a blueprint that creates a set; it does not
       replace the specific value when one thing is created.
     - **What is in use today** (measured 2026-12-14 on the latest version of each of the 819 charts
@@ -759,49 +759,46 @@ No release reported any of this.
     The set is also in `vocabulary/marketplace.yaml`, changed together with this rule and checked by
     test/vocabulary/run.py.
 
-20. **`krateo.io/creates` is stamped at publish from a render, and nobody writes it.** It is
-    mechanical, the way `CHART_VERSION` and the provenance keys are: a list an author maintains
-    by hand is a promise that rots, and this list is the one a person reads before pressing install.
-    - **Where:** release-oci writes it into `Chart.yaml` with `yq` before `helm package`, in the
-      same step that stamps `CHART_VERSION` and the provenance keys. The index entry carries it
-      because Helm copies chart annotations into the index.
+20. **`krateo.io/creates` is written by the author in the count form, and a check in the author's repository holds
+    it to the render.** It is the list a person reads before pressing install, and the portal reads only this
+    form. Nothing stamps it at publish: the author writes it, and CI fails when it and the render disagree, so it
+    cannot rot unseen.
+    - **Where:** `Chart.yaml`, under `annotations`. Helm copies chart annotations into the index, so the
+      index entry carries it.
     - **Grammar:** a YAML block scalar, one line per distinct `<group>/<Kind>`, each line
-      `<count> <group>/<Kind>` (count first, one space). This is the real value computed for the
-      `web-app` chart of web-app-blueprint on its defaults, the single-render case (no `ci` worlds),
-      with helm v3.19.0:
+      `<count> <group>/<Kind>` (count first, one space, count at least 1). For example:
 
       ```yaml
       annotations:
-        krateo.io/creates: |
+        krateo.io/creates: |-
           1 apps/Deployment
-          1 core/ConfigMap
           1 core/Service
+          1 github.krateo.io/Repository
       ```
 
       `group` is the API group of `apiVersion` with the version stripped (the core group is
       written `core`), because versions move with the chart (rule 4). `Kind` is the `kind` as
       rendered. Lines are sorted by the `<group>/<Kind>` string, byte-wise (`LC_ALL=C`), and not
-      by count and not by locale collation; the count does not take part in the order. In the
-      example `apps/Deployment` < `core/ConfigMap` < `core/Service` by key.
-    - **No description text.** A description can't be derived from a render, so it would rot.
-      An explanation of each kind belongs in the chart's README or in the portal.
-    - **Source render:** the union over every `ci/<world>-objects.yaml` world the chart ships, the
-      same set the image gate renders; a chart with no worlds has one render. Documents carrying
-      a `helm.sh/hook` annotation are excluded, because they are not what an install leaves
-      behind. A chart with no worlds renders offline, where `lookup` returns nothing, so resources
-      that only a live cluster would reveal are not counted. A chart with worlds renders against
-      the throwaway cluster for each world, where `lookup` does resolve, so those resources are
-      counted. That is one more reason the union is over worlds and not over a single offline
-      render.
-    - **Implementation note:** the value comes from the image gate's existing render, which
-      already concatenates every world's output per chart, not from a fresh render in the package
-      step.
-    - **A conflicting declaration fails the publish.** If the repository's `Chart.yaml` already
-      has `krateo.io/creates` and it differs from the computed value (after normalising trailing
-      whitespace), the publish fails and names both values. The same value is fine (idempotent).
-    - **Absent, never zero.** When the render produces no documents (defaults render nothing,
-      required values missing, a library chart, a failed render), the key is not written.
-      Consumers read absent as "unknown" and must never show it as zero or as "creates nothing".
+      by count and not by locale collation; the count does not take part in the order.
+    - **No description text.** A line that is not in this form (for example `group/Kind: some text`)
+      is dropped by the portal, which then shows "unknown" for the whole list. A description can't be
+      derived from a render, so it would rot: an explanation of each kind belongs in the chart's README.
+    - **The check:** the repository holds the annotation to a render in its lint workflow and fails on
+      a kind rendered and not declared, declared and not rendered, a different count, a malformed,
+      duplicate or unsorted line, and an empty render (a check that found nothing must not read as a
+      match). The common template is `templates/check_creates.py`: copy it to `hack/` of the chart's
+      repository (`check_creates.py CHART_YAML RENDER_YAML`, with `--self-test` run first). Its own
+      test is the workflow test-creates. Beside it, `templates/check_marketplace.py CHART_YAML
+      vocabulary/marketplace.yaml` holds `krateo.io/kind`, category, maturity and `runs-on` to the vocabulary
+      (rules 17, 18, 19 and 24); a repository fetches the vocabulary at a pinned commit, never from a branch.
+    - **The render the check holds it to:** the render with every input set, counted over the objects
+      the chart can make: a chart whose defaults render nothing (a required value, a switch off) is
+      checked on a fixture that names every optional input, and a chart with several worlds counts the
+      union of them. Documents carrying a `helm.sh/hook` annotation are excluded, because they are not
+      what an install leaves behind.
+    - **Absent is unknown.** A chart that does not declare the key is shown by the portal as
+      "unknown", never as zero and never as "creates nothing". Declare it only when the check can hold
+      it; a wrong list is worse than none.
     - **What it doesn't cover:** what a controller creates in turn from a rendered resource is not
       in the render. The install test (rule 22) is what observes that.
 
@@ -1033,6 +1030,46 @@ No release reported any of this.
       requires each to fail on its own file and to name the item. The two warnings are shown to
       fire on a planted file and to stay silent on a clean one. A checker that cannot be made to
       fail has not been shown to work.
+
+24. **`krateo.io/runs-on` says where the RESULT of an outcome runs, and the author sets it.** The
+    Marketplace has a filter "Where" that shows where what a blueprint creates lives. It is not
+    where the chart is delivered from: every chart comes from the same registry, and a blueprint
+    that creates a machine on OpenStack is `openstack` whatever cluster installs it.
+    The values are:
+
+    | Value | The result runs |
+    |---|---|
+    | `google-cloud` | on Google Cloud |
+    | `aws` | on Amazon Web Services |
+    | `azure` | on Microsoft Azure |
+    | `ovhcloud` | on OVHcloud |
+    | `openstack` | on an OpenStack cloud |
+    | `github` | on GitHub (repositories, workflows, organisations) |
+    | `any-cluster` | on any Kubernetes cluster, whoever provides it |
+
+    A value is added to this table and to `vocabulary/marketplace.yaml` in the same change; the test
+    in test/vocabulary/run.py enforces it.
+
+    - **Who and where:** the author, in the chart's `Chart.yaml` annotations, as
+      `krateo.io/runs-on: "<id>[,<id>...]"`. Nobody stamps it and nothing derives it: the author
+      knows where the result runs, and a render cannot tell.
+    - **Format:** ids exactly as in the table, separated by commas, no spaces, each at most once.
+      Several are allowed (a blueprint that builds the same thing on two providers lists both).
+    - **`any-cluster` is a value of its own, not the default.** It means the result is ordinary
+      Kubernetes objects that run on whichever cluster they are installed to. A chart without the
+      annotation is not "any-cluster": it is unknown, and the Marketplace says nothing about where it
+      runs. It may be combined with others only when both are true.
+    - **Unknown value:** an outcome whose `runs-on` has a value outside the table is refused at
+      publishing, and the message names the value. A new value is added here first, in a reviewed
+      change, and then used, so two publishers never invent two spellings of one place.
+    - **Missing:** an outcome without `krateo.io/runs-on` publishes with a warning that names the key;
+      the Marketplace lists it without the filter value. The check in the release pipeline's preflight is
+      owned by its maintainer, not here; this repository owns the vocabulary and the rule.
+    - **Names and icons belong to the portal.** The ids are stable keys; their display names, their
+      translations and their icons are the portal's, and are not repeated here.
+    - **How it reaches the Marketplace:** like the other annotations (rule 17), through the
+      catalog snapshot rebuilt on every release. A chart published before this rule has none and
+      gets it with its next release; index entries are never edited.
 
 ## Scope
 
