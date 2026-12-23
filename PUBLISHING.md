@@ -810,32 +810,100 @@ No release reported any of this.
     checker that ships is exercised.** An outcome that needs something from the installation says
     so in a form the portal can check, so a person finds out before installing and not from a
     failed Composition. The forms are:
-    - **`krateo.io/requires-<chart-name>: '<semver range>'`**: another Krateo chart installed at a
-      version in the range, for example `krateo.io/requires-oasgen-provider-crd: '>= 1.11.0, < 2.0.0'`.
-      This is the form in use today, and is unchanged.
-    - **`krateo.io/requires-crd: <plural>.<group>[, <plural>.<group>]`**: a CustomResourceDefinition
-      is present.
+    - **`krateo.io/requires-<name>: '<range>'`**: a Helm chart is installed at a version in the range,
+      for example `krateo.io/requires-cert-manager: '>= 1.14.0, < 2.0.0'` (cert-manager's controller
+      Deployment carries `app.kubernetes.io/name: cert-manager` and `helm.sh/chart: cert-manager-v1.14.5`;
+      read from its chart's templates). This is the form in use today. A key that ends in `-crd`
+      (`requires-oasgen-provider-crd`) is the version of a CRD pack, not a component: the portal lists it as
+      declared and does not check it. How the portal finds a component:
+      - **Any Helm chart, Krateo's or not.** `<name>` is the value of the label
+        `app.kubernetes.io/name` on a Deployment of the chart, which is not always the chart's own
+        name. Write the name the Deployment carries.
+      - **The version** is read from the Deployment's `helm.sh/chart` label (the part after the chart
+        name), and when there is none from `app.kubernetes.io/version`. Only `major.minor.patch`
+        counts: a pre-release suffix (`-rc.1`) is ignored, so `1.2.3-rc.1` is read as `1.2.3`.
+      - **The range** is one or more comparisons separated by commas, each `<operator><version>`
+        with the operators `>=`, `>`, `<=`, `<`, `=` and `!=` (`==` too, and a leading `v` is allowed),
+        for example `'>= 1.11.0, < 2.0.0'`. Anything else (`^1.2`, `~1.2`, `1.x`, `2.0.0 || 3.0.0`, a
+        range separated by spaces instead of commas) is shown as "range not understood".
+      - **It is read with the access of the person looking.** The portal lists Deployments as that
+        person, so a tenant who may not read the namespace the chart is installed in sees "not found
+        here", the same as for a chart that is absent. Give a `requires-<name>-reason` that says what
+        the chart is for, so the person can tell someone with access.
+      - **It informs and never protects.** The portal shows the answer; nothing stops an install. A
+        blueprint that needs a field from a newer CRD must refuse, or fail visibly, by itself.
+    - **`krateo.io/requires-crd: <plural>.<group>[, <plural>.<group>]`**: each CustomResourceDefinition
+      is present and Established. The names are the ones `kubectl get crd` writes.
+    - **`krateo.io/requires-namespace: <name>[, <name>]`**: each namespace exists. A name is a lowercase
+      DNS label.
+    - **`krateo.io/requires-provider: <plural>.<group>[, <plural>.<group>]`**: for each kind, at least
+      one object of the kind is Ready (condition `Ready=True`). It is how a provider's configuration
+      object reports that the provider is usable, and it names a kind, never an object or a controller.
     - **`krateo.io/requires-target: <target>`**: a target is connected, such as a cloud account or
       cluster the blueprint will create things in. The values of `<target>` are listed here when the
       first checker for one ships; a key is not added to this vocabulary without its checker.
-    - **Reserved words.** Only `krateo.io/requires-crd` and `krateo.io/requires-target` are
-      reserved forms. Every other `krateo.io/requires-<x>` key names a chart `<x>`. That form is
-      open, so a key can never be "unknown": a chart could legitimately be named `crds` or
-      `targets`.
-    - **Publish validates the value, not the key.** For a chart-name requirement, publish refuses
+    - **`krateo.io/requires-<x>-reason: <one plain sentence>`**, for every form above
+      (`requires-crd-reason`, `requires-namespace-reason`, `requires-provider-reason`,
+      `requires-<name>-reason`): why the blueprint needs it, shown beside the requirement.
+      Give one when the need is not obvious.
+    - **Reserved words.** `krateo.io/requires-crd`, `requires-namespace`, `requires-provider` and
+      `requires-target` are the reserved forms (`requires-target` is reserved and unused, see below).
+      Every other `krateo.io/requires-<x>` key names a chart `<x>`. That form is open, so a key can
+      never be "unknown", and publish only warns about a near miss, because a chart named `crds` or
+      `targets` may exist. But the portal reads `requires-crds`, `requires-namespaces`,
+      `requires-providers` and the other plurals as a near miss ("not understood, did you mean ..."),
+      so a requirement on a chart with such a name would never be checked: do not name a chart `crds`,
+      `namespaces`, `providers` or `targets`. The price of the
+      reserved words is that a chart called `crd`, `namespace`, `provider` or `target`, and a chart
+      whose name ends in `-reason`, can't be named in a requirement: its key would be read as the
+      reserved form or as a reason. Name such a chart differently before another chart depends on it.
+    - **What the portal answers, from portal version 1.8.314.** The portal checks
+      every requirement with the access of the person looking at the page, so an answer can differ
+      from one person to another. It never reads a Secret.
+
+      | Requirement | Answers |
+      |---|---|
+      | `requires-<name>` | **met** (a Deployment runs a version in the range); **not met** (found, no version satisfies it; the versions found are listed); **not found here** (no Deployment the person may read carries the name); **could not be read** (the list failed and nothing was found); **range not understood**. |
+      | `requires-crd` | **found and Established**, or **not found here**, which means the CRD is absent, not Established, or not readable by this person: the page cannot tell these apart today. |
+      | `requires-namespace` | **found**; **not found here**, only when the person may read that namespace and it is absent; **can not be checked with your access**, when the person may not read it. |
+      | `requires-provider` | **N ready** (at least one object is Ready); **found, none Ready**; **not found here** (the API group answered "not found", or no API version of it serves the kind); **can not be checked with your access** (the kind is served but the person's list of it was refused or failed, or the first page held no Ready object and there are more; also when reading the API group or its kinds failed for any reason other than "not found", such as a 5xx, a timeout or a refusal: a failed read is never reported as missing). |
+
+      "Can not be checked with your access" is not reported as "missing", with one exception: `requires-crd`
+      cannot tell an absent CRD from one the person may not read, and says "not found here" for both. An absent
+      namespace and a refused read look the same to the person. It is not a failure of the blueprint and never
+      blocks an install; it says that this page cannot tell, and that someone with access to the
+      object can. A requirement named `<x>-crd` (for example `requires-oasgen-provider-crd`) is the
+      version of a CRD pack and is listed as declared, not checked.
+    - **A value or key the portal does not understand is shown, never dropped.** A name that is not
+      valid for its form, or a near miss (`requires-crds`, `requires-namespaces`,
+      `requires-providers`), is listed as "not understood", with the word it likely meant. Publish
+      refuses the value (below) before the portal ever sees it.
+    - **Publish validates the value, not the key.** It refuses a value that cannot be valid for its
+      form: a `requires-crd` or `requires-provider` element that is not `<plural>.<group>`, a
+      `requires-namespace` element that is not a lowercase DNS label, an empty element (a stray or
+      trailing comma), and a value that is not a string. For a `requires-<name>` requirement it refuses
       only a value that cannot be a version range under any reading, that is, one with no numeric
       version component (for example `pods.v1` under `krateo.io/requires-crds`). It does not
       validate the full range grammar: Helm's Masterminds constraints admit `>=1.2.3 <2.0.0`,
       `^1.2`, `1.x`, `2.0.0 || 3.0.0` and prereleases, and a false refusal blocks a legitimate
-      publish while a false accept only fails later, at install.
-    - **A near-miss of a reserved word is a warning, not a failure.** When a key is a case or
-      separator variant of a reserved word (`requires-CRD`, `requires_crd`, `requires-crds`),
-      publish warns and names the key it likely meant.
+      publish while a false accept only fails later, at install. What the portal reads is the
+      narrower grammar above: a range that publish accepts and the portal cannot read is published
+      and shown there as "range not understood", so write the comma form.
+    - **A near-miss of a reserved word is a warning, not a failure.** When a key is a case,
+      separator or plural variant of a reserved word (`requires-CRD`, `requires_crd`, `requires-crds`,
+      `requires-namespaces`, `requires-providers`, `requires-targets`), publish warns and names the
+      key it likely meant. The value is still judged by its own form, so `requires-crds: a.example.io`
+      is refused as a version range and warned about.
+    - **"These cloud APIs must be enabled" can't be declared today.** There is no form for it, and a
+      key such as `krateo.io/requires-gcp-apis` is not one: it names a chart called `gcp-apis` and is
+      refused at publish for having no version. Say it in the blueprint's description.
     - **`requires-target` is refused at publish while its vocabulary is empty.** The message says
       why: the form is reserved, and no target value has shipped with its checker yet.
-    - **Where it runs.** One implementation, in the release pipeline's preflight, before
-      packaging. A PR-time check, if there is one, calls the same script; the grammar is never
-      implemented twice.
+    - **Where it runs.** One implementation, the `requires-check` action
+      (`.github/actions/requires-check/check.py`), run by the release pipeline's preflight before
+      packaging. A repository runs the same action in a pull request; the grammar is never
+      implemented twice. It prints each chart it read and how many annotations, and finding no
+      chart at all is a failure, so "no findings" and "never ran" differ.
     - **Never "a Secret is present".** The portal reads through RESTActions, and a RESTAction never
       reads a Secret. A requirement that can only be checked by reading one is checked by a
       connected target or a CRD that stands for it, or is not declared.
