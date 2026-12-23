@@ -853,7 +853,7 @@ No release reported any of this.
       reserved words is that a chart called `crd`, `namespace`, `provider` or `target`, and a chart
       whose name ends in `-reason`, can't be named in a requirement: its key would be read as the
       reserved form or as a reason. Name such a chart differently before another chart depends on it.
-    - **What the portal answers, from portal version TODO-FILL-BEFORE-MERGE.** The portal checks
+    - **What the portal answers, from portal version 1.8.314.** The portal checks
       every requirement with the access of the person looking at the page, so an answer can differ
       from one person to another. It never reads a Secret.
 
@@ -862,7 +862,7 @@ No release reported any of this.
       | `requires-<name>` | **met** (a Deployment runs a version in the range); **not met** (found, no version satisfies it; the versions found are listed); **not found here** (no Deployment the person may read carries the name); **could not be read** (the list failed and nothing was found); **range not understood**. |
       | `requires-crd` | **found and Established**, or **not found here**, which means the CRD is absent, not Established, or not readable by this person: the page cannot tell these apart today. |
       | `requires-namespace` | **found**; **not found here**, only when the person may read that namespace and it is absent; **can not be checked with your access**, when the person may not read it. |
-      | `requires-provider` | **N ready** (at least one object is Ready); **found, none Ready**; **not found here** (no API server serves the kind, or reading the API group itself failed: as the portal does today, to be checked again against the final portal version); **can not be checked with your access** (the kind is served but the person's list of it was refused or failed, or the first page held no Ready object and there are more). |
+      | `requires-provider` | **N ready** (at least one object is Ready); **found, none Ready**; **not found here** (the API group answered "not found", or no API version of it serves the kind); **can not be checked with your access** (the kind is served but the person's list of it was refused or failed, or the first page held no Ready object and there are more; also when reading the API group or its kinds failed for any reason other than "not found", such as a 5xx, a timeout or a refusal: a failed read is never reported as missing). |
 
       "Can not be checked with your access" is not reported as "missing", with one exception: `requires-crd`
       cannot tell an absent CRD from one the person may not read, and says "not found here" for both. An absent
