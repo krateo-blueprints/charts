@@ -36,6 +36,7 @@ WARN = {
     "pack-chart-missing": ["CRD widgets.example.invalid has no krateo.io/definitions-chart",
                            "CRD gadgets.example.invalid has no krateo.io/definitions-chart"],
     "provides-missing": ["krateo.io/provides-component is missing"],
+    "deprecated-successor-given-up": ["'example-given-up', whose newest version is itself deprecated"],
 }
 # What each wrong/ fixture is refused for: a phrase of the message.
 WRONG = {
@@ -71,6 +72,14 @@ WRONG = {
     "pack-appversion-v": "a definitions chart's appVersion is 'v1.4.2'",
     "definitions-no-crd": "the render holds no CustomResourceDefinition",
     "definitions-with-deployment": "the render holds a Deployment",
+    "deprecated-reason-alone": "krateo.io/deprecated-reason is set and the chart is not deprecated",
+    "deprecated-successor-alone": "krateo.io/deprecated-successor is set and the chart is not deprecated",
+    "deprecated-reason-too-long": "krateo.io/deprecated-reason has 201 characters, at most 200",
+    "deprecated-reason-markdown": "krateo.io/deprecated-reason holds Markdown",
+    "deprecated-reason-two-lines": "krateo.io/deprecated-reason has more than one line",
+    "deprecated-successor-itself": "krateo.io/deprecated-successor names the chart itself",
+    "deprecated-successor-two": "krateo.io/deprecated-successor is 'example-definitions,example-definitions-b': want exactly one",
+    "deprecated-successor-unknown": "krateo.io/deprecated-successor names 'not-in-the-index', which is not a chart of the index",
 }
 
 
@@ -110,7 +119,7 @@ def main():
     try:
         for g in ("right", "wrong"):
             have = sorted(os.listdir(os.path.join(HERE, g)))
-            known = sorted(WARN.keys() | {"full", "pack", "manages-two", "pack-older", "definitions-chart-one"}) if g == "right" else sorted(WRONG)
+            known = sorted(WARN.keys() | {"full", "pack", "manages-two", "pack-older", "definitions-chart-one", "deprecated-full", "deprecated-only"}) if g == "right" else sorted(WRONG)
             expect("%s/ holds exactly the fixtures this runner knows" % g, have == known, "%s vs %s" % (have, known))
         print("== right/")
         for c in sorted(os.listdir(os.path.join(HERE, "right"))):
@@ -175,6 +184,15 @@ def main():
             ("definitions needs a CRD", "if not crds:", "if False:", ["definitions-no-crd"]),
             ("definitions has no workload", 'for w in sorted({d.get("kind") for d in ds if d.get("kind") in WORKLOADS}):',
              "for w in []:", ["definitions-with-deployment"]),
+            ("deprecated annotations need the field", "elif flag is not True:", "elif False:",
+             ["deprecated-reason-alone", "deprecated-successor-alone"]),
+            ("deprecated-reason length", "if len(why) > REASON_MAX:", "if False:", ["deprecated-reason-too-long"]),
+            ("deprecated-reason plain text", "if MARKDOWN.search(why):", "if False:", ["deprecated-reason-markdown"]),
+            ("deprecated-reason one line", 'if "\\n" in why.strip():', "if False:", ["deprecated-reason-two-lines"]),
+            ("deprecated-successor another chart", "elif successor == str(", "elif False and str(", ["deprecated-successor-itself"]),
+            ("deprecated-successor one name", "not CHART_NAME.fullmatch(successor)", "False", ["deprecated-successor-two"]),
+            ("deprecated-successor in the index", "elif index is not None and successor not in index:", "elif False:",
+             ["deprecated-successor-unknown"]),
         ]
         for name, old, new, cases in mutants:
             if src.count(old) != 1:
@@ -204,7 +222,9 @@ def main():
         for old, fixture, phrase in (('warns.append("krateo.io/display-name is missing', "minimal", "krateo.io/display-name is missing"),
                                      ('warns.append("krateo.io/install-namespace is missing', "minimal", "krateo.io/install-namespace is missing"),
                                      ('warns.append("CRD %s has no krateo.io/definitions-chart', "pack-chart-missing",
-                                      "has no krateo.io/definitions-chart")):
+                                      "has no krateo.io/definitions-chart"),
+                                     ('warns.append("krateo.io/deprecated-successor names', "deprecated-successor-given-up",
+                                      "is itself deprecated")):
             assert src.count(old) == 1, "VOID: warning mutant " + phrase
             m = os.path.join(tmp, "mutant.py")
             open(m, "w").write(src.replace(old, 'pass; (lambda *a: None)("' + old.split('("')[1]))
