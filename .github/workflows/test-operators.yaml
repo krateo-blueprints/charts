@@ -1,0 +1,50 @@
+name: test-operators
+
+# The operator annotations (PUBLISHING.md rule 25) held by templates/check_marketplace.py.
+#
+#   - cases: test/operators/run-cases.py. Every fixture chart under right/ and wrong/ is rendered with helm and gets the
+#     answer it should (the wrong ones with their own message, among them a component name that is not the label of any
+#     rendered Deployment, and a CRD pack whose CRD has no version or another one), then each rule is disabled in a copy of
+#     the checker and the fixtures that depend on it must change their answer.
+#   - self-test: the checker's own self-test, which needs no helm.
+
+on:
+  pull_request:
+    paths:
+      - templates/check_marketplace.py
+      - vocabulary/**
+      - .github/workflows/test-operators.yaml
+      - test/operators/**
+  push:
+    branches:
+      - main
+    paths:
+      - templates/check_marketplace.py
+      - vocabulary/**
+      - .github/workflows/test-operators.yaml
+      - test/operators/**
+
+permissions:
+  contents: read
+
+jobs:
+  cases:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Every fixture gets the answer it should, and every rule is proven by disabling it
+        run: |
+          set -euo pipefail
+          helm version --short
+          python3 -m venv /tmp/venv
+          /tmp/venv/bin/pip install --quiet "pyyaml==6.0.2"
+          /tmp/venv/bin/python test/operators/run-cases.py
+
+      - name: The checker's own self-test
+        run: |
+          set -euo pipefail
+          /tmp/venv/bin/python -I templates/check_marketplace.py --self-test
