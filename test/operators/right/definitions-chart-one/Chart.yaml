@@ -8,3 +8,4 @@ annotations:
   krateo.io/provides-component: "example-operator"
   krateo.io/display-name: "T"
   krateo.io/definitions-chart: "example-definitions"
+  krateo.io/install-namespace: example-system

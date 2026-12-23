@@ -7,3 +7,4 @@ annotations:
   krateo.io/manages: "ovhcloud,openstack"
   krateo.io/provides-component: "example-operator"
   krateo.io/display-name: "Two Targets"
+  krateo.io/install-namespace: example-system

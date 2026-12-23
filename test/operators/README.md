@@ -37,6 +37,7 @@ run gives the checker `index.yaml` of this folder, which lists `example-definiti
 | `wrong/display-name-too-long` (61 characters), `wrong/display-name-markdown`, `wrong/display-name-two-lines` | a bad title on an operator | REFUSES |
 | `right/pack-title-long` | the same bad title on a `definitions` chart | accepts, WARNS only (other kinds are warned, never refused) |
 | `wrong/install-namespace-invalid`, `wrong/install-namespace-two`, `wrong/install-namespace-wrong-kind` | not a DNS label, two names, the key on a `page-set` | REFUSES |
+| `wrong/install-namespace-newline`, `wrong/definitions-chart-newline` | a value with a trailing newline (what a YAML block scalar gives) | REFUSES (full match, not `$`) |
 | `right/definitions-chart-one` | one pack name, as before | accepts |
 | `wrong/definitions-chart-empty`, `wrong/definitions-chart-duplicate`, `wrong/definitions-chart-unknown` | a trailing comma, a name twice, one name of two that is not in the index (the message names that one) | REFUSES |
 | `right/pack`, `right/pack-older` | every CRD carries `krateo.io/definitions-chart` = the chart's name | accepts |

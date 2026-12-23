@@ -699,12 +699,15 @@ No release reported any of this.
       which key. `krateo.io/creates` (rule 20) is authored in the count form and held to the render by the
       repository's own check. An outcome whose `creates` is absent (unknown) is still listed, and the
       portal shows "unknown", never zero and never "creates nothing".
-    - **`krateo.io/display-name: <title>`, for every chart.** The title the Marketplace shows for the chart: one line of
+    - **`krateo.io/display-name: <title>`, for every chart.** The title the Marketplace shows for the chart (read by the portal from a version after 1.8.314, which does not read it yet): one line of
       plain text, at most 60 characters, no Markdown (no backtick, asterisk, link, heading, list start or angle
       bracket). Without it the portal shows the chart's name. It is the same key that namespaces carry in
       Kubernetes; the two are not related. The check refuses a title that is longer, on several lines or Markdown for a
       chart of kind `operator` or `outcome`, and warns when it is missing. For every other kind it only warns about a
-      bad title and says nothing when there is none. Measured on 2026-12-23: the 86 titles in the
+      bad title and says nothing when there is none. A missing title is a warning that names the chart and the key; it is
+      not a refusal, so a chart published before this rule can be published again unchanged. When the warning
+      becomes a refusal is a date of its own, agreed with the teams that own the charts (as with rule 26); the check
+      cannot tell a first publication of a name from a republication, so it does not refuse a new chart either. Measured on 2026-12-23: the 86 titles in the
       Chart.yaml files of the organisation's repositories are all at most 45 characters and hold no Markdown, so no
       existing chart breaks the rule.
     - **`operator` and `definitions` route nothing.** `operator` marks a chart that installs a controller and is
@@ -1071,14 +1074,17 @@ No release reported any of this.
       name stays valid. The check refuses a value that cannot be a list of chart names: an element that is not a
       chart name, an empty element (a stray or trailing comma) and a name twice. When it is given the index
       (`--index`, the repository's `index.yaml`), it also refuses a name that is not a chart of the index and names
-      it, and the message names only the unknown one of two. Without the index the portal reads it, and shows "unknown"
-      for a name it cannot find.
+      it, and the message names only the unknown one of two. Without the index the portal reads it, from a version after 1.8.314 (1.8.314 does not read the key), and shows "unknown"
+      for a name it cannot find; the list form is meant for that version too (the portal trims spaces and counts a name given twice once; publishing stays stricter: no spaces, no duplicates).
     - **`krateo.io/install-namespace: <name>`**: the one namespace this operator or pack belongs in, for kind `operator`
       and `definitions` only. Exactly one lowercase DNS label (letters, digits and `-`, at most 63 characters). The
-      install form preselects it and offers no other; without the key the person chooses. It is not
+      install form preselects it, offers no other and says so if the person may not create there, from a portal version after 1.8.314 (1.8.314 does not read the key);
+      without the key the person chooses, and nothing is shown or warned about in the portal. It is not
       `requires-namespace` (rule 21), which says that a namespace must already EXIST before the install. It informs and
       does not protect: a chart that breaks in another namespace must refuse it by itself. The check refuses an
-      invalid name, two names, and the key on a chart of any other kind.
+      invalid name, two names, and the key on a chart of any other kind. A MISSING key on an operator or a
+      definitions chart is a warning that names the chart and the key, never a refusal (charts published before this
+      rule do not carry it); the date at which it could become one is agreed separately, as for `display-name`.
     - **`krateo.io/requires-<name>-crd: '<range>'`**: the range of the version of the definitions that component needs. `<name>` is
       the COMPONENT, the same name as in `provides-component` and in `requires-<name>` (for a component `ec2-chart`,
       `requires-ec2-chart-crd`), not the name of a chart. Which chart holds the definitions is said only by

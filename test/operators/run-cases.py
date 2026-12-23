@@ -30,7 +30,8 @@ failures = []
 
 # Warnings a right/ fixture must produce (a phrase of each), and nothing else. Absent from the table: none.
 WARN = {
-    "minimal": ["krateo.io/manages is missing", "krateo.io/provides-component is missing", "krateo.io/display-name is missing"],
+    "minimal": ["krateo.io/manages is missing", "krateo.io/provides-component is missing", "krateo.io/display-name is missing",
+                "krateo.io/install-namespace is missing"],
     "pack-title-long": ["krateo.io/display-name has 61 characters"],
     "pack-chart-missing": ["CRD widgets.example.invalid has no krateo.io/definitions-chart",
                            "CRD gadgets.example.invalid has no krateo.io/definitions-chart"],
@@ -54,6 +55,8 @@ WRONG = {
     "definitions-chart-duplicate": "krateo.io/definitions-chart names a chart twice",
     "definitions-chart-unknown": "krateo.io/definitions-chart names 'not-in-the-index', which is not a chart of the index",
     "install-namespace-invalid": "krateo.io/install-namespace is 'Example_System': want exactly one lowercase DNS label",
+    "install-namespace-newline": "krateo.io/install-namespace is 'kube-ops\\n': want exactly one lowercase DNS label",
+    "definitions-chart-newline": "krateo.io/definitions-chart has 'example-definitions\\n': not a chart name",
     "install-namespace-two": "krateo.io/install-namespace names more than one namespace ('one,two')",
     "install-namespace-wrong-kind": "krateo.io/install-namespace is only for krateo.io/kind operator and definitions",
     "display-name-too-long": "krateo.io/display-name has 61 characters, at most 60",
@@ -138,14 +141,14 @@ def main():
              'if False:\n                errs.append("krateo.io/manages', ["manages-unknown", "manages-space"]),
             ("manages twice", 'if len(set(ids)) != len(ids):\n            errs.append("krateo.io/manages',
              'if False:\n            errs.append("krateo.io/manages', ["manages-twice"]),
-            ("component name format", "if not NAME.match(c):", "if False:", ["provides-malformed"]),
-            ("component against the render", "if NAME.match(c) and found and c not in found:", "if False:",
+            ("component name format", "if not NAME.fullmatch(c):", "if False:", ["provides-malformed"]),
+            ("component against the render", "if NAME.fullmatch(c) and found and c not in found:", "if False:",
              ["provides-wrong-name", "provides-second-wrong"]),
             ("component needs a Deployment", "if not found:", "if False:", ["provides-no-deployment"]),
             ("setup length", "if len(s) > SETUP_MAX:", "if False:", ["setup-too-long"]),
             ("setup one line", 'if "\\n" in s.strip():', "if False:", ["setup-two-lines"]),
             ("setup plain text", "if MARKDOWN.search(s):", "if False:", ["setup-markdown", "setup-link"]),
-            ("definitions chart name", "elif not CHART_NAME.match(n):", "elif False:", ["definitions-chart-bad"]),
+            ("definitions chart name", "elif not CHART_NAME.fullmatch(n):", "elif False:", ["definitions-chart-bad"]),
             ("definitions chart empty element", 'if n == "":', "if False:", ["definitions-chart-empty"]),
             ("definitions chart twice", "if len(set(named)) != len(named):", "if False:", ["definitions-chart-duplicate"]),
             ("definitions chart in the index", "elif index is not None and n not in index:", "elif False:",
@@ -153,8 +156,10 @@ def main():
             ("install-namespace kind", 'if kind not in ("operator", "definitions"):', "if False:",
              ["install-namespace-wrong-kind"]),
             ("install-namespace one name", 'if isinstance(v, str) and "," in v:', "if False:", ["install-namespace-two"]),
-            ("install-namespace label", "elif not isinstance(v, str) or not NAMESPACE.match(v):", "elif False:",
+            ("install-namespace label", "elif not isinstance(v, str) or not NAMESPACE.fullmatch(v):", "elif False:",
              ["install-namespace-invalid"]),
+            ("install-namespace trailing newline", "NAMESPACE.fullmatch(v)", "NAMESPACE.match(v)", ["install-namespace-newline"]),
+            ("chart name trailing newline", "CHART_NAME.fullmatch(n)", "CHART_NAME.match(n)", ["definitions-chart-newline"]),
             ("display-name length", "if len(v) > DISPLAY_MAX:", "if False:", ["display-name-too-long"]),
             ("display-name one line", 'if "\\n" in v.strip():', "if False:", ["display-name-two-lines"]),
             ("display-name plain text", "if MARKDOWN.search(v):", "if False:", ["display-name-markdown"]),
@@ -166,7 +171,7 @@ def main():
              'if False:\n            errs.append("CRD %s has no krateo.io/definitions-version', ["pack-no-annotation"]),
             ("definitions CRD other version", "elif str(v) != app:", "elif False:",
              ["pack-other-version", "pack-v-prefix", "pack-second-crd-other"]),
-            ("definitions appVersion form", "if not VERSION.match(app):", "if False:", ["pack-appversion-v"]),
+            ("definitions appVersion form", "if not VERSION.fullmatch(app):", "if False:", ["pack-appversion-v"]),
             ("definitions needs a CRD", "if not crds:", "if False:", ["definitions-no-crd"]),
             ("definitions has no workload", 'for w in sorted({d.get("kind") for d in ds if d.get("kind") in WORKLOADS}):',
              "for w in []:", ["definitions-with-deployment"]),
@@ -197,6 +202,7 @@ def main():
         expect("mutant 'display-name refused for every kind': right/pack-title-long is now refused", code == 1, out.strip()[:300])
         # The same for the two warnings a right/ fixture must raise: silencing them must be noticed.
         for old, fixture, phrase in (('warns.append("krateo.io/display-name is missing', "minimal", "krateo.io/display-name is missing"),
+                                     ('warns.append("krateo.io/install-namespace is missing', "minimal", "krateo.io/install-namespace is missing"),
                                      ('warns.append("CRD %s has no krateo.io/definitions-chart', "pack-chart-missing",
                                       "has no krateo.io/definitions-chart")):
             assert src.count(old) == 1, "VOID: warning mutant " + phrase

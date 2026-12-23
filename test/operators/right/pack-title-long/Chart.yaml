@@ -5,3 +5,4 @@ appVersion: "1.4.2"
 annotations:
   krateo.io/kind: definitions
   krateo.io/display-name: "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+  krateo.io/install-namespace: example-system
