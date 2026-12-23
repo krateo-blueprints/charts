@@ -111104,6 +111104,42 @@ entries:
   openstack-network:
   - annotations:
       krateo.io/category: network
+      krateo.io/display-name: Private network on OpenStack
+      krateo.io/kind: outcome
+      krateo.io/maturity: alpha
+      krateo.io/requires-crd: neutronnetworks.tenant.network.openstack.krateo.io,
+        neutronsubnets.tenant.network.openstack.krateo.io, neutronrouters.tenant.network.openstack.krateo.io,
+        neutronrouterinterfaces.tenant.network.openstack.krateo.io
+      krateo.io/runs-on: openstack
+      krateo.io/source-repo: https://github.com/krateo-blueprints/openstack-network-blueprint
+      org.opencontainers.image.ref.name: 0.1.1
+      org.opencontainers.image.revision: ba0b0962f8250cbde61623492c4cb97b3228f523
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/openstack-network-blueprint
+      org.opencontainers.image.version: 0.1.1
+    apiVersion: v2
+    appVersion: 0.1.1
+    created: "2026-12-23T18:46:15.51304314Z"
+    description: 'A tenant network in the tenant''s own OpenStack project: one network,
+      one IPv4 subnet, and optionally a router to an external network, created through
+      the Neutron KOG.'
+    digest: 29de5510dbe1dd0ae0daaa4737235c7e8056608b68128514711744735a955adb
+    home: https://github.com/krateo-blueprints/openstack-network-blueprint
+    icon: https://raw.githubusercontent.com/krateoplatformops/krateo/main/docs/media/logo.svg
+    keywords:
+    - openstack
+    - neutron
+    - network
+    - router
+    - blueprint
+    name: openstack-network
+    sources:
+    - https://github.com/krateo-blueprints/openstack-network-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/openstack-network-0.1.1/openstack-network-0.1.1.tgz
+    version: 0.1.1
+  - annotations:
+      krateo.io/category: network
       krateo.io/kind: outcome
       krateo.io/maturity: alpha
       krateo.io/requires-crd: neutronnetworks.tenant.network.openstack.krateo.io,
@@ -129674,4 +129710,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-23T18:05:49.711257044Z"
+generated: "2026-12-23T18:46:15.511990885Z"
