@@ -125482,6 +125482,48 @@ entries:
         4 networking.k8s.io/NetworkPolicy
         3 rbac.authorization.k8s.io/Role
         3 rbac.authorization.k8s.io/RoleBinding
+      krateo.io/display-name: Team workspace
+      krateo.io/kind: outcome
+      krateo.io/maturity: alpha
+      krateo.io/runs-on: any-cluster
+      krateo.io/source-repo: https://github.com/krateo-blueprints/team-environment-blueprint
+      org.opencontainers.image.ref.name: 0.1.3
+      org.opencontainers.image.revision: 45af8cf4ee87e0f503f7361859063c17c74e5f4c
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/team-environment-blueprint
+      org.opencontainers.image.version: 0.1.3
+    apiVersion: v2
+    appVersion: 0.1.3
+    created: "2026-12-23T18:46:30.540175442Z"
+    description: 'A team environment inside a cluster you already own: one namespace
+      with a resource quota and limit range, namespaced admin, editor and viewer access
+      for the groups you name, and a default-deny network policy with explicit allows.
+      Provider-independent; it needs no cloud and no operator.'
+    digest: 2c0d1e4846016004404c9c05432890d7471c607c771c479747c8e9cfbe6aee7e
+    home: https://github.com/krateo-blueprints/team-environment-blueprint
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - namespace
+    - quota
+    - rbac
+    - networkpolicy
+    - environment
+    - blueprint
+    name: team-environment
+    sources:
+    - https://github.com/krateo-blueprints/team-environment-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/team-environment-0.1.3/team-environment-0.1.3.tgz
+    version: 0.1.3
+  - annotations:
+      krateo.io/category: environment
+      krateo.io/creates: |-
+        1 core/LimitRange
+        1 core/Namespace
+        1 core/ResourceQuota
+        4 networking.k8s.io/NetworkPolicy
+        3 rbac.authorization.k8s.io/Role
+        3 rbac.authorization.k8s.io/RoleBinding
       krateo.io/kind: outcome
       krateo.io/maturity: alpha
       krateo.io/runs-on: any-cluster
@@ -129710,4 +129752,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-23T18:46:15.511990885Z"
+generated: "2026-12-23T18:46:30.53969065Z"
