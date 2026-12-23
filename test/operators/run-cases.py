@@ -25,11 +25,15 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 SCRIPT = os.path.join(ROOT, "templates", "check_marketplace.py")
 REQUIRES = os.path.join(ROOT, ".github", "actions", "requires-check", "check.py")
 VOCAB = os.path.join(ROOT, "vocabulary", "marketplace.yaml")
+INDEX = os.path.join(HERE, "index.yaml")
 failures = []
 
 # Warnings a right/ fixture must produce (a phrase of each), and nothing else. Absent from the table: none.
 WARN = {
-    "minimal": ["krateo.io/manages is missing", "krateo.io/provides-component is missing"],
+    "minimal": ["krateo.io/manages is missing", "krateo.io/provides-component is missing", "krateo.io/display-name is missing"],
+    "pack-title-long": ["krateo.io/display-name has 61 characters"],
+    "pack-chart-missing": ["CRD widgets.example.invalid has no krateo.io/definitions-chart",
+                           "CRD gadgets.example.invalid has no krateo.io/definitions-chart"],
     "provides-missing": ["krateo.io/provides-component is missing"],
 }
 # What each wrong/ fixture is refused for: a phrase of the message.
@@ -45,7 +49,17 @@ WRONG = {
     "setup-markdown": "krateo.io/setup holds Markdown",
     "setup-link": "krateo.io/setup holds Markdown",
     "setup-two-lines": "krateo.io/setup has more than one line",
-    "definitions-chart-bad": "krateo.io/definitions-chart is 'Not A Name'",
+    "definitions-chart-bad": "krateo.io/definitions-chart has 'Not A Name': not a chart name",
+    "definitions-chart-empty": "krateo.io/definitions-chart has an empty element",
+    "definitions-chart-duplicate": "krateo.io/definitions-chart names a chart twice",
+    "definitions-chart-unknown": "krateo.io/definitions-chart names 'not-in-the-index', which is not a chart of the index",
+    "install-namespace-invalid": "krateo.io/install-namespace is 'Example_System': want exactly one lowercase DNS label",
+    "install-namespace-two": "krateo.io/install-namespace names more than one namespace ('one,two')",
+    "install-namespace-wrong-kind": "krateo.io/install-namespace is only for krateo.io/kind operator and definitions",
+    "display-name-too-long": "krateo.io/display-name has 61 characters, at most 60",
+    "display-name-markdown": "krateo.io/display-name holds Markdown",
+    "display-name-two-lines": "krateo.io/display-name has more than one line",
+    "pack-chart-wrong-name": "CRD widgets.example.invalid has krateo.io/definitions-chart 'some-other-pack', the chart is named 'pack-chart-wrong-name'",
     "kind-unknown": "krateo.io/kind is 'operators'",
     "pack-no-annotation": "CRD widgets.example.invalid has no krateo.io/definitions-version",
     "pack-other-version": "CRD widgets.example.invalid has krateo.io/definitions-version '1.3.0', the chart's appVersion is '1.4.2'",
@@ -77,7 +91,7 @@ def run(script, group, name, tmp):
     d = os.path.join(HERE, group, name)
     r = os.path.join(tmp, "%s-%s.yaml" % (group, name))
     render(d, r)
-    p = subprocess.run([sys.executable, "-I", script, os.path.join(d, "Chart.yaml"), VOCAB, r], capture_output=True, text=True)
+    p = subprocess.run([sys.executable, "-I", script, os.path.join(d, "Chart.yaml"), VOCAB, r, "--index", INDEX], capture_output=True, text=True)
     return p.returncode, p.stdout + p.stderr
 
 
@@ -93,7 +107,7 @@ def main():
     try:
         for g in ("right", "wrong"):
             have = sorted(os.listdir(os.path.join(HERE, g)))
-            known = sorted(WARN.keys() | {"full", "pack", "manages-two", "pack-older"}) if g == "right" else sorted(WRONG)
+            known = sorted(WARN.keys() | {"full", "pack", "manages-two", "pack-older", "definitions-chart-one"}) if g == "right" else sorted(WRONG)
             expect("%s/ holds exactly the fixtures this runner knows" % g, have == known, "%s vs %s" % (have, known))
         print("== right/")
         for c in sorted(os.listdir(os.path.join(HERE, "right"))):
@@ -131,7 +145,22 @@ def main():
             ("setup length", "if len(s) > SETUP_MAX:", "if False:", ["setup-too-long"]),
             ("setup one line", 'if "\\n" in s.strip():', "if False:", ["setup-two-lines"]),
             ("setup plain text", "if MARKDOWN.search(s):", "if False:", ["setup-markdown", "setup-link"]),
-            ("definitions chart name", "if d is not None and not (", "if False and not (", ["definitions-chart-bad"]),
+            ("definitions chart name", "elif not CHART_NAME.match(n):", "elif False:", ["definitions-chart-bad"]),
+            ("definitions chart empty element", 'if n == "":', "if False:", ["definitions-chart-empty"]),
+            ("definitions chart twice", "if len(set(named)) != len(named):", "if False:", ["definitions-chart-duplicate"]),
+            ("definitions chart in the index", "elif index is not None and n not in index:", "elif False:",
+             ["definitions-chart-unknown"]),
+            ("install-namespace kind", 'if kind not in ("operator", "definitions"):', "if False:",
+             ["install-namespace-wrong-kind"]),
+            ("install-namespace one name", 'if isinstance(v, str) and "," in v:', "if False:", ["install-namespace-two"]),
+            ("install-namespace label", "elif not isinstance(v, str) or not NAMESPACE.match(v):", "elif False:",
+             ["install-namespace-invalid"]),
+            ("display-name length", "if len(v) > DISPLAY_MAX:", "if False:", ["display-name-too-long"]),
+            ("display-name one line", 'if "\\n" in v.strip():', "if False:", ["display-name-two-lines"]),
+            ("display-name plain text", "if MARKDOWN.search(v):", "if False:", ["display-name-markdown"]),
+            ("display-name strict for operator and outcome", "out = errs if strict else warns", "out = warns",
+             ["display-name-too-long", "display-name-markdown", "display-name-two-lines"]),
+            ("CRD names its chart", "elif str(c) != cname:", "elif False:", ["pack-chart-wrong-name"]),
             ("kind from the vocabulary", "if kind not in vocab[\"kind\"]:", "if False:", ["kind-unknown"]),
             ("definitions CRD without version", "if v is None:", "if False:", ["pack-no-annotation"]),
             ("definitions CRD other version", "elif str(v) != app:", "elif False:",
@@ -159,6 +188,22 @@ def main():
         code, out = run(m, "control", "old-crds-chart", tmp)
         expect("mutant 'definitions rules for every chart': the control is now refused for its CRDs",
                "definitions-version" in out, out.strip()[-300:])
+        # Any other kind is only warned about a bad title: if it were refused, the healthy pack with a long title would fail.
+        old = "out = errs if strict else warns"
+        m = os.path.join(tmp, "mutant.py")
+        open(m, "w").write(src.replace(old, "out = errs"))
+        code, out = run(m, "right", "pack-title-long", tmp)
+        expect("mutant 'display-name refused for every kind': right/pack-title-long is now refused", code == 1, out.strip()[:300])
+        # The same for the two warnings a right/ fixture must raise: silencing them must be noticed.
+        for old, fixture, phrase in (('warns.append("krateo.io/display-name is missing', "minimal", "krateo.io/display-name is missing"),
+                                     ('warns.append("CRD %s has no krateo.io/definitions-chart', "pack-chart-missing",
+                                      "has no krateo.io/definitions-chart")):
+            assert src.count(old) == 1, "VOID: warning mutant " + phrase
+            m = os.path.join(tmp, "mutant.py")
+            open(m, "w").write(src.replace(old, 'pass; (lambda *a: None)("' + old.split('("')[1]))
+            code, out = run(m, "right", fixture, tmp)
+            expect("mutant 'warning %s': right/%s no longer warns" % (phrase, fixture), code == 0 and phrase not in out,
+                   out.strip()[:300])
         # The warning for a missing key is a warning: disabling the warning must make it silent, and the fixture still passes.
         old = 'warns.append("krateo.io/manages is missing'
         assert src.count(old) == 1, "VOID: manages warning mutant"

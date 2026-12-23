@@ -4,6 +4,7 @@ metadata:
   name: gadgets.example.invalid
   annotations:
     krateo.io/definitions-version: "1.4.2"
+    krateo.io/definitions-chart: "pack-no-annotation"
 spec:
   group: example.invalid
   names:

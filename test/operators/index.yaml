@@ -1,0 +1,5 @@
+# A stand-in for the index of this repository: the charts the fixtures may name in krateo.io/definitions-chart.
+apiVersion: v1
+entries:
+  example-definitions: []
+  example-definitions-b: []

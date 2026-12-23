@@ -699,6 +699,14 @@ No release reported any of this.
       which key. `krateo.io/creates` (rule 20) is authored in the count form and held to the render by the
       repository's own check. An outcome whose `creates` is absent (unknown) is still listed, and the
       portal shows "unknown", never zero and never "creates nothing".
+    - **`krateo.io/display-name: <title>`, for every chart.** The title the Marketplace shows for the chart: one line of
+      plain text, at most 60 characters, no Markdown (no backtick, asterisk, link, heading, list start or angle
+      bracket). Without it the portal shows the chart's name. It is the same key that namespaces carry in
+      Kubernetes; the two are not related. The check refuses a title that is longer, on several lines or Markdown for a
+      chart of kind `operator` or `outcome`, and warns when it is missing. For every other kind it only warns about a
+      bad title and says nothing when there is none. Measured on 2026-12-23: the 86 titles in the
+      Chart.yaml files of the organisation's repositories are all at most 45 characters and hold no Markdown, so no
+      existing chart breaks the rule.
     - **`operator` and `definitions` route nothing.** `operator` marks a chart that installs a controller and is
       what the Marketplace's Operators list reads; `definitions` marks a pack of CRDs and is not listed next
       to it (rule 25). The channel stays derived: a chart with no CompositionDefinition goes to `operators`
@@ -1058,9 +1066,19 @@ No release reported any of this.
     - **`krateo.io/manages: <id>[,<id>]`**: where the operator's work lands, in the ids of rule 24 (one table,
       not a copy). An unknown id is refused at publishing for `kind: operator`, and the message names it; an
       id twice is refused; a missing key is warned.
-    - **`krateo.io/definitions-chart: <chart name>`**: the pack of CRDs (a chart of kind `definitions`) the operator's blueprints need, as a
-      chart name in the index of this repository (rule 1). One name. The check refuses a value that cannot
-      be a chart name; that the chart exists in the index is read by the portal, which shows "unknown" otherwise.
+    - **`krateo.io/definitions-chart: <chart name>[,<chart name>]`**: the packs of CRDs (charts of kind `definitions`) the operator's blueprints
+      need, as chart names in the index of this repository (rule 1). Names are separated by commas, no spaces; one
+      name stays valid. The check refuses a value that cannot be a list of chart names: an element that is not a
+      chart name, an empty element (a stray or trailing comma) and a name twice. When it is given the index
+      (`--index`, the repository's `index.yaml`), it also refuses a name that is not a chart of the index and names
+      it, and the message names only the unknown one of two. Without the index the portal reads it, and shows "unknown"
+      for a name it cannot find.
+    - **`krateo.io/install-namespace: <name>`**: the one namespace this operator or pack belongs in, for kind `operator`
+      and `definitions` only. Exactly one lowercase DNS label (letters, digits and `-`, at most 63 characters). The
+      install form preselects it and offers no other; without the key the person chooses. It is not
+      `requires-namespace` (rule 21), which says that a namespace must already EXIST before the install. It informs and
+      does not protect: a chart that breaks in another namespace must refuse it by itself. The check refuses an
+      invalid name, two names, and the key on a chart of any other kind.
     - **`krateo.io/requires-<name>-crd: '<range>'`**: the range of the version of the definitions that component needs. `<name>` is
       the COMPONENT, the same name as in `provides-component` and in `requires-<name>` (for a component `ec2-chart`,
       `requires-ec2-chart-crd`), not the name of a chart. Which chart holds the definitions is said only by
@@ -1072,15 +1090,19 @@ No release reported any of this.
       in the render (the `crds/` directory included) carries the annotation `krateo.io/definitions-version`, whose
       value is the chart's `appVersion` as `major.minor.patch`, without a `v`. A `definitions` chart whose render
       has no CRD or has a workload, whose `appVersion` is not of that form, a CRD with no annotation and a CRD with
-      another version are refused. The portal reads the annotation from the CRDs on the cluster; when versions
-      differ the lowest counts, and when none carries it the answer is "version unknown".
+      another version are refused. A pack's version is the lowest among its CRDs: the portal reads the annotation from the CRDs on the
+      cluster, and when versions differ the lowest counts, and when none carries it the answer is "version unknown".
+    - **`krateo.io/definitions-chart` on every CRD of a `definitions` chart** names the chart the CRD is in: the same value as the
+      `name` of `Chart.yaml`. The check refuses a CRD whose value is another name and warns about a CRD with none
+      (for now a warning only: packs published before this rule do not have it). It is the same key as the operator's, with the same spelling; on a CRD it says where the CRD
+      came from, on an operator which packs it needs.
     - **`krateo.io/setup: <one sentence>`**: what a person does before the first blueprint of the operator, as
       plain text: at most 200 characters, one line, no Markdown (no backtick, asterisk, link, heading, list
       start or angle bracket). The portal shows it as written. It is refused when longer, on several
       lines, or when it holds Markdown.
     - **What the check does not do.** It does not read the cluster, and it does not check that
-      `definitions-chart` is in the index or that a pack satisfies the range of a `requires-<name>-crd`: that
-      is what the portal answers when a person looks. A chart that carries none of these keys is still
+      `definitions-chart` is in the index unless it is given the index, or that a pack satisfies the range of a
+      `requires-<name>-crd`: that is what the portal answers when a person looks. A chart that carries none of these keys is still
       published and installable, and the portal shows its fields as unknown.
     - **The render the check holds it to** is `helm template --include-crds` with the chart's defaults, or with
       a fixture that names every input when the defaults render nothing (rule 20).
