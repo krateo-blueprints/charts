@@ -27,4 +27,21 @@ Other fixtures: `right/minimal` (kind only: warns about `manages` and `provides-
 `wrong/pack-other-version`, `wrong/pack-v-prefix`, `wrong/pack-second-crd-other`, `wrong/pack-appversion-v`, `wrong/definitions-no-crd`
 (kind `definitions` with no CRD) and `wrong/definitions-with-deployment` (kind `definitions` that also runs a Deployment: it is an operator).
 
+Added with `krateo.io/display-name` (rule 17), `krateo.io/install-namespace` and the list form of `definitions-chart` (rule 25). The
+run gives the checker `index.yaml` of this folder, which lists `example-definitions` and `example-definitions-b`.
+
+| Fixture | What it shows | Publishing |
+|---|---|---|
+| `right/full` | a title, `install-namespace: example-system`, two packs in `definitions-chart` | accepts, no warning |
+| `right/minimal` | an operator with no title | accepts, WARNS that `display-name` is missing |
+| `wrong/display-name-too-long` (61 characters), `wrong/display-name-markdown`, `wrong/display-name-two-lines` | a bad title on an operator | REFUSES |
+| `right/pack-title-long` | the same bad title on a `definitions` chart | accepts, WARNS only (other kinds are warned, never refused) |
+| `wrong/install-namespace-invalid`, `wrong/install-namespace-two`, `wrong/install-namespace-wrong-kind` | not a DNS label, two names, the key on a `page-set` | REFUSES |
+| `wrong/install-namespace-newline`, `wrong/definitions-chart-newline` | a value with a trailing newline (what a YAML block scalar gives) | REFUSES (full match, not `$`) |
+| `right/definitions-chart-one` | one pack name, as before | accepts |
+| `wrong/definitions-chart-empty`, `wrong/definitions-chart-duplicate`, `wrong/definitions-chart-unknown` | a trailing comma, a name twice, one name of two that is not in the index (the message names that one) | REFUSES |
+| `right/pack`, `right/pack-older` | every CRD carries `krateo.io/definitions-chart` = the chart's name | accepts |
+| `right/pack-chart-missing` | no CRD carries it | accepts, WARNS once per CRD |
+| `wrong/pack-chart-wrong-name` | the CRDs name another chart | REFUSES |
+
 Placeholders: every name is `example-*` and every registry address is an example one.

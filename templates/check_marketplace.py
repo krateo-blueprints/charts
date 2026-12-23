@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
 """The Marketplace annotations of Chart.yaml are values of the closed vocabulary (PUBLISHING.md rules 17, 18, 19, 24, 25).
 
-usage: check_marketplace.py CHART_YAML VOCABULARY_YAML [RENDER_YAML]
+usage: check_marketplace.py CHART_YAML VOCABULARY_YAML [RENDER_YAML] [--index INDEX_YAML]
        check_marketplace.py --self-test
 VOCABULARY_YAML is vocabulary/marketplace.yaml of krateo-blueprints/charts; CI fetches it at a pinned commit, never from a
 branch. RENDER_YAML is the chart's `helm template --include-crds` output; with it the operator annotations are held to the
-render (rule 25). Exit 0 when the chart is right; exit 1 with one ::error:: line per fault; a warning is a ::warning:: line
+render (rule 25). INDEX_YAML is this repository's index.yaml (or a plain list of chart names); with it every chart named in
+krateo.io/definitions-chart must be in it. Exit 0 when the chart is right; exit 1 with one ::error:: line per fault; a warning is a ::warning:: line
 and does not change the exit code.
 An outcome (krateo.io/kind: outcome) must carry a category, a maturity and a runs-on, each from the vocabulary.
 An operator (krateo.io/kind: operator) is held to rule 25: manages (the runsOn ids), provides-component (held to the
-render's Deployment labels), definitions-chart and setup. A definitions chart (krateo.io/kind: definitions) must render at
-least one CustomResourceDefinition and no Deployment, StatefulSet or DaemonSet, and carry krateo.io/definitions-version equal to
-its appVersion on every CRD. Rule 25 looks at these two kinds only: a chart with another kind, or none, gets nothing from it.
+render's Deployment labels), definitions-chart (one chart name or a comma-separated list) and setup. A definitions chart
+(krateo.io/kind: definitions) must render at least one CustomResourceDefinition and no Deployment, StatefulSet or DaemonSet,
+and carry krateo.io/definitions-version equal to its appVersion and krateo.io/definitions-chart equal to its name on every CRD.
+krateo.io/install-namespace (one lowercase DNS label) is for these two kinds only. krateo.io/display-name (rule 17) is held to
+one line of plain text of at most 60 characters on every chart: an error for an operator or an outcome, a warning for any other. Rule 25 looks at these two kinds only: a chart with another kind, or none, gets nothing from it.
 """
 import re
 import sys
@@ -20,6 +23,8 @@ import yaml
 
 NAME = re.compile(r"^[A-Za-z0-9]([-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?$")  # a Kubernetes label value
 CHART_NAME = re.compile(r"^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$")
+NAMESPACE = re.compile(r"^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$")  # one DNS label
+DISPLAY_MAX = 60
 VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
 WORKLOADS = ("Deployment", "StatefulSet", "DaemonSet")
 SETUP_MAX = 200
@@ -35,7 +40,45 @@ def names(value):
     return [n for n in str(value).split(",")]
 
 
-def check_operator(a, vocab, render, errs, warns):
+def check_display_name(a, strict, errs, warns, chart_name=""):
+    """Rule 17: the title the Marketplace shows. strict (operator, outcome): faults are errors, a missing one a warning.
+    Any other kind: a fault is a warning at most, and a missing one nothing."""
+    v = a.get("krateo.io/display-name")
+    out = errs if strict else warns
+    if v is None:
+        if strict:
+            warns.append("krateo.io/display-name is missing on chart %r: the portal shows the chart's name as the title" % chart_name)
+        return
+    if not isinstance(v, str) or not v.strip():
+        out.append("krateo.io/display-name is %r: want one line of plain text" % (v,))
+        return
+    if len(v) > DISPLAY_MAX:
+        out.append("krateo.io/display-name has %d characters, at most %d" % (len(v), DISPLAY_MAX))
+    if "\n" in v.strip():
+        out.append("krateo.io/display-name has more than one line: one line of plain text")
+    if MARKDOWN.search(v):
+        out.append("krateo.io/display-name holds Markdown (a backtick, *, [, ], <, >, __ or a heading, quote or list "
+                   "start): plain text only")
+
+
+def check_install_namespace(a, kind, errs, warns, chart_name=""):
+    """Rule 25: the one namespace a chart of kind operator or definitions belongs in."""
+    v = a.get("krateo.io/install-namespace")
+    if v is None:
+        if kind in ("operator", "definitions"):
+            warns.append("krateo.io/install-namespace is missing on chart %r: the person chooses the namespace" % chart_name)
+        return
+    if kind not in ("operator", "definitions"):
+        errs.append("krateo.io/install-namespace is only for krateo.io/kind operator and definitions, this chart's kind is %r"
+                    % (kind,))
+    if isinstance(v, str) and "," in v:
+        errs.append("krateo.io/install-namespace names more than one namespace (%r): exactly one" % v)
+    elif not isinstance(v, str) or not NAMESPACE.fullmatch(v):
+        errs.append("krateo.io/install-namespace is %r: want exactly one lowercase DNS label (letters, digits and '-', "
+                    "at most 63 characters)" % (v,))
+
+
+def check_operator(a, vocab, render, errs, warns, index=None):
     m = a.get("krateo.io/manages")
     if m is None or str(m) == "":
         warns.append("krateo.io/manages is missing: the Marketplace cannot say what this operator manages (allowed ids: %s)"
@@ -54,7 +97,7 @@ def check_operator(a, vocab, render, errs, warns):
     else:
         comps = names(p)
         for c in comps:
-            if not NAME.match(c):
+            if not NAME.fullmatch(c):
                 errs.append("krateo.io/provides-component has %r: not a value of app.kubernetes.io/name "
                             "(names separated by commas, no spaces)" % c)
         if len(set(comps)) != len(comps):
@@ -66,12 +109,26 @@ def check_operator(a, vocab, render, errs, warns):
                 errs.append("krateo.io/provides-component is declared and the render has no Deployment with an "
                             "app.kubernetes.io/name label: nothing to hold it to")
             for c in comps:
-                if NAME.match(c) and found and c not in found:
+                if NAME.fullmatch(c) and found and c not in found:
                     errs.append("krateo.io/provides-component %r is not the app.kubernetes.io/name of any Deployment in "
                                 "the render (the render has: %s)" % (c, ", ".join(found)))
     d = a.get("krateo.io/definitions-chart")
-    if d is not None and not (isinstance(d, str) and CHART_NAME.match(d)):
-        errs.append("krateo.io/definitions-chart is %r: want one chart name of our index (lowercase letters, digits, '-')" % (d,))
+    if d is not None:
+        if not isinstance(d, str):
+            errs.append("krateo.io/definitions-chart is %r: want chart names of our index, separated by commas, no spaces" % (d,))
+        else:
+            packs = names(d)
+            for n in packs:
+                if n == "":
+                    errs.append("krateo.io/definitions-chart has an empty element (a stray or trailing comma): %r" % d)
+                elif not CHART_NAME.fullmatch(n):
+                    errs.append("krateo.io/definitions-chart has %r: not a chart name (lowercase letters, digits, '-'; "
+                                "names separated by commas, no spaces)" % n)
+                elif index is not None and n not in index:
+                    errs.append("krateo.io/definitions-chart names %r, which is not a chart of the index" % n)
+            named = [n for n in packs if n != ""]
+            if len(set(named)) != len(named):
+                errs.append("krateo.io/definitions-chart names a chart twice: %r" % d)
     s = a.get("krateo.io/setup")
     if s is not None:
         if not isinstance(s, str) or not s.strip():
@@ -86,7 +143,7 @@ def check_operator(a, vocab, render, errs, warns):
                             "start): plain text only")
 
 
-def check_definitions(chart, render, errs):
+def check_definitions(chart, render, errs, warns):
     """A chart of kind definitions (rule 25): a pack of CRDs, each carrying its appVersion. Only for that kind."""
     if render is None:
         errs.append("krateo.io/kind is definitions and no render was given: the CRDs cannot be checked "
@@ -100,7 +157,7 @@ def check_definitions(chart, render, errs):
         errs.append("krateo.io/kind is definitions and the render holds a %s: a pack of definitions ships no workload; "
                     "a chart that runs a controller is kind operator" % w)
     app = str((chart or {}).get("appVersion") or "")
-    if not VERSION.match(app):
+    if not VERSION.fullmatch(app):
         errs.append("a definitions chart's appVersion is %r: want major.minor.patch without v, it is the version of its CRDs"
                     % app)
         return
@@ -112,9 +169,19 @@ def check_definitions(chart, render, errs):
                         "appVersion (%s)" % (n, app))
         elif str(v) != app:
             errs.append("CRD %s has krateo.io/definitions-version %r, the chart's appVersion is %r" % (n, v, app))
+    # Which chart a CRD came from. Missing is a warning for now: packs published before this rule do not carry it.
+    cname = str((chart or {}).get("name") or "")
+    for d in crds:
+        n = (d.get("metadata") or {}).get("name", "?")
+        c = (((d.get("metadata") or {}).get("annotations")) or {}).get("krateo.io/definitions-chart")
+        if c is None:
+            warns.append("CRD %s has no krateo.io/definitions-chart: every CRD of a definitions chart names its chart (%s)"
+                         % (n, cname))
+        elif str(c) != cname:
+            errs.append("CRD %s has krateo.io/definitions-chart %r, the chart is named %r" % (n, c, cname))
 
 
-def check(chart, vocab, render=None):
+def check(chart, vocab, render=None, index=None):
     """(errors, warnings)."""
     a = (chart or {}).get("annotations") or {}
     errs, warns = [], []
@@ -123,9 +190,12 @@ def check(chart, vocab, render=None):
         errs.append("krateo.io/kind is %r, allowed: %s" % (kind, ", ".join(vocab["kind"])))
     # Rule 25 applies to a chart that says so with its kind, and to no other: a chart with neither value gets nothing from it.
     if kind == "definitions":
-        check_definitions(chart, render, errs)
+        check_definitions(chart, render, errs, warns)
     if kind == "operator":
-        check_operator(a, vocab, render, errs, warns)
+        check_operator(a, vocab, render, errs, warns, index)
+    cname = str((chart or {}).get("name") or "")
+    check_install_namespace(a, kind, errs, warns, cname)
+    check_display_name(a, kind in ("operator", "outcome"), errs, warns, cname)
     if kind != "outcome":
         return errs, warns
     for key, voc in (("krateo.io/category", "category"), ("krateo.io/maturity", "maturity")):
@@ -149,7 +219,8 @@ def self_test():
     vocab = {"kind": ["page-set", "outcome", "operator", "definitions"], "category": ["network", "environment"],
              "maturity": ["alpha", "beta"], "runsOn": ["github", "any-cluster"]}
     good = {"annotations": {"krateo.io/kind": "outcome", "krateo.io/category": "environment",
-                            "krateo.io/maturity": "alpha", "krateo.io/runs-on": "any-cluster"}}
+                            "krateo.io/maturity": "alpha", "krateo.io/runs-on": "any-cluster",
+                            "krateo.io/display-name": "Example"}}
     assert check(good, vocab) == ([], []), "the good chart must pass"
     for key, bad in (("krateo.io/kind", "blueprint"), ("krateo.io/category", "security"), ("krateo.io/maturity", "stable"),
                      ("krateo.io/runs-on", "any-cluster, github"), ("krateo.io/runs-on", "github,github"),
@@ -161,7 +232,8 @@ def self_test():
             c["annotations"][key] = bad
         assert check(c, vocab)[0], "a planted fault must fail: %s=%r" % (key, bad)
     op = {"annotations": {"krateo.io/kind": "operator", "krateo.io/manages": "github,any-cluster",
-                          "krateo.io/provides-component": "my-op", "krateo.io/setup": "Create the credentials Secret first."}}
+                          "krateo.io/provides-component": "my-op", "krateo.io/setup": "Create the credentials Secret first.",
+                          "krateo.io/display-name": "My operator", "krateo.io/install-namespace": "my-op"}}
     render = "kind: Deployment\nmetadata:\n  labels:\n    app.kubernetes.io/name: my-op\n"
     assert check(op, vocab, render) == ([], []), "the good operator must pass"
     assert check(op, vocab, render.replace("my-op", "other"))[0], "a wrong component name must fail against the render"
@@ -181,6 +253,30 @@ def self_test():
                check(pack, vocab, "kind: CustomResourceDefinition\nmetadata:\n  name: a.example.io\n")[0]), "none must fail"
     assert check(pack, vocab, "kind: ConfigMap\n")[0], "no CRD must fail"
     assert check(pack, vocab, crd % "1.4.2" + "---\nkind: Deployment\n")[0], "a workload must fail"
+    for good_dc in ("a-pack", "a-pack,b-pack"):
+        c = {"annotations": dict(op["annotations"])}
+        c["annotations"]["krateo.io/definitions-chart"] = good_dc
+        assert check(c, vocab, render, {"a-pack", "b-pack"})[0] == [], "a definitions-chart list must pass: %s" % good_dc
+    for bad_dc in ("a-pack,", "a-pack,,b-pack", "a-pack,a-pack", "a-pack,not-there", ",", 5):
+        c = {"annotations": dict(op["annotations"])}
+        c["annotations"]["krateo.io/definitions-chart"] = bad_dc
+        assert check(c, vocab, render, {"a-pack", "b-pack"})[0], "a planted fault must fail: definitions-chart=%r" % (bad_dc,)
+    ns = lambda kind, v: check({"annotations": {"krateo.io/kind": kind, "krateo.io/install-namespace": v}}, vocab)[0]
+    assert not [e for e in ns("operator", "example-system") if "install-namespace" in e], "one label must pass"
+    for bad_ns in ("Example", "a,b", "a b", "-a", "", 5):
+        assert [e for e in ns("operator", bad_ns) if "install-namespace" in e], "install-namespace=%r must fail" % (bad_ns,)
+    assert [e for e in ns("outcome", "example-system") if "install-namespace" in e], "wrong kind must fail"
+    dn = lambda kind, v: check({"annotations": {"krateo.io/kind": kind, "krateo.io/display-name": v}}, vocab)
+    assert not [e for e in dn("operator", "Example Operator")[0] if "display-name" in e], "a title must pass"
+    for bad_dn in ("x" * 61, "one\ntwo", "Use `x`", "**b**"):
+        assert [e for e in dn("operator", bad_dn)[0] if "display-name" in e], "operator display-name=%r must fail" % bad_dn
+        assert not [e for e in dn("definitions", bad_dn)[0] if "display-name" in e], "other kinds only warn"
+        assert [w for w in dn("definitions", bad_dn)[1] if "display-name" in w], "other kinds warn"
+    assert [w for w in dn("operator", None)[1] if "display-name" in w], "operator without a title warns"
+    assert [w for w in dn("outcome", None)[1] if "display-name" in w], "outcome without a title warns"
+    assert not [w for w in dn("page-set", None)[1] if "display-name" in w], "another kind without a title is not warned"
+    assert [w for w in dn("definitions", None)[1] if "install-namespace" in w], "a missing install-namespace warns"
+    assert not [w for w in dn("outcome", None)[1] if "install-namespace" in w], "an outcome has no install-namespace to miss"
     old = {"appVersion": "1.0.0", "annotations": {"krateo.io/kind": "page-set"}}
     assert check(old, vocab, "kind: CustomResourceDefinition\nmetadata:\n  name: a.example.io\n") == ([], []), \
         "a chart of another kind is not looked at by rule 25"
@@ -191,12 +287,21 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--self-test"]:
         self_test()
         sys.exit(0)
-    if len(sys.argv) not in (3, 4):
+    argv = sys.argv[1:]
+    index = None
+    if "--index" in argv:
+        i = argv.index("--index")
+        if i + 1 >= len(argv):
+            sys.exit(__doc__)
+        loaded = yaml.safe_load(open(argv[i + 1]))
+        index = set((loaded.get("entries") or {}).keys()) if isinstance(loaded, dict) else {str(x) for x in (loaded or [])}
+        del argv[i:i + 2]
+    if len(argv) not in (2, 3):
         sys.exit(__doc__)
-    chart = yaml.safe_load(open(sys.argv[1]))
-    render = open(sys.argv[3]).read() if len(sys.argv) == 4 else None
+    chart = yaml.safe_load(open(argv[0]))
+    render = open(argv[2]).read() if len(argv) == 3 else None
     try:
-        errs, warns = check(chart, yaml.safe_load(open(sys.argv[2])), render)
+        errs, warns = check(chart, yaml.safe_load(open(argv[1])), render, index)
     except yaml.YAMLError as e:  # an unreadable render is a failure, never a pass
         print("::error::the render cannot be read as YAML: " + str(e).splitlines()[0])
         sys.exit(1)

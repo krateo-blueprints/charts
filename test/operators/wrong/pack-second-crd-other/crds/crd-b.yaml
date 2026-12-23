@@ -4,6 +4,7 @@ metadata:
   name: gadgets.example.invalid
   annotations:
     krateo.io/definitions-version: "1.4.1"
+    krateo.io/definitions-chart: "pack-second-crd-other"
 spec:
   group: example.invalid
   names:

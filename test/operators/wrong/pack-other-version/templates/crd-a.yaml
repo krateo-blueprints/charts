@@ -4,6 +4,7 @@ metadata:
   name: widgets.example.invalid
   annotations:
     krateo.io/definitions-version: "1.3.0"
+    krateo.io/definitions-chart: {{ .Chart.Name | quote }}
 spec:
   group: example.invalid
   names:

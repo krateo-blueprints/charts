@@ -1,0 +1,7 @@
+apiVersion: v2
+name: pack-chart-missing
+version: 0.1.0
+appVersion: "1.4.2"
+annotations:
+  krateo.io/kind: definitions
+  krateo.io/install-namespace: example-system
