@@ -128331,6 +128331,42 @@ entries:
     version: 0.2.0
   web-app:
   - annotations:
+      krateo.io/category: environment
+      krateo.io/creates: |-
+        1 apps/Deployment
+        1 core/ConfigMap
+        1 core/Service
+      krateo.io/display-name: Web app
+      krateo.io/images: public.ecr.aws/nginx/nginx-unprivileged@sha256:169b069632fc542f6cee7a4bc7df2c50c27364faa26df14a0fbff44ea2092607
+      krateo.io/kind: outcome
+      krateo.io/maturity: alpha
+      krateo.io/runs-on: any-cluster
+      krateo.io/source-repo: https://github.com/krateo-blueprints/web-app-blueprint
+      org.opencontainers.image.ref.name: 0.1.1
+      org.opencontainers.image.revision: aae736d9b8560d1f5ac1c917db5348c17d689839
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/web-app-blueprint
+      org.opencontainers.image.version: 0.1.1
+    apiVersion: v2
+    appVersion: 0.1.1
+    created: "2026-12-23T20:30:13.671276525Z"
+    description: 'A small web application: an unprivileged nginx serving a page you
+      configure, behind a ClusterIP Service, with an optional autoscaler.'
+    digest: 2cc393885dacd8c4217de71dcb33b73f0a2bc7ca05d6c989af92e0cfc61327a7
+    home: https://github.com/krateo-blueprints/web-app-blueprint
+    icon: https://raw.githubusercontent.com/krateoplatformops/krateo/main/docs/media/logo.svg
+    keywords:
+    - web
+    - nginx
+    - application
+    - blueprint
+    name: web-app
+    sources:
+    - https://github.com/krateo-blueprints/web-app-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/web-app-0.1.1/web-app-0.1.1.tgz
+    version: 0.1.1
+  - annotations:
       krateo.io/images: public.ecr.aws/nginx/nginx-unprivileged@sha256:169b069632fc542f6cee7a4bc7df2c50c27364faa26df14a0fbff44ea2092607
       krateo.io/source-repo: https://github.com/krateo-blueprints/web-app-blueprint
       org.opencontainers.image.ref.name: 0.1.0
@@ -129752,4 +129788,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-23T18:46:30.53969065Z"
+generated: "2026-12-23T20:30:13.670557014Z"
