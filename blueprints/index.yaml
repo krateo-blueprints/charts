@@ -118273,6 +118273,36 @@ entries:
   rook-ceph-cluster:
   - annotations:
       krateo.io/category: storage
+      org.opencontainers.image.ref.name: 0.1.1
+      org.opencontainers.image.revision: 31520e71ffaf44cccd28038459330343752a28aa
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/rook-ceph-blueprint
+      org.opencontainers.image.version: 0.1.1
+    apiVersion: v2
+    appVersion: 1.21.3
+    created: "2026-12-23T20:58:02.980915188Z"
+    description: A Ceph cluster for OpenStack as Rook custom resources only (CephCluster,
+      CephBlockPool, CephClient) and the read grant the OpenStack blueprint's key
+      copies need, as a Krateo blueprint.
+    digest: b4e87a7e0988f857645ba7757ae70b2fb2bf28be616b20cfca8f12a9a3b49c46
+    home: https://github.com/krateo-blueprints/rook-ceph-blueprint
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - rook
+    - ceph
+    - storage
+    - openstack
+    maintainers:
+    - name: krateo
+    name: rook-ceph-cluster
+    sources:
+    - https://github.com/krateo-blueprints/rook-ceph-blueprint
+    - https://github.com/rook/rook
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/rook-ceph-cluster-0.1.1/rook-ceph-cluster-0.1.1.tgz
+    version: 0.1.1
+  - annotations:
+      krateo.io/category: storage
       org.opencontainers.image.ref.name: 0.1.0
       org.opencontainers.image.revision: 5cf5386ae8123f293034f832a753dfed3706115e
       org.opencontainers.image.source: https://github.com/krateo-blueprints/rook-ceph-blueprint
@@ -118302,6 +118332,36 @@ entries:
     - https://github.com/krateo-blueprints/charts/releases/download/rook-ceph-cluster-0.1.0/rook-ceph-cluster-0.1.0.tgz
     version: 0.1.0
   rook-operator:
+  - annotations:
+      krateo.io/category: storage
+      krateo.io/upstream: rook/rook v1.21.3
+      org.opencontainers.image.ref.name: 0.1.1
+      org.opencontainers.image.revision: 31520e71ffaf44cccd28038459330343752a28aa
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/rook-ceph-blueprint
+      org.opencontainers.image.version: 0.1.1
+    apiVersion: v2
+    appVersion: 1.21.3
+    created: "2026-12-23T20:58:03.880074552Z"
+    description: The Rook Ceph operator and its CustomResourceDefinitions, vendored
+      from Rook's release manifests, as a Krateo blueprint.
+    digest: 422bd801dc2bb3df3632fd9e2ba8b6167ef0670ae9c4d1dedbb375231f274fd3
+    home: https://github.com/krateo-blueprints/rook-ceph-blueprint
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - rook
+    - ceph
+    - storage
+    - operator
+    maintainers:
+    - name: krateo
+    name: rook-operator
+    sources:
+    - https://github.com/krateo-blueprints/rook-ceph-blueprint
+    - https://github.com/rook/rook
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/rook-operator-0.1.1/rook-operator-0.1.1.tgz
+    version: 0.1.1
   - annotations:
       krateo.io/category: storage
       krateo.io/upstream: rook/rook v1.21.3
@@ -129819,4 +129879,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-23T20:53:33.558569145Z"
+generated: "2026-12-23T20:58:03.876322982Z"
