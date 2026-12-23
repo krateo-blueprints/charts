@@ -10203,6 +10203,4419 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/operators/krateo-authn-crd-0.22.4.tgz
     version: 0.22.4
+  krateo-aws-ack-acm:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-acm-crds
+      krateo.io/display-name: AWS Certificate Manager
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: acm-chart
+      krateo.io/requires-acm-chart-crd: '>= 1.13.0'
+      krateo.io/requires-crd: acmedomainvalidations.acm.services.k8s.aws, acmeendpoints.acm.services.k8s.aws,
+        acmeexternalaccountbindings.acm.services.k8s.aws, certificates.acm.services.k8s.aws,
+        adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.13.0
+    created: "2026-12-23T00:16:15.526958311Z"
+    dependencies:
+    - alias: ack
+      name: acm-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.13.0
+    description: The AWS Controllers for Kubernetes (ACK) Certificate Manager operator,
+      for provisioning AWS Certificate Manager resources from Krateo Compositions.
+    digest: 7ebf879f0de352d44162bf73899543f22685d64f6ab097ad0244ccbfe817c5ea
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - acm
+    - operator
+    name: krateo-aws-ack-acm
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-acm-0.4.0/krateo-aws-ack-acm-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-acm-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.13.0
+    created: "2026-12-23T00:16:15.749708714Z"
+    description: Definitions (CRDs) of the ACK Certificate Manager operator. Install
+      and update it before krateo-aws-ack-acm.
+    digest: 4f3a1c08f7a138fdd79b8f456eb4d79ae73fe2f432fe57079e7eec4337e1b2c5
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-acm-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-acm-crds-0.4.0/krateo-aws-ack-acm-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-acmpca:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-acmpca-crds
+      krateo.io/display-name: AWS Private CA
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: acmpca-chart
+      krateo.io/requires-acmpca-chart-crd: '>= 1.10.0'
+      krateo.io/requires-crd: certificateauthorities.acmpca.services.k8s.aws, certificateauthorityactivations.acmpca.services.k8s.aws,
+        certificates.acmpca.services.k8s.aws, adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws,
+        iamroleselectors.services.k8s.aws
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.10.0
+    created: "2026-12-23T00:16:15.984292286Z"
+    dependencies:
+    - alias: ack
+      name: acmpca-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.10.0
+    description: The AWS Controllers for Kubernetes (ACK) Private CA operator, for
+      provisioning AWS Private CA resources from Krateo Compositions.
+    digest: 86591ddd5ead3e7764fc0a7ec38ad1c97e075fe040ebaa761546f29f15c3b233
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - acmpca
+    - operator
+    name: krateo-aws-ack-acmpca
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-acmpca-0.4.0/krateo-aws-ack-acmpca-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-acmpca-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.10.0
+    created: "2026-12-23T00:16:16.263217784Z"
+    description: Definitions (CRDs) of the ACK Private CA operator. Install and update
+      it before krateo-aws-ack-acmpca.
+    digest: 2aa915efa4c0369679b02a6a118a55fd49f01b3711db4cf33680661d026b5363
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-acmpca-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-acmpca-crds-0.4.0/krateo-aws-ack-acmpca-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-apigateway:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-apigateway-crds
+      krateo.io/display-name: Amazon API Gateway (REST)
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: apigateway-chart
+      krateo.io/requires-apigateway-chart-crd: '>= 1.13.0'
+      krateo.io/requires-crd: apiintegrationresponses.apigateway.services.k8s.aws,
+        apikeys.apigateway.services.k8s.aws, apimethodresponses.apigateway.services.k8s.aws,
+        authorizers.apigateway.services.k8s.aws, deployments.apigateway.services.k8s.aws,
+        integrations.apigateway.services.k8s.aws, methods.apigateway.services.k8s.aws,
+        resources.apigateway.services.k8s.aws, restapis.apigateway.services.k8s.aws,
+        stages.apigateway.services.k8s.aws, vpclinks.apigateway.services.k8s.aws,
+        adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.13.0
+    created: "2026-12-23T00:16:16.477711842Z"
+    dependencies:
+    - alias: ack
+      name: apigateway-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.13.0
+    description: The AWS Controllers for Kubernetes (ACK) API Gateway (REST) operator,
+      for provisioning AWS API Gateway (REST) resources from Krateo Compositions.
+    digest: d7765285097a6e6ab30d2608498ecf8f2981450ef7f9f3ac3df3cb47aa76c39f
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - apigateway
+    - operator
+    name: krateo-aws-ack-apigateway
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-apigateway-0.4.0/krateo-aws-ack-apigateway-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-apigateway-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.13.0
+    created: "2026-12-23T00:16:16.66971289Z"
+    description: Definitions (CRDs) of the ACK API Gateway (REST) operator. Install
+      and update it before krateo-aws-ack-apigateway.
+    digest: dd2fdff14c86702913c786043020ac663e5312cc076a4861a1f449ad3fb1352b
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-apigateway-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-apigateway-crds-0.4.0/krateo-aws-ack-apigateway-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-apigatewayv2:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-apigatewayv2-crds
+      krateo.io/display-name: Amazon API Gateway (HTTP and WebSocket)
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: apigatewayv2-chart
+      krateo.io/requires-apigatewayv2-chart-crd: '>= 1.10.0'
+      krateo.io/requires-crd: apimappings.apigatewayv2.services.k8s.aws, apis.apigatewayv2.services.k8s.aws,
+        authorizers.apigatewayv2.services.k8s.aws, deployments.apigatewayv2.services.k8s.aws,
+        domainnames.apigatewayv2.services.k8s.aws, integrations.apigatewayv2.services.k8s.aws,
+        routes.apigatewayv2.services.k8s.aws, stages.apigatewayv2.services.k8s.aws,
+        vpclinks.apigatewayv2.services.k8s.aws, adoptedresources.services.k8s.aws,
+        fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.10.0
+    created: "2026-12-23T00:16:16.871607964Z"
+    dependencies:
+    - alias: ack
+      name: apigatewayv2-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.10.0
+    description: The AWS Controllers for Kubernetes (ACK) API Gateway (HTTP and WebSocket)
+      operator, for provisioning AWS API Gateway (HTTP and WebSocket) resources from
+      Krateo Compositions.
+    digest: fbb7c7e3ef3a9a6470ae26cc1b987d4b2d84a6fd0c98fc49f927d1f927874ff1
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - apigatewayv2
+    - operator
+    name: krateo-aws-ack-apigatewayv2
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-apigatewayv2-0.4.0/krateo-aws-ack-apigatewayv2-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-apigatewayv2-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.10.0
+    created: "2026-12-23T00:16:17.063336053Z"
+    description: Definitions (CRDs) of the ACK API Gateway (HTTP and WebSocket) operator.
+      Install and update it before krateo-aws-ack-apigatewayv2.
+    digest: aa088e62f54ee98a71092fba259bcd99f344738b19497528911f34975c8429d4
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-apigatewayv2-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-apigatewayv2-crds-0.4.0/krateo-aws-ack-apigatewayv2-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-applicationautoscaling:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-applicationautoscaling-crds
+      krateo.io/display-name: AWS Application Auto Scaling
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: applicationautoscaling-chart
+      krateo.io/requires-applicationautoscaling-chart-crd: '>= 1.11.0'
+      krateo.io/requires-crd: scalabletargets.applicationautoscaling.services.k8s.aws,
+        scalingpolicies.applicationautoscaling.services.k8s.aws, adoptedresources.services.k8s.aws,
+        fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.11.0
+    created: "2026-12-23T00:16:17.267955183Z"
+    dependencies:
+    - alias: ack
+      name: applicationautoscaling-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.11.0
+    description: The AWS Controllers for Kubernetes (ACK) Application Auto Scaling
+      operator, for provisioning AWS Application Auto Scaling resources from Krateo
+      Compositions.
+    digest: e0467b3b69b80806a3f40f3fbeaff38a5fe8409def0d3deeeecfbe152edd18db
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - applicationautoscaling
+    - operator
+    name: krateo-aws-ack-applicationautoscaling
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-applicationautoscaling-0.4.0/krateo-aws-ack-applicationautoscaling-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-applicationautoscaling-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.11.0
+    created: "2026-12-23T00:16:17.458686381Z"
+    description: Definitions (CRDs) of the ACK Application Auto Scaling operator.
+      Install and update it before krateo-aws-ack-applicationautoscaling.
+    digest: d7984b702c486d09ab46e89bc3bdc622a380c91869b3247ba08d18e018203975
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-applicationautoscaling-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-applicationautoscaling-crds-0.4.0/krateo-aws-ack-applicationautoscaling-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-athena:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-athena-crds
+      krateo.io/display-name: Amazon Athena
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: athena-chart
+      krateo.io/requires-athena-chart-crd: '>= 1.12.0'
+      krateo.io/requires-crd: datacatalogs.athena.services.k8s.aws, preparedstatements.athena.services.k8s.aws,
+        workgroups.athena.services.k8s.aws, adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws,
+        iamroleselectors.services.k8s.aws
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.12.0
+    created: "2026-12-23T00:16:17.661677458Z"
+    dependencies:
+    - alias: ack
+      name: athena-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.12.0
+    description: The AWS Controllers for Kubernetes (ACK) Athena operator, for provisioning
+      AWS Athena resources from Krateo Compositions.
+    digest: 178af9fe3145c0a7fe06fed1cbe4e0180fa60a9d26a49f8fd70d74454e42a0b1
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - athena
+    - operator
+    name: krateo-aws-ack-athena
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-athena-0.4.0/krateo-aws-ack-athena-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-athena-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.12.0
+    created: "2026-12-23T00:16:17.860149967Z"
+    description: Definitions (CRDs) of the ACK Athena operator. Install and update
+      it before krateo-aws-ack-athena.
+    digest: 79bf5a7f44ecd015734d19b8be021676cd1a5f5d994ecb3c43cf8c8477cd7fc5
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-athena-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-athena-crds-0.4.0/krateo-aws-ack-athena-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-autoscaling:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-autoscaling-crds
+      krateo.io/display-name: Amazon EC2 Auto Scaling
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: autoscaling-chart
+      krateo.io/requires-autoscaling-chart-crd: '>= 1.8.0'
+      krateo.io/requires-crd: autoscalinggroups.autoscaling.services.k8s.aws, adoptedresources.services.k8s.aws,
+        fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.8.0
+    created: "2026-12-23T00:16:18.062160313Z"
+    dependencies:
+    - alias: ack
+      name: autoscaling-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.8.0
+    description: The AWS Controllers for Kubernetes (ACK) EC2 Auto Scaling operator,
+      for provisioning AWS EC2 Auto Scaling resources from Krateo Compositions.
+    digest: d00380f14dac3162d1dc9275f8103a278b4fc2fc8dcb58b55149eb818d41c442
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - autoscaling
+    - operator
+    name: krateo-aws-ack-autoscaling
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-autoscaling-0.4.0/krateo-aws-ack-autoscaling-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-autoscaling-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.8.0
+    created: "2026-12-23T00:16:18.274517987Z"
+    description: Definitions (CRDs) of the ACK EC2 Auto Scaling operator. Install
+      and update it before krateo-aws-ack-autoscaling.
+    digest: 1a45758cf26ea106d75529b44315cc9dcb1ee6bef8edcf77c9c6dd328d8ceeea
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-autoscaling-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-autoscaling-crds-0.4.0/krateo-aws-ack-autoscaling-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-backup:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-backup-crds
+      krateo.io/display-name: AWS Backup
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: backup-chart
+      krateo.io/requires-backup-chart-crd: '>= 1.7.0'
+      krateo.io/requires-crd: backupplans.backup.services.k8s.aws, backupselections.backup.services.k8s.aws,
+        backupvaults.backup.services.k8s.aws, logicallyairgappedbackupvaults.backup.services.k8s.aws,
+        adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.7.0
+    created: "2026-12-23T00:16:18.477306134Z"
+    dependencies:
+    - alias: ack
+      name: backup-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.7.0
+    description: The AWS Controllers for Kubernetes (ACK) Backup operator, for provisioning
+      AWS Backup resources from Krateo Compositions.
+    digest: cdc07f65a7dd818f20f659d4b8a506a9918dd615dc122545600a8097e472738d
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - backup
+    - operator
+    name: krateo-aws-ack-backup
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-backup-0.4.0/krateo-aws-ack-backup-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-backup-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.7.0
+    created: "2026-12-23T00:16:18.678901589Z"
+    description: Definitions (CRDs) of the ACK Backup operator. Install and update
+      it before krateo-aws-ack-backup.
+    digest: 96c01bb0033eb28e59a1df43236a16612d5689b41cd4b19afce0087cd18f4794
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-backup-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-backup-crds-0.4.0/krateo-aws-ack-backup-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-bedrock:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-bedrock-crds
+      krateo.io/display-name: Amazon Bedrock
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: bedrock-chart
+      krateo.io/requires-bedrock-chart-crd: '>= 1.8.0'
+      krateo.io/requires-crd: inferenceprofiles.bedrock.services.k8s.aws, adoptedresources.services.k8s.aws,
+        fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.8.0
+    created: "2026-12-23T00:16:18.869283277Z"
+    dependencies:
+    - alias: ack
+      name: bedrock-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.8.0
+    description: The AWS Controllers for Kubernetes (ACK) Bedrock operator, for provisioning
+      AWS Bedrock resources from Krateo Compositions.
+    digest: eb62475b5add002225d7a8c505bb6532907cd4975210b48eedd77f9c235455f8
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - bedrock
+    - operator
+    name: krateo-aws-ack-bedrock
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-bedrock-0.4.0/krateo-aws-ack-bedrock-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-bedrock-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.8.0
+    created: "2026-12-23T00:16:19.078694125Z"
+    description: Definitions (CRDs) of the ACK Bedrock operator. Install and update
+      it before krateo-aws-ack-bedrock.
+    digest: 7954e0bf030320fcb806bd5dddfab285c21a8ad8269e6b8d5600b8e27dda6ba6
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-bedrock-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-bedrock-crds-0.4.0/krateo-aws-ack-bedrock-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-bedrockagent:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-bedrockagent-crds
+      krateo.io/display-name: Amazon Bedrock Agents
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: bedrockagent-chart
+      krateo.io/requires-bedrockagent-chart-crd: '>= 1.8.0'
+      krateo.io/requires-crd: agents.bedrockagent.services.k8s.aws, adoptedresources.services.k8s.aws,
+        fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.8.0
+    created: "2026-12-23T00:16:19.26992173Z"
+    dependencies:
+    - alias: ack
+      name: bedrockagent-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.8.0
+    description: The AWS Controllers for Kubernetes (ACK) Bedrock Agents operator,
+      for provisioning AWS Bedrock Agents resources from Krateo Compositions.
+    digest: 24a1641e8ad84c5ddb50546b8977fcada99b94aefda5aec0997af377a37f8d58
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - bedrockagent
+    - operator
+    name: krateo-aws-ack-bedrockagent
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-bedrockagent-0.4.0/krateo-aws-ack-bedrockagent-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-bedrockagent-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.8.0
+    created: "2026-12-23T00:16:19.46789261Z"
+    description: Definitions (CRDs) of the ACK Bedrock Agents operator. Install and
+      update it before krateo-aws-ack-bedrockagent.
+    digest: 3dac4eb1d7bcad544780d21eb82e3bcba3abc3421495927f3d7bc0f484a24d40
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-bedrockagent-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-bedrockagent-crds-0.4.0/krateo-aws-ack-bedrockagent-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-bedrockagentcorecontrol:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-bedrockagentcorecontrol-crds
+      krateo.io/display-name: Amazon Bedrock AgentCore
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: bedrockagentcorecontrol-chart
+      krateo.io/requires-bedrockagentcorecontrol-chart-crd: '>= 1.22.0'
+      krateo.io/requires-crd: agentruntimeendpoints.bedrockagentcorecontrol.services.k8s.aws,
+        agentruntimes.bedrockagentcorecontrol.services.k8s.aws, apikeycredentialproviders.bedrockagentcorecontrol.services.k8s.aws,
+        browserprofiles.bedrockagentcorecontrol.services.k8s.aws, browsers.bedrockagentcorecontrol.services.k8s.aws,
+        codeinterpreters.bedrockagentcorecontrol.services.k8s.aws, gatewayratelimits.bedrockagentcorecontrol.services.k8s.aws,
+        gateways.bedrockagentcorecontrol.services.k8s.aws, gatewaytargets.bedrockagentcorecontrol.services.k8s.aws,
+        harnessendpoints.bedrockagentcorecontrol.services.k8s.aws, harnesses.bedrockagentcorecontrol.services.k8s.aws,
+        memories.bedrockagentcorecontrol.services.k8s.aws, policies.bedrockagentcorecontrol.services.k8s.aws,
+        policyengines.bedrockagentcorecontrol.services.k8s.aws, workloadidentities.bedrockagentcorecontrol.services.k8s.aws,
+        adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.22.0
+    created: "2026-12-23T00:16:19.673887428Z"
+    dependencies:
+    - alias: ack
+      name: bedrockagentcorecontrol-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.22.0
+    description: The AWS Controllers for Kubernetes (ACK) Bedrock AgentCore operator,
+      for provisioning AWS Bedrock AgentCore resources from Krateo Compositions.
+    digest: 695b9fa2b3a03aa6f172239d84e132de68478972d1ccd6982728418322c75f68
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - bedrockagentcorecontrol
+    - operator
+    name: krateo-aws-ack-bedrockagentcorecontrol
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-bedrockagentcorecontrol-0.4.0/krateo-aws-ack-bedrockagentcorecontrol-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-bedrockagentcorecontrol-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.22.0
+    created: "2026-12-23T00:16:19.871257244Z"
+    description: Definitions (CRDs) of the ACK Bedrock AgentCore operator. Install
+      and update it before krateo-aws-ack-bedrockagentcorecontrol.
+    digest: 816268ea22c073a30ebb8a85fd2790ddbb3b760d9e98a488e8e81a64d80bb78c
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-bedrockagentcorecontrol-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-bedrockagentcorecontrol-crds-0.4.0/krateo-aws-ack-bedrockagentcorecontrol-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-cloudfront:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-cloudfront-crds
+      krateo.io/display-name: Amazon CloudFront
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: cloudfront-chart
+      krateo.io/requires-cloudfront-chart-crd: '>= 1.12.0'
+      krateo.io/requires-crd: cachepolicies.cloudfront.services.k8s.aws, connectiongroups.cloudfront.services.k8s.aws,
+        distributions.cloudfront.services.k8s.aws, distributiontenants.cloudfront.services.k8s.aws,
+        functions.cloudfront.services.k8s.aws, originaccesscontrols.cloudfront.services.k8s.aws,
+        originrequestpolicies.cloudfront.services.k8s.aws, responseheaderspolicies.cloudfront.services.k8s.aws,
+        vpcorigins.cloudfront.services.k8s.aws, adoptedresources.services.k8s.aws,
+        fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.12.0
+    created: "2026-12-23T00:16:20.06730693Z"
+    dependencies:
+    - alias: ack
+      name: cloudfront-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.12.0
+    description: The AWS Controllers for Kubernetes (ACK) CloudFront operator, for
+      provisioning AWS CloudFront resources from Krateo Compositions.
+    digest: 43466eef613c52725dc8489122c011feb712344fc9d6ec3c234190467a077cc7
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - cloudfront
+    - operator
+    name: krateo-aws-ack-cloudfront
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-cloudfront-0.4.0/krateo-aws-ack-cloudfront-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-cloudfront-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.12.0
+    created: "2026-12-23T00:16:20.262268912Z"
+    description: Definitions (CRDs) of the ACK CloudFront operator. Install and update
+      it before krateo-aws-ack-cloudfront.
+    digest: d8b5dd793b85ef686adb1ff3d7d122f2071def08669ac9eb90f45df293db2690
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-cloudfront-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-cloudfront-crds-0.4.0/krateo-aws-ack-cloudfront-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-cloudtrail:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-cloudtrail-crds
+      krateo.io/display-name: AWS CloudTrail
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: cloudtrail-chart
+      krateo.io/requires-cloudtrail-chart-crd: '>= 1.11.0'
+      krateo.io/requires-crd: eventdatastores.cloudtrail.services.k8s.aws, trails.cloudtrail.services.k8s.aws,
+        adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.11.0
+    created: "2026-12-23T00:16:20.459859222Z"
+    dependencies:
+    - alias: ack
+      name: cloudtrail-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.11.0
+    description: The AWS Controllers for Kubernetes (ACK) CloudTrail operator, for
+      provisioning AWS CloudTrail resources from Krateo Compositions.
+    digest: 907c94b9cd0c0e73575b64cfbd5dc0f569668cc73ce6e2269eae0d6e2cb36020
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - cloudtrail
+    - operator
+    name: krateo-aws-ack-cloudtrail
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-cloudtrail-0.4.0/krateo-aws-ack-cloudtrail-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-cloudtrail-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.11.0
+    created: "2026-12-23T00:16:20.653540707Z"
+    description: Definitions (CRDs) of the ACK CloudTrail operator. Install and update
+      it before krateo-aws-ack-cloudtrail.
+    digest: 162a1c2f2f921157a8386490af2458d800bf212207d6cb2434343d778aec5375
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-cloudtrail-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-cloudtrail-crds-0.4.0/krateo-aws-ack-cloudtrail-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-cloudwatch:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-cloudwatch-crds
+      krateo.io/display-name: Amazon CloudWatch
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: cloudwatch-chart
+      krateo.io/requires-cloudwatch-chart-crd: '>= 1.13.1'
+      krateo.io/requires-crd: dashboards.cloudwatch.services.k8s.aws, metricalarms.cloudwatch.services.k8s.aws,
+        metricstreams.cloudwatch.services.k8s.aws, adoptedresources.services.k8s.aws,
+        fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.13.1
+    created: "2026-12-23T00:16:20.847762502Z"
+    dependencies:
+    - alias: ack
+      name: cloudwatch-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.13.1
+    description: The AWS Controllers for Kubernetes (ACK) CloudWatch operator, for
+      provisioning AWS CloudWatch resources from Krateo Compositions.
+    digest: c0dc1212ed91d8532f469830434fa6aa94f60e060d1862c2bcd8188282dc3d77
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - cloudwatch
+    - operator
+    name: krateo-aws-ack-cloudwatch
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-cloudwatch-0.4.0/krateo-aws-ack-cloudwatch-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-cloudwatch-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.13.1
+    created: "2026-12-23T00:16:21.041227903Z"
+    description: Definitions (CRDs) of the ACK CloudWatch operator. Install and update
+      it before krateo-aws-ack-cloudwatch.
+    digest: 0da9f040c2807f7155a1330c9c64014780e11ff2039554f4e41365338b3d9277
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-cloudwatch-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-cloudwatch-crds-0.4.0/krateo-aws-ack-cloudwatch-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-cloudwatchlogs:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-cloudwatchlogs-crds
+      krateo.io/display-name: Amazon CloudWatch Logs
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: cloudwatchlogs-chart
+      krateo.io/requires-cloudwatchlogs-chart-crd: '>= 1.12.0'
+      krateo.io/requires-crd: deliveries.cloudwatchlogs.services.k8s.aws, deliverydestinationpolicies.cloudwatchlogs.services.k8s.aws,
+        deliverydestinations.cloudwatchlogs.services.k8s.aws, deliverysources.cloudwatchlogs.services.k8s.aws,
+        loggroups.cloudwatchlogs.services.k8s.aws, resourcepolicies.cloudwatchlogs.services.k8s.aws,
+        adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.12.0
+    created: "2026-12-23T00:16:21.234568951Z"
+    dependencies:
+    - alias: ack
+      name: cloudwatchlogs-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.12.0
+    description: The AWS Controllers for Kubernetes (ACK) CloudWatch Logs operator,
+      for provisioning AWS CloudWatch Logs resources from Krateo Compositions.
+    digest: 354600d1637368170437bd7edc3a097199abdf1dca3d183fbe5a003047e56945
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - cloudwatchlogs
+    - operator
+    name: krateo-aws-ack-cloudwatchlogs
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-cloudwatchlogs-0.4.0/krateo-aws-ack-cloudwatchlogs-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-cloudwatchlogs-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.12.0
+    created: "2026-12-23T00:16:21.441046575Z"
+    description: Definitions (CRDs) of the ACK CloudWatch Logs operator. Install and
+      update it before krateo-aws-ack-cloudwatchlogs.
+    digest: 763bd1f563a1888b9500b6abf081d2b123ecf4f23c53571cab26f17af820319b
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-cloudwatchlogs-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-cloudwatchlogs-crds-0.4.0/krateo-aws-ack-cloudwatchlogs-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-codeartifact:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-codeartifact-crds
+      krateo.io/display-name: AWS CodeArtifact
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: codeartifact-chart
+      krateo.io/requires-codeartifact-chart-crd: '>= 1.11.0'
+      krateo.io/requires-crd: domains.codeartifact.services.k8s.aws, packagegroups.codeartifact.services.k8s.aws,
+        adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.11.0
+    created: "2026-12-23T00:16:21.641127119Z"
+    dependencies:
+    - alias: ack
+      name: codeartifact-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.11.0
+    description: The AWS Controllers for Kubernetes (ACK) CodeArtifact operator, for
+      provisioning AWS CodeArtifact resources from Krateo Compositions.
+    digest: 3336d980faa410717141ad0351ec2f254b2783c71f769ab853792154225d0ad5
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - codeartifact
+    - operator
+    name: krateo-aws-ack-codeartifact
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-codeartifact-0.4.0/krateo-aws-ack-codeartifact-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-codeartifact-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.11.0
+    created: "2026-12-23T00:16:21.837894996Z"
+    description: Definitions (CRDs) of the ACK CodeArtifact operator. Install and
+      update it before krateo-aws-ack-codeartifact.
+    digest: 93f53d2cbe5148d9e96d7af07a36401c5aa286138898a88f32ac2f52becf970a
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-codeartifact-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-codeartifact-crds-0.4.0/krateo-aws-ack-codeartifact-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-cognitoidentityprovider:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-cognitoidentityprovider-crds
+      krateo.io/display-name: Amazon Cognito User Pools
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: cognitoidentityprovider-chart
+      krateo.io/requires-cognitoidentityprovider-chart-crd: '>= 1.11.0'
+      krateo.io/requires-crd: resourceservers.cognitoidentityprovider.services.k8s.aws,
+        userpoolclients.cognitoidentityprovider.services.k8s.aws, userpools.cognitoidentityprovider.services.k8s.aws,
+        adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.11.0
+    created: "2026-12-23T00:16:22.038714686Z"
+    dependencies:
+    - alias: ack
+      name: cognitoidentityprovider-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.11.0
+    description: The AWS Controllers for Kubernetes (ACK) Cognito User Pools operator,
+      for provisioning AWS Cognito User Pools resources from Krateo Compositions.
+    digest: 6489cd8ffeb73ebfaa543a216208ad1cc8b4a645e910550201885e187144aa8a
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - cognitoidentityprovider
+    - operator
+    name: krateo-aws-ack-cognitoidentityprovider
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-cognitoidentityprovider-0.4.0/krateo-aws-ack-cognitoidentityprovider-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-cognitoidentityprovider-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.11.0
+    created: "2026-12-23T00:16:22.24430641Z"
+    description: Definitions (CRDs) of the ACK Cognito User Pools operator. Install
+      and update it before krateo-aws-ack-cognitoidentityprovider.
+    digest: 81cfdff7a4d362d37d48f27b2905fbf23e8fabe2a8fb91fd375e64dbd7f7ea02
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-cognitoidentityprovider-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-cognitoidentityprovider-crds-0.4.0/krateo-aws-ack-cognitoidentityprovider-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-dms:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-dms-crds
+      krateo.io/display-name: AWS Database Migration Service
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: dms-chart
+      krateo.io/requires-crd: certificates.dms.services.k8s.aws, endpoints.dms.services.k8s.aws,
+        eventsubscriptions.dms.services.k8s.aws, replicationinstances.dms.services.k8s.aws,
+        replicationsubnetgroups.dms.services.k8s.aws, replicationtasks.dms.services.k8s.aws,
+        adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-dms-chart-crd: '>= 0.6.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 0.6.0
+    created: "2026-12-23T00:16:22.445065273Z"
+    dependencies:
+    - alias: ack
+      name: dms-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 0.6.0
+    description: The AWS Controllers for Kubernetes (ACK) Database Migration Service
+      operator, for provisioning AWS Database Migration Service resources from Krateo
+      Compositions.
+    digest: fdb8b842ba4bfd05542c587c18787df919f6eb52bc7ac33455880b3ca36fd21e
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - dms
+    - operator
+    name: krateo-aws-ack-dms
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-dms-0.4.0/krateo-aws-ack-dms-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-dms-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 0.6.0
+    created: "2026-12-23T00:16:22.65615956Z"
+    description: Definitions (CRDs) of the ACK Database Migration Service operator.
+      Install and update it before krateo-aws-ack-dms.
+    digest: fa02384b5d2b567335882fe104eb4f5ff8f528fbd42d80f4f3a939467938e26b
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-dms-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-dms-crds-0.4.0/krateo-aws-ack-dms-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-documentdb:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-documentdb-crds
+      krateo.io/display-name: Amazon DocumentDB
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: documentdb-chart
+      krateo.io/requires-crd: dbclusters.documentdb.services.k8s.aws, dbinstances.documentdb.services.k8s.aws,
+        dbsubnetgroups.documentdb.services.k8s.aws, adoptedresources.services.k8s.aws,
+        fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-documentdb-chart-crd: '>= 1.11.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.11.0
+    created: "2026-12-23T00:16:22.851384255Z"
+    dependencies:
+    - alias: ack
+      name: documentdb-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.11.0
+    description: The AWS Controllers for Kubernetes (ACK) DocumentDB operator, for
+      provisioning AWS DocumentDB resources from Krateo Compositions.
+    digest: 8ce4afc18cf1c87839ee388ab2a5490010295b8ab890d58ff13151630bbac51b
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - documentdb
+    - operator
+    name: krateo-aws-ack-documentdb
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-documentdb-0.4.0/krateo-aws-ack-documentdb-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-documentdb-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.11.0
+    created: "2026-12-23T00:16:23.049154216Z"
+    description: Definitions (CRDs) of the ACK DocumentDB operator. Install and update
+      it before krateo-aws-ack-documentdb.
+    digest: 358fec79ae785217df85e6cabefa4b3cde66ce734dac1c79a3e993baabfe3fe3
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-documentdb-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-documentdb-crds-0.4.0/krateo-aws-ack-documentdb-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-dsql:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-dsql-crds
+      krateo.io/display-name: Amazon Aurora DSQL
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: dsql-chart
+      krateo.io/requires-crd: clusters.dsql.services.k8s.aws, adoptedresources.services.k8s.aws,
+        fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-dsql-chart-crd: '>= 1.6.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.6.0
+    created: "2026-12-23T00:16:23.249060615Z"
+    dependencies:
+    - alias: ack
+      name: dsql-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.6.0
+    description: The AWS Controllers for Kubernetes (ACK) Aurora DSQL operator, for
+      provisioning AWS Aurora DSQL resources from Krateo Compositions.
+    digest: 6a5ebeb4d93a05f782413103966ed7503ef51fd4612e5e3fb50c60f4dd05556d
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - dsql
+    - operator
+    name: krateo-aws-ack-dsql
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-dsql-0.4.0/krateo-aws-ack-dsql-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-dsql-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.6.0
+    created: "2026-12-23T00:16:23.451571949Z"
+    description: Definitions (CRDs) of the ACK Aurora DSQL operator. Install and update
+      it before krateo-aws-ack-dsql.
+    digest: a090c236656e321883541ee964b063486d817da114f0286064708e5151f81c03
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-dsql-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-dsql-crds-0.4.0/krateo-aws-ack-dsql-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-dynamodb:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-dynamodb-crds
+      krateo.io/display-name: Amazon DynamoDB
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: dynamodb-chart
+      krateo.io/requires-crd: backups.dynamodb.services.k8s.aws, globaltables.dynamodb.services.k8s.aws,
+        tables.dynamodb.services.k8s.aws, adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws,
+        iamroleselectors.services.k8s.aws
+      krateo.io/requires-dynamodb-chart-crd: '>= 1.17.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.17.0
+    created: "2026-12-23T00:16:23.647380965Z"
+    dependencies:
+    - alias: ack
+      name: dynamodb-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.17.0
+    description: The AWS Controllers for Kubernetes (ACK) DynamoDB operator, for provisioning
+      AWS DynamoDB resources from Krateo Compositions.
+    digest: 5bb38414eba67e51e82e727ee2a78c8b0761e58b61475777b4fd10f3bd035512
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - dynamodb
+    - operator
+    name: krateo-aws-ack-dynamodb
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-dynamodb-0.4.0/krateo-aws-ack-dynamodb-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-dynamodb-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.17.0
+    created: "2026-12-23T00:16:23.842721136Z"
+    description: Definitions (CRDs) of the ACK DynamoDB operator. Install and update
+      it before krateo-aws-ack-dynamodb.
+    digest: 747b35f58bbbf99f77f7f3ffd4e176cc9b5a33fc7883cd47f3962120bba3cf8b
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-dynamodb-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-dynamodb-crds-0.4.0/krateo-aws-ack-dynamodb-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-ec2:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-ec2-crds
+      krateo.io/display-name: Amazon EC2
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: ec2-chart
+      krateo.io/requires-crd: capacityreservations.ec2.services.k8s.aws, dhcpoptions.ec2.services.k8s.aws,
+        egressonlyinternetgateways.ec2.services.k8s.aws, elasticipaddresses.ec2.services.k8s.aws,
+        flowlogs.ec2.services.k8s.aws, instances.ec2.services.k8s.aws, internetgateways.ec2.services.k8s.aws,
+        launchtemplates.ec2.services.k8s.aws, managedprefixlists.ec2.services.k8s.aws,
+        natgateways.ec2.services.k8s.aws, networkacls.ec2.services.k8s.aws, routetables.ec2.services.k8s.aws,
+        securitygroups.ec2.services.k8s.aws, subnets.ec2.services.k8s.aws, transitgateways.ec2.services.k8s.aws,
+        transitgatewayvpcattachments.ec2.services.k8s.aws, vpcendpoints.ec2.services.k8s.aws,
+        vpcendpointserviceconfigurations.ec2.services.k8s.aws, vpcpeeringconnections.ec2.services.k8s.aws,
+        vpcs.ec2.services.k8s.aws, adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws,
+        iamroleselectors.services.k8s.aws
+      krateo.io/requires-ec2-chart-crd: '>= 1.28.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.28.0
+    created: "2026-12-23T00:16:24.04874428Z"
+    dependencies:
+    - alias: ack
+      name: ec2-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.28.0
+    description: The AWS Controllers for Kubernetes (ACK) EC2 operator, for provisioning
+      AWS EC2 resources from Krateo Compositions.
+    digest: 10d509f161aaabbb26fe65bcaa35f880897cccfe4ce95d24e3bcaa9ac6260b15
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - ec2
+    - operator
+    name: krateo-aws-ack-ec2
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-ec2-0.4.0/krateo-aws-ack-ec2-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-ec2-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.28.0
+    created: "2026-12-23T00:16:24.258496125Z"
+    description: Definitions (CRDs) of the ACK EC2 operator. Install and update it
+      before krateo-aws-ack-ec2.
+    digest: 65007c8c781a98e3ed2827770f1e594ef355067c7a7593961ea7432e77eab18a
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-ec2-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-ec2-crds-0.4.0/krateo-aws-ack-ec2-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-ecr:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-ecr-crds
+      krateo.io/display-name: Amazon ECR
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: ecr-chart
+      krateo.io/requires-crd: pullthroughcacherules.ecr.services.k8s.aws, repositories.ecr.services.k8s.aws,
+        repositorycreationtemplates.ecr.services.k8s.aws, adoptedresources.services.k8s.aws,
+        fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-ecr-chart-crd: '>= 1.13.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.13.0
+    created: "2026-12-23T00:16:24.472621228Z"
+    dependencies:
+    - alias: ack
+      name: ecr-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.13.0
+    description: The AWS Controllers for Kubernetes (ACK) ECR operator, for provisioning
+      AWS ECR resources from Krateo Compositions.
+    digest: fbfe7854f85fc1428d5011f3a7dd4036c35bc8d6c7ace8c51fed16b3cda7beac
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - ecr
+    - operator
+    name: krateo-aws-ack-ecr
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-ecr-0.4.0/krateo-aws-ack-ecr-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-ecr-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.13.0
+    created: "2026-12-23T00:16:24.670623133Z"
+    description: Definitions (CRDs) of the ACK ECR operator. Install and update it
+      before krateo-aws-ack-ecr.
+    digest: ad371db7223ef9372f0366479f36d41f0e1f29628a392d104940d33260ac4658
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-ecr-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-ecr-crds-0.4.0/krateo-aws-ack-ecr-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-ecrpublic:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-ecrpublic-crds
+      krateo.io/display-name: Amazon ECR Public
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: ecrpublic-chart
+      krateo.io/requires-crd: repositories.ecrpublic.services.k8s.aws, adoptedresources.services.k8s.aws,
+        fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-ecrpublic-chart-crd: '>= 1.9.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.9.0
+    created: "2026-12-23T00:16:24.876302465Z"
+    dependencies:
+    - alias: ack
+      name: ecrpublic-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.9.0
+    description: The AWS Controllers for Kubernetes (ACK) ECR Public operator, for
+      provisioning AWS ECR Public resources from Krateo Compositions.
+    digest: 9cfd55e16f75e846cda5277dca539da614aa479d7adbc7788c048ae9427fd222
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - ecrpublic
+    - operator
+    name: krateo-aws-ack-ecrpublic
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-ecrpublic-0.4.0/krateo-aws-ack-ecrpublic-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-ecrpublic-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.9.0
+    created: "2026-12-23T00:16:25.076182304Z"
+    description: Definitions (CRDs) of the ACK ECR Public operator. Install and update
+      it before krateo-aws-ack-ecrpublic.
+    digest: f1fa88bc8c5f29eea9e243ff8652433010ec7941f4bfa0463b26291e758cec05
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-ecrpublic-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-ecrpublic-crds-0.4.0/krateo-aws-ack-ecrpublic-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-ecs:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-ecs-crds
+      krateo.io/display-name: Amazon ECS
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: ecs-chart
+      krateo.io/requires-crd: capacityproviders.ecs.services.k8s.aws, clusters.ecs.services.k8s.aws,
+        services.ecs.services.k8s.aws, taskdefinitions.ecs.services.k8s.aws, adoptedresources.services.k8s.aws,
+        fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-ecs-chart-crd: '>= 1.11.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.11.0
+    created: "2026-12-23T00:16:25.275952977Z"
+    dependencies:
+    - alias: ack
+      name: ecs-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.11.0
+    description: The AWS Controllers for Kubernetes (ACK) ECS operator, for provisioning
+      AWS ECS resources from Krateo Compositions.
+    digest: 7effd783c771bf2e13321eeda375abc7208b3947d848169086758b4daebd26ad
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - ecs
+    - operator
+    name: krateo-aws-ack-ecs
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-ecs-0.4.0/krateo-aws-ack-ecs-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-ecs-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.11.0
+    created: "2026-12-23T00:16:25.477282216Z"
+    description: Definitions (CRDs) of the ACK ECS operator. Install and update it
+      before krateo-aws-ack-ecs.
+    digest: 7f0ffbcc8004e8009757dc994073dab3c71ab44df5aa89b0b009431340557784
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-ecs-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-ecs-crds-0.4.0/krateo-aws-ack-ecs-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-efs:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-efs-crds
+      krateo.io/display-name: Amazon EFS
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: efs-chart
+      krateo.io/requires-crd: accesspoints.efs.services.k8s.aws, filesystems.efs.services.k8s.aws,
+        mounttargets.efs.services.k8s.aws, adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws,
+        iamroleselectors.services.k8s.aws
+      krateo.io/requires-efs-chart-crd: '>= 1.10.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.10.0
+    created: "2026-12-23T00:16:25.680819649Z"
+    dependencies:
+    - alias: ack
+      name: efs-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.10.0
+    description: The AWS Controllers for Kubernetes (ACK) EFS operator, for provisioning
+      AWS EFS resources from Krateo Compositions.
+    digest: 1e7796e69f50c8bfda284595cb79ceeb70c0afe992b1d78355292bf8bb07dda0
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - efs
+    - operator
+    name: krateo-aws-ack-efs
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-efs-0.4.0/krateo-aws-ack-efs-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-efs-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.10.0
+    created: "2026-12-23T00:16:25.890144883Z"
+    description: Definitions (CRDs) of the ACK EFS operator. Install and update it
+      before krateo-aws-ack-efs.
+    digest: f07225a94aa6508f91006e30bdb2af23c3ac80da70a398ce7ee45eaba412b519
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-efs-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-efs-crds-0.4.0/krateo-aws-ack-efs-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-eks:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-eks-crds
+      krateo.io/display-name: Amazon EKS
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: eks-chart
+      krateo.io/requires-crd: accessentries.eks.services.k8s.aws, addons.eks.services.k8s.aws,
+        capabilities.eks.services.k8s.aws, clusters.eks.services.k8s.aws, fargateprofiles.eks.services.k8s.aws,
+        identityproviderconfigs.eks.services.k8s.aws, nodegroups.eks.services.k8s.aws,
+        podidentityassociations.eks.services.k8s.aws, adoptedresources.services.k8s.aws,
+        fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-eks-chart-crd: '>= 1.29.2'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.29.2
+    created: "2026-12-23T00:16:26.102723653Z"
+    dependencies:
+    - alias: ack
+      name: eks-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.29.2
+    description: The AWS Controllers for Kubernetes (ACK) EKS operator, for provisioning
+      AWS EKS resources from Krateo Compositions.
+    digest: b93d3ac9f07b198aa34afbfc5aa635b45ca4385781c90273b1010b7ed732beae
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - eks
+    - operator
+    name: krateo-aws-ack-eks
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-eks-0.4.0/krateo-aws-ack-eks-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-eks-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.29.2
+    created: "2026-12-23T00:16:26.312760814Z"
+    description: Definitions (CRDs) of the ACK EKS operator. Install and update it
+      before krateo-aws-ack-eks.
+    digest: 3d9f0f09b17f4ef43966ec86b0019ec8a072285dbc560f33c9954dca1ce0929d
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-eks-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-eks-crds-0.4.0/krateo-aws-ack-eks-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-elasticache:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-elasticache-crds
+      krateo.io/display-name: Amazon ElastiCache
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: elasticache-chart
+      krateo.io/requires-crd: cacheclusters.elasticache.services.k8s.aws, cacheparametergroups.elasticache.services.k8s.aws,
+        cachesubnetgroups.elasticache.services.k8s.aws, replicationgroups.elasticache.services.k8s.aws,
+        serverlesscaches.elasticache.services.k8s.aws, serverlesscachesnapshots.elasticache.services.k8s.aws,
+        snapshots.elasticache.services.k8s.aws, usergroups.elasticache.services.k8s.aws,
+        users.elasticache.services.k8s.aws, adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws,
+        iamroleselectors.services.k8s.aws
+      krateo.io/requires-elasticache-chart-crd: '>= 1.14.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.14.0
+    created: "2026-12-23T00:16:26.522925381Z"
+    dependencies:
+    - alias: ack
+      name: elasticache-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.14.0
+    description: The AWS Controllers for Kubernetes (ACK) ElastiCache operator, for
+      provisioning AWS ElastiCache resources from Krateo Compositions.
+    digest: 0e3c0492fc7cdd352c3c3afc3c2725a13b7673600fff8b53e99be99d90e5ba0e
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - elasticache
+    - operator
+    name: krateo-aws-ack-elasticache
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-elasticache-0.4.0/krateo-aws-ack-elasticache-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-elasticache-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.14.0
+    created: "2026-12-23T00:16:26.731459131Z"
+    description: Definitions (CRDs) of the ACK ElastiCache operator. Install and update
+      it before krateo-aws-ack-elasticache.
+    digest: 5bbf06f0fb4758536f753d861b550eb7ed469d3c49329d29d3e35d8c32e37b26
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-elasticache-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-elasticache-crds-0.4.0/krateo-aws-ack-elasticache-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-elasticsearchservice:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-elasticsearchservice-crds
+      krateo.io/display-name: Amazon Elasticsearch Service
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: elasticsearchservice-chart
+      krateo.io/requires-crd: elasticsearchdomains.elasticsearchservice.services.k8s.aws,
+        adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-elasticsearchservice-chart-crd: '>= 0.0.2'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 0.0.2
+    created: "2026-12-23T00:16:26.944071447Z"
+    dependencies:
+    - alias: ack
+      name: elasticsearchservice-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 0.0.2
+    description: The AWS Controllers for Kubernetes (ACK) Elasticsearch Service operator,
+      for provisioning AWS Elasticsearch Service resources from Krateo Compositions.
+    digest: 8d9964844c409e04a44bd0113f73c84cb2e52fe6b08027b5d2343f7d1a4a7c55
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - elasticsearchservice
+    - operator
+    name: krateo-aws-ack-elasticsearchservice
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-elasticsearchservice-0.4.0/krateo-aws-ack-elasticsearchservice-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-elasticsearchservice-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 0.0.2
+    created: "2026-12-23T00:16:27.148946722Z"
+    description: Definitions (CRDs) of the ACK Elasticsearch Service operator. Install
+      and update it before krateo-aws-ack-elasticsearchservice.
+    digest: b361132ccfaf8b0f770d9a9012c3be2bfb8c1b82e00653a3af448d598fd679ff
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-elasticsearchservice-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-elasticsearchservice-crds-0.4.0/krateo-aws-ack-elasticsearchservice-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-elbv2:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-elbv2-crds
+      krateo.io/display-name: AWS Elastic Load Balancing
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: elbv2-chart
+      krateo.io/requires-crd: listeners.elbv2.services.k8s.aws, loadbalancers.elbv2.services.k8s.aws,
+        rules.elbv2.services.k8s.aws, targetgroups.elbv2.services.k8s.aws, adoptedresources.services.k8s.aws,
+        fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-elbv2-chart-crd: '>= 1.13.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.13.0
+    created: "2026-12-23T00:16:27.35506727Z"
+    dependencies:
+    - alias: ack
+      name: elbv2-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.13.0
+    description: The AWS Controllers for Kubernetes (ACK) Elastic Load Balancing operator,
+      for provisioning AWS Elastic Load Balancing resources from Krateo Compositions.
+    digest: 3e5c0bf140a06a09981564a5ebdf1e66a7a1d2c3536c5d0b3950837e2db4d1d0
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - elbv2
+    - operator
+    name: krateo-aws-ack-elbv2
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-elbv2-0.4.0/krateo-aws-ack-elbv2-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-elbv2-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.13.0
+    created: "2026-12-23T00:16:27.561510253Z"
+    description: Definitions (CRDs) of the ACK Elastic Load Balancing operator. Install
+      and update it before krateo-aws-ack-elbv2.
+    digest: 7c090e3ddd74495c5b4e380949c696a051d1b097ee5b74893e6565cab77af18b
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-elbv2-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-elbv2-crds-0.4.0/krateo-aws-ack-elbv2-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-emrcontainers:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-emrcontainers-crds
+      krateo.io/display-name: Amazon EMR on EKS
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: emrcontainers-chart
+      krateo.io/requires-crd: jobruns.emrcontainers.services.k8s.aws, virtualclusters.emrcontainers.services.k8s.aws,
+        adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-emrcontainers-chart-crd: '>= 1.11.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.11.0
+    created: "2026-12-23T00:16:27.773029139Z"
+    dependencies:
+    - alias: ack
+      name: emrcontainers-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.11.0
+    description: The AWS Controllers for Kubernetes (ACK) EMR on EKS operator, for
+      provisioning AWS EMR on EKS resources from Krateo Compositions.
+    digest: 446d5d6530be9b5c84f16da349efedc597cad079738ee6a19cecf4b1cbdfd771
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - emrcontainers
+    - operator
+    name: krateo-aws-ack-emrcontainers
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-emrcontainers-0.4.0/krateo-aws-ack-emrcontainers-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-emrcontainers-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.11.0
+    created: "2026-12-23T00:16:27.974544295Z"
+    description: Definitions (CRDs) of the ACK EMR on EKS operator. Install and update
+      it before krateo-aws-ack-emrcontainers.
+    digest: 3b373cbba9cdb985cf55d5ad18975813b58c372a229dd842066139c2828f9d85
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-emrcontainers-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-emrcontainers-crds-0.4.0/krateo-aws-ack-emrcontainers-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-emrserverless:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-emrserverless-crds
+      krateo.io/display-name: Amazon EMR Serverless
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: emrserverless-chart
+      krateo.io/requires-crd: applications.emrserverless.services.k8s.aws, adoptedresources.services.k8s.aws,
+        fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-emrserverless-chart-crd: '>= 1.6.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.6.0
+    created: "2026-12-23T00:16:28.176858786Z"
+    dependencies:
+    - alias: ack
+      name: emrserverless-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.6.0
+    description: The AWS Controllers for Kubernetes (ACK) EMR Serverless operator,
+      for provisioning AWS EMR Serverless resources from Krateo Compositions.
+    digest: 07425a76e4618f3b40d3e96635eded2c8df756354fe52c9b6bee5633ad4889e1
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - emrserverless
+    - operator
+    name: krateo-aws-ack-emrserverless
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-emrserverless-0.4.0/krateo-aws-ack-emrserverless-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-emrserverless-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.6.0
+    created: "2026-12-23T00:16:28.390961836Z"
+    description: Definitions (CRDs) of the ACK EMR Serverless operator. Install and
+      update it before krateo-aws-ack-emrserverless.
+    digest: e5213fda4e81ba38a282782c3e35ee1d55e064e15c3de6ae6d5ce96fe1d7849e
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-emrserverless-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-emrserverless-crds-0.4.0/krateo-aws-ack-emrserverless-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-eventbridge:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-eventbridge-crds
+      krateo.io/display-name: Amazon EventBridge
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: eventbridge-chart
+      krateo.io/requires-crd: archives.eventbridge.services.k8s.aws, endpoints.eventbridge.services.k8s.aws,
+        eventbuses.eventbridge.services.k8s.aws, rules.eventbridge.services.k8s.aws,
+        adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-eventbridge-chart-crd: '>= 1.11.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.11.0
+    created: "2026-12-23T00:16:28.590446264Z"
+    dependencies:
+    - alias: ack
+      name: eventbridge-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.11.0
+    description: The AWS Controllers for Kubernetes (ACK) EventBridge operator, for
+      provisioning AWS EventBridge resources from Krateo Compositions.
+    digest: 6d172c50da44a011c4e27f4a82d284c56f8f7cf0a64b43fe47f8a76f27bb20d9
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - eventbridge
+    - operator
+    name: krateo-aws-ack-eventbridge
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-eventbridge-0.4.0/krateo-aws-ack-eventbridge-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-eventbridge-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.11.0
+    created: "2026-12-23T00:16:28.791146667Z"
+    description: Definitions (CRDs) of the ACK EventBridge operator. Install and update
+      it before krateo-aws-ack-eventbridge.
+    digest: 6ab3dc2311f3d09cae3e60ee625ea73c5e99501262575805bacf0e306b7502c1
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-eventbridge-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-eventbridge-crds-0.4.0/krateo-aws-ack-eventbridge-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-firehose:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-firehose-crds
+      krateo.io/display-name: Amazon Data Firehose
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: firehose-chart
+      krateo.io/requires-crd: deliverystreams.firehose.services.k8s.aws, adoptedresources.services.k8s.aws,
+        fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-firehose-chart-crd: '>= 0.10.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 0.10.0
+    created: "2026-12-23T00:16:28.991716159Z"
+    dependencies:
+    - alias: ack
+      name: firehose-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 0.10.0
+    description: The AWS Controllers for Kubernetes (ACK) Data Firehose operator,
+      for provisioning AWS Data Firehose resources from Krateo Compositions.
+    digest: 55f0899243ecffae4894fbd1100c5b22ee0fea4b567c949c7db9cbbd0d15bf16
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - firehose
+    - operator
+    name: krateo-aws-ack-firehose
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-firehose-0.4.0/krateo-aws-ack-firehose-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-firehose-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 0.10.0
+    created: "2026-12-23T00:16:29.196849839Z"
+    description: Definitions (CRDs) of the ACK Data Firehose operator. Install and
+      update it before krateo-aws-ack-firehose.
+    digest: 24b0ae4dcbe6bdd3106fb45fe902cbdaa968af9748f9b1cdcbd5de59b3ad3264
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-firehose-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-firehose-crds-0.4.0/krateo-aws-ack-firehose-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-glue:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-glue-crds
+      krateo.io/display-name: AWS Glue
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: glue-chart
+      krateo.io/requires-crd: databases.glue.services.k8s.aws, jobs.glue.services.k8s.aws,
+        adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-glue-chart-crd: '>= 1.7.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.7.0
+    created: "2026-12-23T00:16:29.417808049Z"
+    dependencies:
+    - alias: ack
+      name: glue-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.7.0
+    description: The AWS Controllers for Kubernetes (ACK) Glue operator, for provisioning
+      AWS Glue resources from Krateo Compositions.
+    digest: 3199c025ed1b6dde0db26bad00b97c2fec631df3684b9b95dd4cc617063230e2
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - glue
+    - operator
+    name: krateo-aws-ack-glue
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-glue-0.4.0/krateo-aws-ack-glue-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-glue-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.7.0
+    created: "2026-12-23T00:16:29.630061148Z"
+    description: Definitions (CRDs) of the ACK Glue operator. Install and update it
+      before krateo-aws-ack-glue.
+    digest: 446dcc3be88e5abbc4c0c11f778be05ea49bdfe0623c2795689049da1d15da46
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-glue-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-glue-crds-0.4.0/krateo-aws-ack-glue-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-iam:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-iam-crds
+      krateo.io/display-name: AWS IAM
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: iam-chart
+      krateo.io/requires-crd: groups.iam.services.k8s.aws, instanceprofiles.iam.services.k8s.aws,
+        openidconnectproviders.iam.services.k8s.aws, policies.iam.services.k8s.aws,
+        roles.iam.services.k8s.aws, servicelinkedroles.iam.services.k8s.aws, users.iam.services.k8s.aws,
+        workloadidentityproviders.iam.services.k8s.aws, workloadidentitytemplates.iam.services.k8s.aws,
+        adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-iam-chart-crd: '>= 1.14.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.14.0
+    created: "2026-12-23T00:16:29.83662505Z"
+    dependencies:
+    - alias: ack
+      name: iam-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.14.0
+    description: The AWS Controllers for Kubernetes (ACK) IAM operator, for provisioning
+      AWS IAM resources from Krateo Compositions.
+    digest: 04d32679ca71ce278a11aecc7c284ac3f655417a6aa69fc2671a5e1262e7ae83
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - iam
+    - operator
+    name: krateo-aws-ack-iam
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-iam-0.4.0/krateo-aws-ack-iam-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-iam-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.14.0
+    created: "2026-12-23T00:16:30.045735298Z"
+    description: Definitions (CRDs) of the ACK IAM operator. Install and update it
+      before krateo-aws-ack-iam.
+    digest: 7cf8f09a4fa7637bd6ff3f005a33f69fb04d6a7a8b276fa347fadf037d582918
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-iam-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-iam-crds-0.4.0/krateo-aws-ack-iam-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-kafka:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-kafka-crds
+      krateo.io/display-name: Amazon MSK (Kafka)
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: kafka-chart
+      krateo.io/requires-crd: clusters.kafka.services.k8s.aws, configurations.kafka.services.k8s.aws,
+        serverlessclusters.kafka.services.k8s.aws, vpcconnections.kafka.services.k8s.aws,
+        adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-kafka-chart-crd: '>= 1.16.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.16.0
+    created: "2026-12-23T00:16:30.252871723Z"
+    dependencies:
+    - alias: ack
+      name: kafka-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.16.0
+    description: The AWS Controllers for Kubernetes (ACK) MSK (Kafka) operator, for
+      provisioning AWS MSK (Kafka) resources from Krateo Compositions.
+    digest: e11117f96039e3cf5f1b371247103c72fb28da9399df4e0064508d5553f6bd52
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - kafka
+    - operator
+    name: krateo-aws-ack-kafka
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-kafka-0.4.0/krateo-aws-ack-kafka-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-kafka-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.16.0
+    created: "2026-12-23T00:16:30.455946816Z"
+    description: Definitions (CRDs) of the ACK MSK (Kafka) operator. Install and update
+      it before krateo-aws-ack-kafka.
+    digest: 95a528d9ca8c86a22213ab5a00bdeae489bdf4edf6f46c5b0301156c3c7f1174
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-kafka-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-kafka-crds-0.4.0/krateo-aws-ack-kafka-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-keyspaces:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-keyspaces-crds
+      krateo.io/display-name: Amazon Keyspaces
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: keyspaces-chart
+      krateo.io/requires-crd: keyspaces.keyspaces.services.k8s.aws, tables.keyspaces.services.k8s.aws,
+        adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-keyspaces-chart-crd: '>= 1.10.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.10.0
+    created: "2026-12-23T00:16:30.673495795Z"
+    dependencies:
+    - alias: ack
+      name: keyspaces-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.10.0
+    description: The AWS Controllers for Kubernetes (ACK) Keyspaces operator, for
+      provisioning AWS Keyspaces resources from Krateo Compositions.
+    digest: db6aa9859ecc42f25a45315915ab637b5287bbbd6163e55c051b6b9f9b1818c6
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - keyspaces
+    - operator
+    name: krateo-aws-ack-keyspaces
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-keyspaces-0.4.0/krateo-aws-ack-keyspaces-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-keyspaces-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.10.0
+    created: "2026-12-23T00:16:30.883737223Z"
+    description: Definitions (CRDs) of the ACK Keyspaces operator. Install and update
+      it before krateo-aws-ack-keyspaces.
+    digest: 21f36e88a44316a0bf45cd0c054b78b5b5d7caa8d61e790ae7b8e6245a4f0139
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-keyspaces-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-keyspaces-crds-0.4.0/krateo-aws-ack-keyspaces-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-kinesis:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-kinesis-crds
+      krateo.io/display-name: Amazon Kinesis Data Streams
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: kinesis-chart
+      krateo.io/requires-crd: streams.kinesis.services.k8s.aws, adoptedresources.services.k8s.aws,
+        fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-kinesis-chart-crd: '>= 1.9.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.9.0
+    created: "2026-12-23T00:16:31.092827272Z"
+    dependencies:
+    - alias: ack
+      name: kinesis-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.9.0
+    description: The AWS Controllers for Kubernetes (ACK) Kinesis Data Streams operator,
+      for provisioning AWS Kinesis Data Streams resources from Krateo Compositions.
+    digest: 2b541734ca4b124ee2b4650eca33bb1253ed4d00aa22ab34670a6b1dd9f1b490
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - kinesis
+    - operator
+    name: krateo-aws-ack-kinesis
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-kinesis-0.4.0/krateo-aws-ack-kinesis-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-kinesis-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.9.0
+    created: "2026-12-23T00:16:31.29597281Z"
+    description: Definitions (CRDs) of the ACK Kinesis Data Streams operator. Install
+      and update it before krateo-aws-ack-kinesis.
+    digest: 420571a2ee68715cfc9ea904b520bb70e214f5214558ba7a010b316b94c7bc9c
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-kinesis-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-kinesis-crds-0.4.0/krateo-aws-ack-kinesis-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-kms:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-kms-crds
+      krateo.io/display-name: AWS KMS
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: kms-chart
+      krateo.io/requires-crd: aliases.kms.services.k8s.aws, grants.kms.services.k8s.aws,
+        keys.kms.services.k8s.aws, adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws,
+        iamroleselectors.services.k8s.aws
+      krateo.io/requires-kms-chart-crd: '>= 1.9.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.9.0
+    created: "2026-12-23T00:16:31.51521275Z"
+    dependencies:
+    - alias: ack
+      name: kms-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.9.0
+    description: The AWS Controllers for Kubernetes (ACK) KMS operator, for provisioning
+      AWS KMS resources from Krateo Compositions.
+    digest: dfaebc23f35f906a7aa2189840ff33ac283f4d30c60304b9e51bf468d15282f4
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - kms
+    - operator
+    name: krateo-aws-ack-kms
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-kms-0.4.0/krateo-aws-ack-kms-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-kms-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.9.0
+    created: "2026-12-23T00:16:31.728936302Z"
+    description: Definitions (CRDs) of the ACK KMS operator. Install and update it
+      before krateo-aws-ack-kms.
+    digest: 340c05469f6043c214dc49cc7a86953df48f3fc2a8f8b6725c1f1f3585e8dfad
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-kms-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-kms-crds-0.4.0/krateo-aws-ack-kms-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-lambda:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-lambda-crds
+      krateo.io/display-name: AWS Lambda
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: lambda-chart
+      krateo.io/requires-crd: aliases.lambda.services.k8s.aws, codesigningconfigs.lambda.services.k8s.aws,
+        eventsourcemappings.lambda.services.k8s.aws, functions.lambda.services.k8s.aws,
+        functionurlconfigs.lambda.services.k8s.aws, layerversions.lambda.services.k8s.aws,
+        versions.lambda.services.k8s.aws, adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws,
+        iamroleselectors.services.k8s.aws
+      krateo.io/requires-lambda-chart-crd: '>= 1.21.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.21.0
+    created: "2026-12-23T00:16:31.94108415Z"
+    dependencies:
+    - alias: ack
+      name: lambda-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.21.0
+    description: The AWS Controllers for Kubernetes (ACK) Lambda operator, for provisioning
+      AWS Lambda resources from Krateo Compositions.
+    digest: c703b9fa5aa9d51c2b21015de3e236f4161cb477bbb20eafd9c7b25ee129d9d8
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - lambda
+    - operator
+    name: krateo-aws-ack-lambda
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-lambda-0.4.0/krateo-aws-ack-lambda-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-lambda-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.21.0
+    created: "2026-12-23T00:16:32.147813892Z"
+    description: Definitions (CRDs) of the ACK Lambda operator. Install and update
+      it before krateo-aws-ack-lambda.
+    digest: 965a27277490c0ebd3c0da5976150e21e371243839a38898de2fd2468900d9d2
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-lambda-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-lambda-crds-0.4.0/krateo-aws-ack-lambda-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-memorydb:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-memorydb-crds
+      krateo.io/display-name: Amazon MemoryDB
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: memorydb-chart
+      krateo.io/requires-crd: acls.memorydb.services.k8s.aws, clusters.memorydb.services.k8s.aws,
+        multiregionclusters.memorydb.services.k8s.aws, parametergroups.memorydb.services.k8s.aws,
+        snapshots.memorydb.services.k8s.aws, subnetgroups.memorydb.services.k8s.aws,
+        users.memorydb.services.k8s.aws, adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws,
+        iamroleselectors.services.k8s.aws
+      krateo.io/requires-memorydb-chart-crd: '>= 1.11.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.11.0
+    created: "2026-12-23T00:16:32.364448198Z"
+    dependencies:
+    - alias: ack
+      name: memorydb-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.11.0
+    description: The AWS Controllers for Kubernetes (ACK) MemoryDB operator, for provisioning
+      AWS MemoryDB resources from Krateo Compositions.
+    digest: 03648d3c9ff806333f789321e7185cee7c21ef5ca557e1c466f25d637ebc9f2a
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - memorydb
+    - operator
+    name: krateo-aws-ack-memorydb
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-memorydb-0.4.0/krateo-aws-ack-memorydb-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-memorydb-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.11.0
+    created: "2026-12-23T00:16:32.574285674Z"
+    description: Definitions (CRDs) of the ACK MemoryDB operator. Install and update
+      it before krateo-aws-ack-memorydb.
+    digest: 63d90def0e17d8581ca54844845785b76fd0bc8c56e202a85acde6a24b33853f
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-memorydb-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-memorydb-crds-0.4.0/krateo-aws-ack-memorydb-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-mq:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-mq-crds
+      krateo.io/display-name: Amazon MQ
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: mq-chart
+      krateo.io/requires-crd: brokers.mq.services.k8s.aws, adoptedresources.services.k8s.aws,
+        fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-mq-chart-crd: '>= 1.10.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.10.0
+    created: "2026-12-23T00:16:32.795134711Z"
+    dependencies:
+    - alias: ack
+      name: mq-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.10.0
+    description: The AWS Controllers for Kubernetes (ACK) MQ operator, for provisioning
+      AWS MQ resources from Krateo Compositions.
+    digest: 7fedcf3d97330b873285b80feb56d52c55236e622f4423999591fdb32946ef65
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - mq
+    - operator
+    name: krateo-aws-ack-mq
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-mq-0.4.0/krateo-aws-ack-mq-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-mq-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.10.0
+    created: "2026-12-23T00:16:33.006948412Z"
+    description: Definitions (CRDs) of the ACK MQ operator. Install and update it
+      before krateo-aws-ack-mq.
+    digest: f6ff10a4af1bfd2a2a404d6fece066e345d261e372448f46e1dcab9e4338fa09
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-mq-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-mq-crds-0.4.0/krateo-aws-ack-mq-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-mwaa:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-mwaa-crds
+      krateo.io/display-name: Amazon Managed Workflows for Apache Airflow
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: mwaa-chart
+      krateo.io/requires-crd: environments.mwaa.services.k8s.aws, adoptedresources.services.k8s.aws,
+        fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-mwaa-chart-crd: '>= 1.6.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.6.0
+    created: "2026-12-23T00:16:33.227368741Z"
+    dependencies:
+    - alias: ack
+      name: mwaa-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.6.0
+    description: The AWS Controllers for Kubernetes (ACK) Managed Workflows for Apache
+      Airflow operator, for provisioning AWS Managed Workflows for Apache Airflow
+      resources from Krateo Compositions.
+    digest: c1e9e7712f34b7bebd232dfdcb08edb1c2a315529e0cfc734d33c78391b6b02e
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - mwaa
+    - operator
+    name: krateo-aws-ack-mwaa
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-mwaa-0.4.0/krateo-aws-ack-mwaa-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-mwaa-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.6.0
+    created: "2026-12-23T00:16:33.448872445Z"
+    description: Definitions (CRDs) of the ACK Managed Workflows for Apache Airflow
+      operator. Install and update it before krateo-aws-ack-mwaa.
+    digest: 90491d9f085a2dc581efe2ba881c12e74ab7fa8cc9529e799be9c5bc929992f4
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-mwaa-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-mwaa-crds-0.4.0/krateo-aws-ack-mwaa-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-networkfirewall:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-networkfirewall-crds
+      krateo.io/display-name: AWS Network Firewall
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: networkfirewall-chart
+      krateo.io/requires-crd: firewallpolicies.networkfirewall.services.k8s.aws, firewalls.networkfirewall.services.k8s.aws,
+        rulegroups.networkfirewall.services.k8s.aws, adoptedresources.services.k8s.aws,
+        fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-networkfirewall-chart-crd: '>= 1.9.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.9.0
+    created: "2026-12-23T00:16:33.662209508Z"
+    dependencies:
+    - alias: ack
+      name: networkfirewall-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.9.0
+    description: The AWS Controllers for Kubernetes (ACK) Network Firewall operator,
+      for provisioning AWS Network Firewall resources from Krateo Compositions.
+    digest: 1e63183ddbf0d729588e85975fdb6b2b416c4a3fbc5c310fd6e3bcee998e211e
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - networkfirewall
+    - operator
+    name: krateo-aws-ack-networkfirewall
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-networkfirewall-0.4.0/krateo-aws-ack-networkfirewall-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-networkfirewall-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.9.0
+    created: "2026-12-23T00:16:33.86576586Z"
+    description: Definitions (CRDs) of the ACK Network Firewall operator. Install
+      and update it before krateo-aws-ack-networkfirewall.
+    digest: 86d30f946d26c76ec89f0e4c4d9b7d12353ca91061d354f86e92d96a4a624dcb
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-networkfirewall-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-networkfirewall-crds-0.4.0/krateo-aws-ack-networkfirewall-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-opensearchserverless:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-opensearchserverless-crds
+      krateo.io/display-name: Amazon OpenSearch Serverless
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: opensearchserverless-chart
+      krateo.io/requires-crd: accesspolicies.opensearchserverless.services.k8s.aws,
+        collectiongroups.opensearchserverless.services.k8s.aws, collections.opensearchserverless.services.k8s.aws,
+        lifecyclepolicies.opensearchserverless.services.k8s.aws, securitypolicies.opensearchserverless.services.k8s.aws,
+        adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-opensearchserverless-chart-crd: '>= 1.8.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.8.0
+    created: "2026-12-23T00:16:34.084550768Z"
+    dependencies:
+    - alias: ack
+      name: opensearchserverless-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.8.0
+    description: The AWS Controllers for Kubernetes (ACK) OpenSearch Serverless operator,
+      for provisioning AWS OpenSearch Serverless resources from Krateo Compositions.
+    digest: 5cd23f441b63d81a7efdae20ac899af8be9eb43dd4a7f56b85a82c8cdd308e2a
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - opensearchserverless
+    - operator
+    name: krateo-aws-ack-opensearchserverless
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-opensearchserverless-0.4.0/krateo-aws-ack-opensearchserverless-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-opensearchserverless-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.8.0
+    created: "2026-12-23T00:16:34.304464773Z"
+    description: Definitions (CRDs) of the ACK OpenSearch Serverless operator. Install
+      and update it before krateo-aws-ack-opensearchserverless.
+    digest: 2b60993af9f726029ad1c48d052c819b53c7d3f8289094d23a9e870822d16032
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-opensearchserverless-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-opensearchserverless-crds-0.4.0/krateo-aws-ack-opensearchserverless-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-opensearchservice:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-opensearchservice-crds
+      krateo.io/display-name: Amazon OpenSearch Service
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: opensearchservice-chart
+      krateo.io/requires-crd: domains.opensearchservice.services.k8s.aws, vpcendpointaccesses.opensearchservice.services.k8s.aws,
+        vpcendpoints.opensearchservice.services.k8s.aws, adoptedresources.services.k8s.aws,
+        fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-opensearchservice-chart-crd: '>= 1.11.1'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.11.1
+    created: "2026-12-23T00:16:34.52014071Z"
+    dependencies:
+    - alias: ack
+      name: opensearchservice-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.11.1
+    description: The AWS Controllers for Kubernetes (ACK) OpenSearch Service operator,
+      for provisioning AWS OpenSearch Service resources from Krateo Compositions.
+    digest: d98d2308a94ddeba9c0f0621b6ac079992efa32e17defc363dd8d9acb43c1dcf
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - opensearchservice
+    - operator
+    name: krateo-aws-ack-opensearchservice
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-opensearchservice-0.4.0/krateo-aws-ack-opensearchservice-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-opensearchservice-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.11.1
+    created: "2026-12-23T00:16:34.736034517Z"
+    description: Definitions (CRDs) of the ACK OpenSearch Service operator. Install
+      and update it before krateo-aws-ack-opensearchservice.
+    digest: fcffed51f2d12f87ccf4ff32a81ea42d43fa1f58e39ff67ba47a7eea2710dd9d
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-opensearchservice-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-opensearchservice-crds-0.4.0/krateo-aws-ack-opensearchservice-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-organizations:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-organizations-crds
+      krateo.io/display-name: AWS Organizations
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: organizations-chart
+      krateo.io/requires-crd: accounts.organizations.services.k8s.aws, organizationalunits.organizations.services.k8s.aws,
+        adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-organizations-chart-crd: '>= 1.9.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.9.0
+    created: "2026-12-23T00:16:34.944561683Z"
+    dependencies:
+    - alias: ack
+      name: organizations-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.9.0
+    description: The AWS Controllers for Kubernetes (ACK) Organizations operator,
+      for provisioning AWS Organizations resources from Krateo Compositions.
+    digest: b128f507fe40eb8073f6125a7bb1793552914d166f1fbb9d67831d3290cdd6bd
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - organizations
+    - operator
+    name: krateo-aws-ack-organizations
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-organizations-0.4.0/krateo-aws-ack-organizations-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-organizations-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.9.0
+    created: "2026-12-23T00:16:35.152846831Z"
+    description: Definitions (CRDs) of the ACK Organizations operator. Install and
+      update it before krateo-aws-ack-organizations.
+    digest: aa1a0856087d5b3997ee3d5f4066fa4eb34705ae2921da8e18f192f4a2350901
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-organizations-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-organizations-crds-0.4.0/krateo-aws-ack-organizations-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-pipes:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-pipes-crds
+      krateo.io/display-name: Amazon EventBridge Pipes
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: pipes-chart
+      krateo.io/requires-crd: pipes.pipes.services.k8s.aws, adoptedresources.services.k8s.aws,
+        fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-pipes-chart-crd: '>= 1.10.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.10.0
+    created: "2026-12-23T00:16:35.376677833Z"
+    dependencies:
+    - alias: ack
+      name: pipes-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.10.0
+    description: The AWS Controllers for Kubernetes (ACK) EventBridge Pipes operator,
+      for provisioning AWS EventBridge Pipes resources from Krateo Compositions.
+    digest: e9fef0f250fb9ba0cf8548b551ef00c9721bd1e33a9bcaffc0e040deb115b7e4
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - pipes
+    - operator
+    name: krateo-aws-ack-pipes
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-pipes-0.4.0/krateo-aws-ack-pipes-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-pipes-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.10.0
+    created: "2026-12-23T00:16:35.589310202Z"
+    description: Definitions (CRDs) of the ACK EventBridge Pipes operator. Install
+      and update it before krateo-aws-ack-pipes.
+    digest: 1c6484fa2064894f10f1c7763ff1a1a469e8ddb93eb62d7015e73936360651e4
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-pipes-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-pipes-crds-0.4.0/krateo-aws-ack-pipes-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-prometheusservice:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-prometheusservice-crds
+      krateo.io/display-name: Amazon Managed Service for Prometheus
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: prometheusservice-chart
+      krateo.io/requires-crd: alertmanagerdefinitions.prometheusservice.services.k8s.aws,
+        loggingconfigurations.prometheusservice.services.k8s.aws, rulegroupsnamespaces.prometheusservice.services.k8s.aws,
+        workspaces.prometheusservice.services.k8s.aws, adoptedresources.services.k8s.aws,
+        fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-prometheusservice-chart-crd: '>= 1.11.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.11.0
+    created: "2026-12-23T00:16:35.811444122Z"
+    dependencies:
+    - alias: ack
+      name: prometheusservice-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.11.0
+    description: The AWS Controllers for Kubernetes (ACK) Managed Service for Prometheus
+      operator, for provisioning AWS Managed Service for Prometheus resources from
+      Krateo Compositions.
+    digest: 0132c5314ce52be37bf3ededdc7b89c948eef600743e72d6a74fed3ed1645d97
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - prometheusservice
+    - operator
+    name: krateo-aws-ack-prometheusservice
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-prometheusservice-0.4.0/krateo-aws-ack-prometheusservice-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-prometheusservice-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.11.0
+    created: "2026-12-23T00:16:36.03249688Z"
+    description: Definitions (CRDs) of the ACK Managed Service for Prometheus operator.
+      Install and update it before krateo-aws-ack-prometheusservice.
+    digest: 166b6aee5015ede960646eb565e2b85929d8b557227b1c9dde83b14699fa791f
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-prometheusservice-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-prometheusservice-crds-0.4.0/krateo-aws-ack-prometheusservice-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-quicksight:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-quicksight-crds
+      krateo.io/display-name: Amazon QuickSight
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: quicksight-chart
+      krateo.io/requires-crd: analyses.quicksight.services.k8s.aws, dashboards.quicksight.services.k8s.aws,
+        datasets.quicksight.services.k8s.aws, datasources.quicksight.services.k8s.aws,
+        adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-quicksight-chart-crd: '>= 1.5.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.5.0
+    created: "2026-12-23T00:16:36.253887107Z"
+    dependencies:
+    - alias: ack
+      name: quicksight-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.5.0
+    description: The AWS Controllers for Kubernetes (ACK) QuickSight operator, for
+      provisioning AWS QuickSight resources from Krateo Compositions.
+    digest: d5b85fa8d2be7b3ead130078ceaadaeeaf79d73c6ca1afbdd87d88a322d87494
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - quicksight
+    - operator
+    name: krateo-aws-ack-quicksight
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-quicksight-0.4.0/krateo-aws-ack-quicksight-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-quicksight-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.5.0
+    created: "2026-12-23T00:16:36.490946734Z"
+    description: Definitions (CRDs) of the ACK QuickSight operator. Install and update
+      it before krateo-aws-ack-quicksight.
+    digest: 72b5bd630021327cab206350e099864900f19d8b8688ab9235489748a150158b
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-quicksight-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-quicksight-crds-0.4.0/krateo-aws-ack-quicksight-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-ram:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-ram-crds
+      krateo.io/display-name: AWS Resource Access Manager
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: ram-chart
+      krateo.io/requires-crd: permissions.ram.services.k8s.aws, resourceshares.ram.services.k8s.aws,
+        adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-ram-chart-crd: '>= 1.9.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.9.0
+    created: "2026-12-23T00:16:36.712664776Z"
+    dependencies:
+    - alias: ack
+      name: ram-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.9.0
+    description: The AWS Controllers for Kubernetes (ACK) Resource Access Manager
+      operator, for provisioning AWS Resource Access Manager resources from Krateo
+      Compositions.
+    digest: 359c08ab69e0b6ec7c1051b49a1f9199fb8f49af826b64088dd38c7f20bbcd32
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - ram
+    - operator
+    name: krateo-aws-ack-ram
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-ram-0.4.0/krateo-aws-ack-ram-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-ram-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.9.0
+    created: "2026-12-23T00:16:36.940188859Z"
+    description: Definitions (CRDs) of the ACK Resource Access Manager operator. Install
+      and update it before krateo-aws-ack-ram.
+    digest: 192da27b8934894a1efee5152932e8be7e9279f6a64509bf22c6f15fb60e259d
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-ram-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-ram-crds-0.4.0/krateo-aws-ack-ram-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-rds:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-rds-crds
+      krateo.io/display-name: Amazon RDS
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: rds-chart
+      krateo.io/requires-crd: dbclusterendpoints.rds.services.k8s.aws, dbclusterparametergroups.rds.services.k8s.aws,
+        dbclusters.rds.services.k8s.aws, dbclustersnapshots.rds.services.k8s.aws,
+        dbinstances.rds.services.k8s.aws, dbparametergroups.rds.services.k8s.aws,
+        dbproxies.rds.services.k8s.aws, dbsnapshots.rds.services.k8s.aws, dbsubnetgroups.rds.services.k8s.aws,
+        globalclusters.rds.services.k8s.aws, adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws,
+        iamroleselectors.services.k8s.aws
+      krateo.io/requires-rds-chart-crd: '>= 1.16.1'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.16.1
+    created: "2026-12-23T00:16:37.159818342Z"
+    dependencies:
+    - alias: ack
+      name: rds-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.16.1
+    description: The AWS Controllers for Kubernetes (ACK) RDS operator, for provisioning
+      AWS RDS resources from Krateo Compositions.
+    digest: 8271a135aac944fcc6baa69daa0faa967a375b7fd2ebcf4b3bd3807545a884d5
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - rds
+    - operator
+    name: krateo-aws-ack-rds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-rds-0.4.0/krateo-aws-ack-rds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-rds-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.16.1
+    created: "2026-12-23T00:16:37.385265912Z"
+    description: Definitions (CRDs) of the ACK RDS operator. Install and update it
+      before krateo-aws-ack-rds.
+    digest: 792cc32137aae5088cdcb45acadd135b69fd773ee2079afbba508473bcf0bc98
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-rds-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-rds-crds-0.4.0/krateo-aws-ack-rds-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-recyclebin:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-recyclebin-crds
+      krateo.io/display-name: AWS Recycle Bin
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: recyclebin-chart
+      krateo.io/requires-crd: rules.recyclebin.services.k8s.aws, adoptedresources.services.k8s.aws,
+        fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-recyclebin-chart-crd: '>= 1.9.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.9.0
+    created: "2026-12-23T00:16:37.607093584Z"
+    dependencies:
+    - alias: ack
+      name: recyclebin-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.9.0
+    description: The AWS Controllers for Kubernetes (ACK) Recycle Bin operator, for
+      provisioning AWS Recycle Bin resources from Krateo Compositions.
+    digest: b8ec3f11c2fe6837be567b3d7e51b9f333e15e0fbc6aeed7896911550ad9d5d4
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - recyclebin
+    - operator
+    name: krateo-aws-ack-recyclebin
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-recyclebin-0.4.0/krateo-aws-ack-recyclebin-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-recyclebin-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.9.0
+    created: "2026-12-23T00:16:37.825220947Z"
+    description: Definitions (CRDs) of the ACK Recycle Bin operator. Install and update
+      it before krateo-aws-ack-recyclebin.
+    digest: f9744b4d2d3a14b87691b844e8bb629e394a3329fb80d8c1b690dd6d1f111cd6
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-recyclebin-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-recyclebin-crds-0.4.0/krateo-aws-ack-recyclebin-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-route53:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-route53-crds
+      krateo.io/display-name: Amazon Route 53
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: route53-chart
+      krateo.io/requires-crd: healthchecks.route53.services.k8s.aws, hostedzones.route53.services.k8s.aws,
+        recordsets.route53.services.k8s.aws, adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws,
+        iamroleselectors.services.k8s.aws
+      krateo.io/requires-route53-chart-crd: '>= 1.10.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.10.0
+    created: "2026-12-23T00:16:38.039658073Z"
+    dependencies:
+    - alias: ack
+      name: route53-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.10.0
+    description: The AWS Controllers for Kubernetes (ACK) Route 53 operator, for provisioning
+      AWS Route 53 resources from Krateo Compositions.
+    digest: e14e982bfbeeb30bcd282505dda065b06d4e98d72d25e40fbb1613390bba9559
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - route53
+    - operator
+    name: krateo-aws-ack-route53
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-route53-0.4.0/krateo-aws-ack-route53-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-route53-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.10.0
+    created: "2026-12-23T00:16:38.27344374Z"
+    description: Definitions (CRDs) of the ACK Route 53 operator. Install and update
+      it before krateo-aws-ack-route53.
+    digest: f4371dfd305159d1cb8f6ceb39f88f3900b2bb5efcb268a439a340fb8d1dde08
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-route53-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-route53-crds-0.4.0/krateo-aws-ack-route53-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-route53resolver:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-route53resolver-crds
+      krateo.io/display-name: Amazon Route 53 Resolver
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: route53resolver-chart
+      krateo.io/requires-crd: resolverendpoints.route53resolver.services.k8s.aws,
+        resolverquerylogconfigassociations.route53resolver.services.k8s.aws, resolverquerylogconfigs.route53resolver.services.k8s.aws,
+        resolverruleassociations.route53resolver.services.k8s.aws, resolverrules.route53resolver.services.k8s.aws,
+        adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-route53resolver-chart-crd: '>= 1.13.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.13.0
+    created: "2026-12-23T00:16:38.495907311Z"
+    dependencies:
+    - alias: ack
+      name: route53resolver-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.13.0
+    description: The AWS Controllers for Kubernetes (ACK) Route 53 Resolver operator,
+      for provisioning AWS Route 53 Resolver resources from Krateo Compositions.
+    digest: 239fe5cfb046f02b54b3610b2ed8e31dd740e45d20d99053fa1094c39978a46e
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - route53resolver
+    - operator
+    name: krateo-aws-ack-route53resolver
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-route53resolver-0.4.0/krateo-aws-ack-route53resolver-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-route53resolver-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.13.0
+    created: "2026-12-23T00:16:38.723840257Z"
+    description: Definitions (CRDs) of the ACK Route 53 Resolver operator. Install
+      and update it before krateo-aws-ack-route53resolver.
+    digest: aa34fb170542779969739ec5caf06c2d78149ff92e99ed6ffcea608af744f72d
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-route53resolver-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-route53resolver-crds-0.4.0/krateo-aws-ack-route53resolver-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-s3:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-s3-crds
+      krateo.io/display-name: Amazon S3
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: s3-chart
+      krateo.io/requires-crd: buckets.s3.services.k8s.aws, adoptedresources.services.k8s.aws,
+        fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-s3-chart-crd: '>= 1.17.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.17.0
+    created: "2026-12-23T00:16:38.962593867Z"
+    dependencies:
+    - alias: ack
+      name: s3-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.17.0
+    description: The AWS Controllers for Kubernetes (ACK) S3 operator, for provisioning
+      AWS S3 resources from Krateo Compositions.
+    digest: 49394bea17ebeffd4ef8a4caae74d6cccd964371dedcbe56db9f13632a8fcb15
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - s3
+    - operator
+    name: krateo-aws-ack-s3
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-s3-0.4.0/krateo-aws-ack-s3-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-s3-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.17.0
+    created: "2026-12-23T00:16:39.188322918Z"
+    description: Definitions (CRDs) of the ACK S3 operator. Install and update it
+      before krateo-aws-ack-s3.
+    digest: 5d0030c3fb9d3bf03faa3aaa53e67efc889b7909f1c96e5e4b3d7f19531ed92a
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-s3-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-s3-crds-0.4.0/krateo-aws-ack-s3-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-s3control:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-s3control-crds
+      krateo.io/display-name: Amazon S3 Control
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: s3control-chart
+      krateo.io/requires-crd: accesspoints.s3control.services.k8s.aws, adoptedresources.services.k8s.aws,
+        fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-s3control-chart-crd: '>= 1.11.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.11.0
+    created: "2026-12-23T00:16:39.410403819Z"
+    dependencies:
+    - alias: ack
+      name: s3control-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.11.0
+    description: The AWS Controllers for Kubernetes (ACK) S3 Control operator, for
+      provisioning AWS S3 Control resources from Krateo Compositions.
+    digest: 63f1db84b10df5c0a4322008570853055fe089d05cf4ea15357bdcdf058e7993
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - s3control
+    - operator
+    name: krateo-aws-ack-s3control
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-s3control-0.4.0/krateo-aws-ack-s3control-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-s3control-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.11.0
+    created: "2026-12-23T00:16:39.633670049Z"
+    description: Definitions (CRDs) of the ACK S3 Control operator. Install and update
+      it before krateo-aws-ack-s3control.
+    digest: fee0c0c1eb37a94556be103109e3fe4984a634aeeb8e70857b2b2915cbf235bc
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-s3control-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-s3control-crds-0.4.0/krateo-aws-ack-s3control-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-s3files:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-s3files-crds
+      krateo.io/display-name: Amazon S3 Files
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: s3files-chart
+      krateo.io/requires-crd: accesspoints.s3files.services.k8s.aws, filesystems.s3files.services.k8s.aws,
+        mounttargets.s3files.services.k8s.aws, adoptedresources.services.k8s.aws,
+        fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-s3files-chart-crd: '>= 1.6.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.6.0
+    created: "2026-12-23T00:16:39.871139923Z"
+    dependencies:
+    - alias: ack
+      name: s3files-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.6.0
+    description: The AWS Controllers for Kubernetes (ACK) S3 Files operator, for provisioning
+      AWS S3 Files resources from Krateo Compositions.
+    digest: 73f842be6ae0a98d8b68ec5f3a06de14fb33ffe1888193b9524c9fa74357da5e
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - s3files
+    - operator
+    name: krateo-aws-ack-s3files
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-s3files-0.4.0/krateo-aws-ack-s3files-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-s3files-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.6.0
+    created: "2026-12-23T00:16:40.104583535Z"
+    description: Definitions (CRDs) of the ACK S3 Files operator. Install and update
+      it before krateo-aws-ack-s3files.
+    digest: 925cbf91e29a4ed9ce352236b6221bcaef26aa67f69cd3974a6004ae19d29d9c
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-s3files-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-s3files-crds-0.4.0/krateo-aws-ack-s3files-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-sagemaker:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-sagemaker-crds
+      krateo.io/display-name: Amazon SageMaker
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: sagemaker-chart
+      krateo.io/requires-crd: apps.sagemaker.services.k8s.aws, dataqualityjobdefinitions.sagemaker.services.k8s.aws,
+        domains.sagemaker.services.k8s.aws, endpointconfigs.sagemaker.services.k8s.aws,
+        endpoints.sagemaker.services.k8s.aws, featuregroups.sagemaker.services.k8s.aws,
+        hyperparametertuningjobs.sagemaker.services.k8s.aws, inferencecomponents.sagemaker.services.k8s.aws,
+        labelingjobs.sagemaker.services.k8s.aws, modelbiasjobdefinitions.sagemaker.services.k8s.aws,
+        modelexplainabilityjobdefinitions.sagemaker.services.k8s.aws, modelpackagegroups.sagemaker.services.k8s.aws,
+        modelpackages.sagemaker.services.k8s.aws, modelqualityjobdefinitions.sagemaker.services.k8s.aws,
+        models.sagemaker.services.k8s.aws, monitoringschedules.sagemaker.services.k8s.aws,
+        notebookinstancelifecycleconfigs.sagemaker.services.k8s.aws, notebookinstances.sagemaker.services.k8s.aws,
+        pipelineexecutions.sagemaker.services.k8s.aws, pipelines.sagemaker.services.k8s.aws,
+        processingjobs.sagemaker.services.k8s.aws, projects.sagemaker.services.k8s.aws,
+        spaces.sagemaker.services.k8s.aws, trainingjobs.sagemaker.services.k8s.aws,
+        transformjobs.sagemaker.services.k8s.aws, userprofiles.sagemaker.services.k8s.aws,
+        adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-sagemaker-chart-crd: '>= 1.15.1'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.15.1
+    created: "2026-12-23T00:16:40.332220072Z"
+    dependencies:
+    - alias: ack
+      name: sagemaker-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.15.1
+    description: The AWS Controllers for Kubernetes (ACK) SageMaker operator, for
+      provisioning AWS SageMaker resources from Krateo Compositions.
+    digest: 695726ae8ce3d8904398604d98bc6f27f7955f6e1c9cfa8c8160f8e0dd92e0f9
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - sagemaker
+    - operator
+    name: krateo-aws-ack-sagemaker
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-sagemaker-0.4.0/krateo-aws-ack-sagemaker-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-sagemaker-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.15.1
+    created: "2026-12-23T00:16:40.551977458Z"
+    description: Definitions (CRDs) of the ACK SageMaker operator. Install and update
+      it before krateo-aws-ack-sagemaker.
+    digest: 48e77e7502c2a961bd70e7ce793b17f43163ccfdf5b7752573a3313cc20c247f
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-sagemaker-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-sagemaker-crds-0.4.0/krateo-aws-ack-sagemaker-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-secretsmanager:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-secretsmanager-crds
+      krateo.io/display-name: AWS Secrets Manager
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: secretsmanager-chart
+      krateo.io/requires-crd: secrets.secretsmanager.services.k8s.aws, adoptedresources.services.k8s.aws,
+        fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-secretsmanager-chart-crd: '>= 1.10.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.10.0
+    created: "2026-12-23T00:16:40.782212673Z"
+    dependencies:
+    - alias: ack
+      name: secretsmanager-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.10.0
+    description: The AWS Controllers for Kubernetes (ACK) Secrets Manager operator,
+      for provisioning AWS Secrets Manager resources from Krateo Compositions.
+    digest: 9151176a7e2eebb0d5050ecfbd9cd37df807de949b26960685aaac642a925d1e
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - secretsmanager
+    - operator
+    name: krateo-aws-ack-secretsmanager
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-secretsmanager-0.4.0/krateo-aws-ack-secretsmanager-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-secretsmanager-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.10.0
+    created: "2026-12-23T00:16:41.001453028Z"
+    description: Definitions (CRDs) of the ACK Secrets Manager operator. Install and
+      update it before krateo-aws-ack-secretsmanager.
+    digest: 22ec504ce6621c368c33de618527e7d62f0fbce2c54e2898ad6791c20d222537
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-secretsmanager-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-secretsmanager-crds-0.4.0/krateo-aws-ack-secretsmanager-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-ses:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-ses-crds
+      krateo.io/display-name: Amazon SES
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: ses-chart
+      krateo.io/requires-crd: configurationsets.ses.services.k8s.aws, adoptedresources.services.k8s.aws,
+        fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-ses-chart-crd: '>= 1.9.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.9.0
+    created: "2026-12-23T00:16:41.228673538Z"
+    dependencies:
+    - alias: ack
+      name: ses-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.9.0
+    description: The AWS Controllers for Kubernetes (ACK) SES operator, for provisioning
+      AWS SES resources from Krateo Compositions.
+    digest: 9201164f800519ad4fa6ca8248e72ef99da23bf8c51d0c57711324a356204c98
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - ses
+    - operator
+    name: krateo-aws-ack-ses
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-ses-0.4.0/krateo-aws-ack-ses-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-ses-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.9.0
+    created: "2026-12-23T00:16:41.447316202Z"
+    description: Definitions (CRDs) of the ACK SES operator. Install and update it
+      before krateo-aws-ack-ses.
+    digest: 885fd582c8346adbc88f32e4b237ecdc38a15a074ad4ae47357d1788fc69c241
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-ses-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-ses-crds-0.4.0/krateo-aws-ack-ses-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-sfn:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-sfn-crds
+      krateo.io/display-name: AWS Step Functions
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: sfn-chart
+      krateo.io/requires-crd: activities.sfn.services.k8s.aws, statemachinealiases.sfn.services.k8s.aws,
+        statemachines.sfn.services.k8s.aws, adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws,
+        iamroleselectors.services.k8s.aws
+      krateo.io/requires-sfn-chart-crd: '>= 1.11.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.11.0
+    created: "2026-12-23T00:16:41.683171837Z"
+    dependencies:
+    - alias: ack
+      name: sfn-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.11.0
+    description: The AWS Controllers for Kubernetes (ACK) Step Functions operator,
+      for provisioning AWS Step Functions resources from Krateo Compositions.
+    digest: e023f848ede9b6e5a766232332d27f00cb983d6e8c794d293e415f53146f2719
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - sfn
+    - operator
+    name: krateo-aws-ack-sfn
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-sfn-0.4.0/krateo-aws-ack-sfn-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-sfn-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.11.0
+    created: "2026-12-23T00:16:41.90292192Z"
+    description: Definitions (CRDs) of the ACK Step Functions operator. Install and
+      update it before krateo-aws-ack-sfn.
+    digest: 6f199171dc76d59f9ecc811bd139a03190beaebfc71eed3c76f1602c295a4114
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-sfn-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-sfn-crds-0.4.0/krateo-aws-ack-sfn-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-shared-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.28.0
+    created: "2026-12-23T00:16:42.121801135Z"
+    description: Definitions (CRDs) that all ACK operators share. One installation
+      per cluster.
+    digest: 4e4cf79652c96ac8839da103cffab6597b05f8c7825495e1cd3d66e3a37e06e5
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-shared-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-shared-crds-0.4.0/krateo-aws-ack-shared-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-sns:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-sns-crds
+      krateo.io/display-name: Amazon SNS
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: sns-chart
+      krateo.io/requires-crd: platformapplications.sns.services.k8s.aws, platformendpoints.sns.services.k8s.aws,
+        subscriptions.sns.services.k8s.aws, topics.sns.services.k8s.aws, adoptedresources.services.k8s.aws,
+        fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-sns-chart-crd: '>= 1.15.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.15.0
+    created: "2026-12-23T00:16:42.345968281Z"
+    dependencies:
+    - alias: ack
+      name: sns-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.15.0
+    description: The AWS Controllers for Kubernetes (ACK) SNS operator, for provisioning
+      AWS SNS resources from Krateo Compositions.
+    digest: 91f507d28fcda083dc21ab4ad5e922486b81865fbf8396ef57603f0dde7379bd
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - sns
+    - operator
+    name: krateo-aws-ack-sns
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-sns-0.4.0/krateo-aws-ack-sns-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-sns-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.15.0
+    created: "2026-12-23T00:16:42.57301619Z"
+    description: Definitions (CRDs) of the ACK SNS operator. Install and update it
+      before krateo-aws-ack-sns.
+    digest: 74f766253b3dc962fcbdf6f840f1442cf7627006d11f06afa0e7012e1a0ad08c
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-sns-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-sns-crds-0.4.0/krateo-aws-ack-sns-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-sqs:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-sqs-crds
+      krateo.io/display-name: Amazon SQS
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: sqs-chart
+      krateo.io/requires-crd: queues.sqs.services.k8s.aws, adoptedresources.services.k8s.aws,
+        fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-sqs-chart-crd: '>= 1.11.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.11.0
+    created: "2026-12-23T00:16:42.801033846Z"
+    dependencies:
+    - alias: ack
+      name: sqs-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.11.0
+    description: The AWS Controllers for Kubernetes (ACK) SQS operator, for provisioning
+      AWS SQS resources from Krateo Compositions.
+    digest: 1b91d6db16fbc600402ac3f604ed44e625810b6aab0c2d4bdb57b8ba4e2462c9
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - sqs
+    - operator
+    name: krateo-aws-ack-sqs
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-sqs-0.4.0/krateo-aws-ack-sqs-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-sqs-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.11.0
+    created: "2026-12-23T00:16:43.019710456Z"
+    description: Definitions (CRDs) of the ACK SQS operator. Install and update it
+      before krateo-aws-ack-sqs.
+    digest: c8efe1d47d527914190c4fa0fc7fce3e8c75107f3c5d6c8082bfe7d473e6660b
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-sqs-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-sqs-crds-0.4.0/krateo-aws-ack-sqs-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-ssm:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-ssm-crds
+      krateo.io/display-name: AWS Systems Manager
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: ssm-chart
+      krateo.io/requires-crd: documents.ssm.services.k8s.aws, parameters.ssm.services.k8s.aws,
+        patchbaselines.ssm.services.k8s.aws, resourcedatasyncs.ssm.services.k8s.aws,
+        adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws, iamroleselectors.services.k8s.aws
+      krateo.io/requires-ssm-chart-crd: '>= 1.10.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.10.0
+    created: "2026-12-23T00:16:43.255764999Z"
+    dependencies:
+    - alias: ack
+      name: ssm-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.10.0
+    description: The AWS Controllers for Kubernetes (ACK) Systems Manager operator,
+      for provisioning AWS Systems Manager resources from Krateo Compositions.
+    digest: 79a917acbf1023a3ddb8597286ada0518a0f3adaa4179ce6f90cf5b83e4f9f03
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - ssm
+    - operator
+    name: krateo-aws-ack-ssm
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-ssm-0.4.0/krateo-aws-ack-ssm-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-ssm-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.10.0
+    created: "2026-12-23T00:16:43.48102962Z"
+    description: Definitions (CRDs) of the ACK Systems Manager operator. Install and
+      update it before krateo-aws-ack-ssm.
+    digest: bc34c9d893e8345e10eb13fd5ef514da5bc27d511e1555b86dfe447f6c531566
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-ssm-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-ssm-crds-0.4.0/krateo-aws-ack-ssm-crds-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-wafv2:
+  - annotations:
+      krateo.io/definitions-chart: krateo-aws-ack-wafv2-crds
+      krateo.io/display-name: AWS WAF
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: operator
+      krateo.io/manages: aws
+      krateo.io/provides-component: wafv2-chart
+      krateo.io/requires-crd: ipsets.wafv2.services.k8s.aws, rulegroups.wafv2.services.k8s.aws,
+        webacls.wafv2.services.k8s.aws, adoptedresources.services.k8s.aws, fieldexports.services.k8s.aws,
+        iamroleselectors.services.k8s.aws
+      krateo.io/requires-wafv2-chart-crd: '>= 1.11.0'
+      krateo.io/setup: Create a Secret with an AWS credentials file in the operator's
+        namespace and name it in the form, or use an IAM role for its service account.
+        Set the AWS region too.
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.11.0
+    created: "2026-12-23T00:16:43.719897114Z"
+    dependencies:
+    - alias: ack
+      name: wafv2-chart
+      repository: oci://public.ecr.aws/aws-controllers-k8s
+      version: 1.11.0
+    description: The AWS Controllers for Kubernetes (ACK) WAF operator, for provisioning
+      AWS WAF resources from Krateo Compositions.
+    digest: 63bb7a8ee9275966148945cf5f8d0821c6255e42eaad98ed0ec99142a90990c9
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - wafv2
+    - operator
+    name: krateo-aws-ack-wafv2
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-wafv2-0.4.0/krateo-aws-ack-wafv2-0.4.0.tgz
+    version: 0.4.0
+  krateo-aws-ack-wafv2-crds:
+  - annotations:
+      krateo.io/install-namespace: ack-system
+      krateo.io/kind: definitions
+      krateoSupportedVersion: 2.7.0
+    apiVersion: v2
+    appVersion: 1.11.0
+    created: "2026-12-23T00:16:43.942298012Z"
+    description: Definitions (CRDs) of the ACK WAF operator. Install and update it
+      before krateo-aws-ack-wafv2.
+    digest: d3e009e40b7ad1d185f97a380b1fd527483f650f7fc37ae45e651758213a3417
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - aws
+    - ack
+    - crds
+    name: krateo-aws-ack-wafv2-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-aws-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-aws-ack-wafv2-crds-0.4.0/krateo-aws-ack-wafv2-crds-0.4.0.tgz
+    version: 0.4.0
   krateo-azure-aso:
   - annotations:
       krateoSupportedVersion: 2.7.0
@@ -13834,4 +18247,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/operators/wafv2-chart-1.4.2.tgz
     version: 1.4.2
-generated: "2026-12-22T21:11:07.493536389Z"
+generated: "2026-12-23T00:16:43.939532851Z"
