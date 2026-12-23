@@ -3,3 +3,8 @@ apiVersion: v1
 entries:
   example-definitions: []
   example-definitions-b: []
+  # The newest version counts, whatever the order.
+  example-given-up:
+    - version: 1.9.0
+    - version: 1.10.0
+      deprecated: true

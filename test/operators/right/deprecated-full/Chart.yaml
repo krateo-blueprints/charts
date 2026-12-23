@@ -1,0 +1,9 @@
+apiVersion: v2
+name: deprecated-full
+version: 0.1.0
+appVersion: "0.1.0"
+deprecated: true
+annotations:
+  krateo.io/kind: page-set
+  krateo.io/deprecated-reason: "Its maker stopped developing it."
+  krateo.io/deprecated-successor: example-definitions

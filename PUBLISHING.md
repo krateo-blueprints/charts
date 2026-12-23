@@ -1180,6 +1180,24 @@ No release reported any of this.
       published and installable, and the portal shows its fields as unknown.
     - **The render the check holds it to** is `helm template --include-crds` with the chart's defaults, or with
       a fixture that names every input when the defaults render nothing (rule 20).
+27. **A chart that is given up says so in one last version: `deprecated: true`.** This is Helm's own field in
+    `Chart.yaml`, and `helm repo index` copies it into the index. It holds for every kind of chart. The portal reads it
+    from the chart's NEWEST version: the highest released one (`X.Y.Z`), so a pre-release can't give a chart up. The
+    chart is then no longer offered for a new installation, stays visible as deprecated, and what is installed keeps
+    working. A later version without the field takes it back.
+    - **`krateo.io/deprecated-reason: <text>`**, optional: why, as one line of plain text of at most 200 characters, no
+      Markdown. Customers read it: English, no internal names or numbers. The check can't see that; the review does.
+    - **`krateo.io/deprecated-successor: <chart name>`**, optional: the one chart to use instead, in the same channel's
+      index. The portal links to it. The check refuses a value that isn't exactly one chart name, the chart's own name
+      and, when it is given the index, a name that isn't in it. It warns when the successor is itself deprecated.
+    - **Both annotations without `deprecated: true` are refused**, because the portal would not show them. A chart that carries
+      none of the three fields gets nothing from this rule, not even a warning.
+    - **Giving a chart up removes nothing.** Its published versions, their images and its CompositionDefinition on the
+      platforms that use it stay; without them, what is installed would stop working. Removing any of them is a separate step
+      with its own approval.
+    - **Order.** Publish such a version only once a portal version that reads the field is out: an older portal
+      offers it like any other version.
+    - The check is `templates/check_marketplace.py`, with the fixtures in `test/operators/`.
 
 ## Scope
 

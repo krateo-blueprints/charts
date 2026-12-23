@@ -44,4 +44,14 @@ run gives the checker `index.yaml` of this folder, which lists `example-definiti
 | `right/pack-chart-missing` | no CRD carries it | accepts, WARNS once per CRD |
 | `wrong/pack-chart-wrong-name` | the CRDs name another chart | REFUSES |
 
+Added with rule 27 (a chart that is given up). These are of kind `page-set`, because the rule holds for every kind.
+
+| Fixture | What it shows | Publishing |
+|---|---|---|
+| `right/deprecated-full`, `right/deprecated-only` | `deprecated: true` with a reason and a successor, and alone | accepts, no warning |
+| `right/deprecated-successor-given-up` | the successor's newest version (1.10.0, not 1.9.0) is itself deprecated | accepts, WARNS |
+| `wrong/deprecated-reason-alone`, `wrong/deprecated-successor-alone` | an annotation without `deprecated: true` | REFUSES |
+| `wrong/deprecated-reason-too-long` (201 characters), `wrong/deprecated-reason-markdown`, `wrong/deprecated-reason-two-lines` | a bad reason | REFUSES |
+| `wrong/deprecated-successor-itself`, `wrong/deprecated-successor-two`, `wrong/deprecated-successor-unknown` | the chart itself, two names, a name that is not in the index | REFUSES |
+
 Placeholders: every name is `example-*` and every registry address is an example one.

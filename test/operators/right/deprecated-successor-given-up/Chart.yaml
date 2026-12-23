@@ -1,0 +1,8 @@
+apiVersion: v2
+name: deprecated-successor-given-up
+version: 0.1.0
+appVersion: "0.1.0"
+deprecated: true
+annotations:
+  krateo.io/kind: page-set
+  krateo.io/deprecated-successor: example-given-up

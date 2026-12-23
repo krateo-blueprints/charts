@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The Marketplace annotations of Chart.yaml are values of the closed vocabulary (PUBLISHING.md rules 17, 18, 19, 24, 25).
+"""The Marketplace annotations of Chart.yaml are values of the closed vocabulary (PUBLISHING.md rules 17, 18, 19, 24, 25, 27).
 
 usage: check_marketplace.py CHART_YAML VOCABULARY_YAML [RENDER_YAML] [--index INDEX_YAML]
        check_marketplace.py --self-test
@@ -15,6 +15,8 @@ render's Deployment labels), definitions-chart (one chart name or a comma-separa
 and carry krateo.io/definitions-version equal to its appVersion and krateo.io/definitions-chart equal to its name on every CRD.
 krateo.io/install-namespace (one lowercase DNS label) is for these two kinds only. krateo.io/display-name (rule 17) is held to
 one line of plain text of at most 60 characters on every chart: an error for an operator or an outcome, a warning for any other. Rule 25 looks at these two kinds only: a chart with another kind, or none, gets nothing from it.
+A chart that is given up (rule 27) says so with Helm's own `deprecated: true`; krateo.io/deprecated-reason and
+krateo.io/deprecated-successor explain it. A chart that carries none of the three gets nothing from rule 27.
 """
 import re
 import sys
@@ -28,6 +30,7 @@ DISPLAY_MAX = 60
 VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
 WORKLOADS = ("Deployment", "StatefulSet", "DaemonSet")
 SETUP_MAX = 200
+REASON_MAX = 200
 # Characters and line starts that Markdown would render: setup is plain text.
 MARKDOWN = re.compile(r"[`*\[\]<>]|^\s*(#|>|[-+] |[0-9]+[.)] )|__|\]\(")
 
@@ -76,6 +79,54 @@ def check_install_namespace(a, kind, errs, warns, chart_name=""):
     elif not isinstance(v, str) or not NAMESPACE.fullmatch(v):
         errs.append("krateo.io/install-namespace is %r: want exactly one lowercase DNS label (letters, digits and '-', "
                     "at most 63 characters)" % (v,))
+
+
+def check_deprecated(chart, a, errs, warns, index=None, given_up=()):
+    """Rule 27: a chart that is given up. A chart with none of the three fields gets nothing from this rule."""
+    flag = (chart or {}).get("deprecated")
+    why, successor = a.get("krateo.io/deprecated-reason"), a.get("krateo.io/deprecated-successor")
+    if flag is None and why is None and successor is None:
+        return
+    if flag is not None and not isinstance(flag, bool):
+        errs.append("deprecated is %r: want true or false, without quotes" % (flag,))
+    elif flag is not True:
+        for key, value in (("reason", why), ("successor", successor)):
+            if value is not None:
+                errs.append("krateo.io/deprecated-%s is set and the chart is not deprecated: the portal shows it only with "
+                            "`deprecated: true` in Chart.yaml" % key)
+    if why is not None:
+        if not isinstance(why, str) or not why.strip():
+            errs.append("krateo.io/deprecated-reason is %r: want one line of plain text" % (why,))
+        else:
+            if len(why) > REASON_MAX:
+                errs.append("krateo.io/deprecated-reason has %d characters, at most %d" % (len(why), REASON_MAX))
+            if "\n" in why.strip():
+                errs.append("krateo.io/deprecated-reason has more than one line: one line of plain text")
+            if MARKDOWN.search(why):
+                errs.append("krateo.io/deprecated-reason holds Markdown (a backtick, *, [, ], <, >, __ or a heading, quote or "
+                            "list start): plain text only")
+    if successor is not None:
+        if not isinstance(successor, str) or not CHART_NAME.fullmatch(successor):
+            errs.append("krateo.io/deprecated-successor is %r: want exactly one chart name (lowercase letters, digits, '-')"
+                        % (successor,))
+        elif successor == str((chart or {}).get("name") or ""):
+            errs.append("krateo.io/deprecated-successor names the chart itself (%r)" % successor)
+        elif index is not None and successor not in index:
+            errs.append("krateo.io/deprecated-successor names %r, which is not a chart of the index" % successor)
+        elif successor in given_up:
+            warns.append("krateo.io/deprecated-successor names %r, whose newest version is itself deprecated" % successor)
+
+
+def given_up_charts(entries):
+    """The charts of an index whose newest version is deprecated. Newest is the highest X.Y.Z; pre-releases don't count."""
+    out = set()
+    for name, versions in (entries or {}).items():
+        released = [v for v in versions or [] if VERSION.fullmatch(str(v.get("version") or ""))]
+        if released:
+            newest = max(released, key=lambda v: tuple(int(x) for x in str(v["version"]).split(".")))
+            if newest.get("deprecated") is True:
+                out.add(name)
+    return out
 
 
 def check_operator(a, vocab, render, errs, warns, index=None):
@@ -181,7 +232,7 @@ def check_definitions(chart, render, errs, warns):
             errs.append("CRD %s has krateo.io/definitions-chart %r, the chart is named %r" % (n, c, cname))
 
 
-def check(chart, vocab, render=None, index=None):
+def check(chart, vocab, render=None, index=None, given_up=()):
     """(errors, warnings)."""
     a = (chart or {}).get("annotations") or {}
     errs, warns = [], []
@@ -196,6 +247,7 @@ def check(chart, vocab, render=None, index=None):
     cname = str((chart or {}).get("name") or "")
     check_install_namespace(a, kind, errs, warns, cname)
     check_display_name(a, kind in ("operator", "outcome"), errs, warns, cname)
+    check_deprecated(chart, a, errs, warns, index, given_up)
     if kind != "outcome":
         return errs, warns
     for key, voc in (("krateo.io/category", "category"), ("krateo.io/maturity", "maturity")):
@@ -280,6 +332,21 @@ def self_test():
     old = {"appVersion": "1.0.0", "annotations": {"krateo.io/kind": "page-set"}}
     assert check(old, vocab, "kind: CustomResourceDefinition\nmetadata:\n  name: a.example.io\n") == ([], []), \
         "a chart of another kind is not looked at by rule 25"
+    dep = lambda flag, extra=None, given_up=(): check(
+        dict({"name": "old-one", "annotations": dict({"krateo.io/kind": "page-set"}, **(extra or {}))},
+             **({} if flag is None else {"deprecated": flag})), vocab, None, {"old-one", "new-one"}, given_up)
+    why, successor = "krateo.io/deprecated-reason", "krateo.io/deprecated-successor"
+    assert dep(None) == dep(False) == dep(True) == ([], []), "the field alone must pass, and so must a chart without it"
+    assert dep(True, {why: "Its maker stopped.", successor: "new-one"}) == ([], []), "all three must pass"
+    for flag, extra in ((None, {why: "x"}), (False, {successor: "new-one"}), ("true", {}), (True, {why: "x" * 201}),
+                        (True, {why: "a\nb"}), (True, {why: "Use `x`"}), (True, {why: ""}), (True, {successor: "old-one"}),
+                        (True, {successor: "nowhere"}), (True, {successor: "new-one,other"}), (True, {successor: "new-one\n"})):
+        assert dep(flag, extra)[0], "a planted fault must fail: deprecated=%r %r" % (flag, extra)
+    assert dep(True, {successor: "new-one"}, {"new-one"})[1], "a successor that is given up must warn"
+    assert given_up_charts({"a": [{"version": "1.9.0"}, {"version": "1.10.0", "deprecated": True}],
+                            "b": [{"version": "2.0.0-rc.1", "deprecated": True}, {"version": "1.0.0"}],
+                            "c": [{"version": "1.0.0", "deprecated": True}, {"version": "1.1.0"}], "d": []}) == {"a"}, \
+        "the highest released version decides, not a pre-release, an older version or the order in the index"
     print("check_marketplace self-test ok")
 
 
@@ -288,20 +355,22 @@ if __name__ == "__main__":
         self_test()
         sys.exit(0)
     argv = sys.argv[1:]
-    index = None
+    index, given_up = None, set()
     if "--index" in argv:
         i = argv.index("--index")
         if i + 1 >= len(argv):
             sys.exit(__doc__)
         loaded = yaml.safe_load(open(argv[i + 1]))
         index = set((loaded.get("entries") or {}).keys()) if isinstance(loaded, dict) else {str(x) for x in (loaded or [])}
+        if isinstance(loaded, dict):
+            given_up = given_up_charts(loaded.get("entries"))
         del argv[i:i + 2]
     if len(argv) not in (2, 3):
         sys.exit(__doc__)
     chart = yaml.safe_load(open(argv[0]))
     render = open(argv[2]).read() if len(argv) == 3 else None
     try:
-        errs, warns = check(chart, yaml.safe_load(open(argv[1])), render, index)
+        errs, warns = check(chart, yaml.safe_load(open(argv[1])), render, index, given_up)
     except yaml.YAMLError as e:  # an unreadable render is a failure, never a pass
         print("::error::the render cannot be read as YAML: " + str(e).splitlines()[0])
         sys.exit(1)
