@@ -203,11 +203,12 @@ def conforming(root):
 API = ".repo-api.json"
 
 
-def api(scanning=None, push=None):
+def api(scanning=None, push=None, dependabot="enabled"):
     if scanning is None and push is None:
         return json.dumps({"name": NAME})
     return json.dumps({"name": NAME, "security_and_analysis": {
-        "secret_scanning": {"status": scanning}, "secret_scanning_push_protection": {"status": push}}})
+        "secret_scanning": {"status": scanning}, "secret_scanning_push_protection": {"status": push},
+        "dependabot_security_updates": {"status": dependabot}}})
 
 
 def rm(root, rel):
@@ -280,6 +281,7 @@ CASES = [
     ("R7 docs bundle missing one page", "R7", NAME, lambda r: rm(r, "docs/api.md")),
     ("R9 publishing repository with secret scanning disabled", "R9", NAME, lambda r: write(r, API, api("disabled", "enabled"))),
     ("R9 publishing repository with push protection disabled", "R9", NAME, lambda r: write(r, API, api("enabled", "disabled"))),
+    ("R9 publishing repository with Dependabot security updates disabled", "R9", NAME, lambda r: write(r, API, api("enabled", "enabled", "disabled"))),
     ("R8 no pinned-uses", "R8", NAME, lambda r: write(
         r, ".github/workflows/lint.yaml", workflow([u for u in USES["lint"] if "pinned-uses" not in u]))),
     ("R8 no preflight-refs workflow", "R8", NAME, lambda r: rm(r, ".github/workflows/preflight-refs.yaml")),
@@ -287,7 +289,8 @@ CASES = [
 
 # Advisory rules (REPOSITORY.md): the case must still PASS (exit 0) and print a warning for its rule.
 ADVISORY = {"R8 no preflight-refs workflow",
-            "R9 publishing repository with secret scanning disabled", "R9 publishing repository with push protection disabled"}
+            "R9 publishing repository with secret scanning disabled", "R9 publishing repository with push protection disabled",
+            "R9 publishing repository with Dependabot security updates disabled"}
 
 # Must pass: Chart.yaml files that are not charts of the repository.
 PASSES = [
