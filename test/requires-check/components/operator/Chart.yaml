@@ -1,0 +1,7 @@
+apiVersion: v2
+name: example-ack-dms
+version: 0.1.0
+annotations:
+  krateo.io/kind: operator
+  krateo.io/provides-component: "dms-chart, other-chart"
+  krateo.io/definitions-chart: example-ack-dms-crds

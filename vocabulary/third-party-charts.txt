@@ -1,0 +1,5 @@
+# Charts that are not ours and that a Krateo chart may require (PUBLISHING.md rule 21). Kept by hand; one reason per line,
+# written after the '#'. A line without a reason fails the requires-check. The names of our own charts are in
+# known-charts.txt, which a workflow generates.
+cert-manager  # the rule's own example: the controller that issues certificates
+kyverno       # the policy engine several platform charts rely on

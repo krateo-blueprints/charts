@@ -1,0 +1,2 @@
+# The self-test's own list of third-party chart names.
+example-vendor  # a chart that is not ours, to prove the second file is read
