@@ -357,7 +357,7 @@ jobs:
                         "admin): an admin checks it with gh api repos/<owner>/<repo> --jq '.security_and_analysis | "
                         "{secret_scanning, secret_scanning_push_protection, dependabot_security_updates}'")
               else:
-                  off = [k for k in ("secret_scanning", "secret_scanning_push_protection")
+                  off = [k for k in ("secret_scanning", "secret_scanning_push_protection", "dependabot_security_updates")
                          if not isinstance(sa.get(k), dict) or sa[k].get("status") != "enabled"]
                   if off:
                       warn("R9", "the repository publishes charts and does not have enabled: " + ", ".join(off))
