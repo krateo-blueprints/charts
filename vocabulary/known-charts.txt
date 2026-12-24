@@ -1155,6 +1155,7 @@ rook-ceph-cluster
 rook-operator
 route53-chart
 route53resolver-chart
+rustfs
 s3-chart
 s3control-chart
 s3files-chart
