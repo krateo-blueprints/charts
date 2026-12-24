@@ -777,8 +777,10 @@ No release reported any of this.
     **The level in the Marketplace comes from a recorded test, not from the chart.** The author writes the level they aim for; the Marketplace list
     writes the one that was proven, with the day of the test (`krateo.io/tested-on`) and the last valid day (`krateo.io/tested-until`, UTC).
     - **alpha**: every automatic check passes, and the published package was installed through Krateo in a test cluster and removed again.
-    - **beta**: also created, used and deleted once on the real cloud.
+    - **beta**: also created, used and deleted once on the real cloud. A blueprint that needs no cloud stays at alpha until the product owner
+      decides what earns beta for it.
     - **stable**: that real run is repeated for every new version and every operator update, started by someone other than the author.
+      The test record names who wrote the version and who started the run, as a person or a session. A shared GitHub account proves neither.
     - **Lost** when a repeated test fails or the last one is older than 90 days. The entry then stays visible, marked as expired.
     - **Without a test there is no level, and the chart is not in the list.** Operators follow the same rule.
     - **"Removed" means nothing is left except what the README names as kept,** such as a database's last backup or an operator's definitions.
