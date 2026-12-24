@@ -915,7 +915,11 @@ No release reported any of this.
       pull request when something changed. The second is kept by hand for charts that are not ours (cert-manager,
       kyverno), one reason per line. The check reads only these two files, never the network, so the same commit gives
       the same answer on every day; a file that is missing or has no entry fails the check. It is a warning, not a
-      refusal: a chart that is real but not yet in the list is listed at the next refresh.
+      refusal: a chart that is real but not yet in the list is listed at the next refresh. The refresh pull request is
+      opened by a workflow, so GitHub starts no checks on it: whoever reviews it (the repository's maintainers, as for
+      any change) closes and reopens it once. It lists the names it adds and the names it removes separately, because a
+      removed name turns every chart that requires it yellow; the next weekly run closes an unmerged one and opens a
+      new one, so it does not lie around.
     - **"These cloud APIs must be enabled" can't be declared today.** There is no form for it, and a
       key such as `krateo.io/requires-gcp-apis` is not one: it names a chart called `gcp-apis` and is
       refused at publish for having no version. Say it in the blueprint's description.

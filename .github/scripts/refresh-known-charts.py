@@ -103,6 +103,9 @@ def names_in_chart(text):
 
 def repo_names(repo):
     tree = json.loads(get("https://api.github.com/repos/%s/git/trees/HEAD?recursive=1" % repo))
+    if tree.get("truncated"):
+        # GitHub cuts the answer for a very large tree; names after the cut would be missing without a word.
+        raise RuntimeError("the file list of %s is truncated by GitHub; refusing to write a list that may miss charts" % repo)
     paths = [t["path"] for t in tree.get("tree", []) if t.get("type") == "blob"]
     names = set()
     for p in first_class(paths):

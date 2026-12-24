@@ -211,6 +211,20 @@ def generator_cases():
     expect("generator: a vendored subchart and example, test and docs directories are not read",
            got == ["a/Chart.yaml", "b/charts/own/Chart.yaml", "deep/er/Chart.yaml"], str(got))
     component_cases(gen)
+    # A tree that GitHub cut short must stop the run, never yield a shorter list.
+    real_get = gen.get
+    try:
+        gen.get = lambda url, accept=None, tries=4: '{"truncated": true, "tree": [{"type": "blob", "path": "a/Chart.yaml"}]}'
+        try:
+            gen.repo_names("example/big")
+            stopped = False
+        except RuntimeError as e:
+            stopped = "truncated" in str(e) and "example/big" in str(e)
+        expect("generator: a truncated tree stops the run with an error naming the repository", stopped)
+        gen.get = lambda url, accept=None, tries=4: '{"truncated": false, "tree": []}'
+        expect("generator: a complete tree with no chart gives no names", gen.repo_names("example/small") == set())
+    finally:
+        gen.get = real_get
     for text, want in [("name: core-provider\nversion: 1\n", "core-provider"), ("apiVersion: v2\nname: \"quoted\"\n", "quoted"),
                        ("description: x\n  name: indented\n", None), ("name: 'single' # c\n", "single")]:
         expect("generator: chart_name of %r" % text[:24], gen.chart_name(text) == want, str(gen.chart_name(text)))
