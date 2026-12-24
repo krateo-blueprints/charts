@@ -99203,6 +99203,41 @@ entries:
   - annotations:
       krateo.io/requires-keycloak-config-kog: '>= 0.23.0'
       krateo.io/requires-oasgen-provider: '>= 1.11.0'
+      org.opencontainers.image.ref.name: 0.3.0
+      org.opencontainers.image.revision: b90b08d6f200bf4520681ec3ba20a209ac1c79ff
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/keycloak-upstream-realm
+      org.opencontainers.image.version: 0.3.0
+    apiVersion: v2
+    appVersion: 1.0.0
+    created: "2026-12-24T02:02:26.950995344Z"
+    description: 'A Keycloak realm that acts as an upstream identity provider for
+      one or more named downstream realms (in the same Keycloak or another one), declared
+      only as keycloak-config-kog custom resources: the realm, its groups, its users
+      (never with a credential), and per downstream one OIDC and/or one SAML broker
+      client whose protocol mappers carry email, first and last name and group membership.
+      The OIDC clients'' secrets are generated in the cluster by External Secrets
+      Operator and never seen.'
+    digest: 6149f18e973918307f5f959e1328a66ec5db142b6913b673c430be040e0be145
+    home: https://github.com/krateo-blueprints/keycloak-upstream-realm
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - keycloak
+    - realm
+    - identity-provider
+    - oidc
+    - saml
+    maintainers:
+    - name: krateo
+    name: keycloak-upstream-realm
+    sources:
+    - https://github.com/krateo-blueprints/keycloak-upstream-realm
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/keycloak-upstream-realm-0.3.0/keycloak-upstream-realm-0.3.0.tgz
+    version: 0.3.0
+  - annotations:
+      krateo.io/requires-keycloak-config-kog: '>= 0.23.0'
+      krateo.io/requires-oasgen-provider: '>= 1.11.0'
       org.opencontainers.image.ref.name: 0.2.0
       org.opencontainers.image.revision: f857af8ea087bbe4cb94e7ca874ceb5d6ad8ea99
       org.opencontainers.image.source: https://github.com/krateo-blueprints/keycloak-upstream-realm
@@ -137570,4 +137605,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-23T23:47:01.890145909Z"
+generated: "2026-12-24T02:02:26.950009907Z"
