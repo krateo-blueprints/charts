@@ -89,10 +89,10 @@ jobs:
         run: |
           set -euo pipefail
           found=false
-          while IFS= read -r chart; do
+          first="$(find "${WORKDIR}" -mindepth 1 \( -name .git -o -name node_modules -o -name examples -o -name example -o -name __fixtures__ -o -name fixtures -o -name testdata -o -name test -o -name tests -o -name e2e -o -name sample -o -name samples -o -name docs \) -prune -o -name Chart.yaml -print -quit)"
+          if [ -n "${first}" ]; then
             found=true
-            break
-          done < <(find "${WORKDIR}" -mindepth 1 \( -name .git -o -name node_modules -o -name examples -o -name example -o -name __fixtures__ -o -name fixtures -o -name testdata -o -name test -o -name tests -o -name e2e -o -name sample -o -name samples -o -name docs \) -prune -o -name Chart.yaml -print)
+          fi
           if [ "${found}" != "true" ]; then
             echo "::notice::no Chart.yaml under the working directory, so the krateo.io/requires-* check has nothing to read here. A release without a chart is refused by release-oci's package job."
           fi
