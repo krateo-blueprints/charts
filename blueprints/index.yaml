@@ -127481,6 +127481,37 @@ entries:
       krateo.io/render-values: render-values.yaml
       krateo.io/requires-crd: vclusters.composition.krateo.io
       krateoSupportedVersion: '>= 2.5.1'
+      org.opencontainers.image.ref.name: 0.2.172
+      org.opencontainers.image.revision: 952a05d2bdc753697e6cc790df902649e5c89b0a
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-selfservice-blueprint
+      org.opencontainers.image.version: 0.2.172
+    apiVersion: v2
+    created: "2026-12-24T22:49:43.223467002Z"
+    description: Krateo blueprint that provisions an isolated child Krateo in a vcluster
+      virtual cluster with a tenant admin and the OpenStack catalog.
+    digest: 17b3fe5b09996220e463df5ef23ee6f33efa774498290efc88b9ab00f237f9cb
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateoplatformops/krateo/main/docs/media/logo.svg
+    keywords:
+    - selfservice
+    - vcluster
+    - openstack
+    - blueprint
+    name: selfservice-krateo
+    sources:
+    - https://github.com/krateo-blueprints/krateo-selfservice-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/selfservice-krateo-0.2.172/selfservice-krateo-0.2.172.tgz
+    version: 0.2.172
+  - annotations:
+      krateo.io/category: environment
+      krateo.io/display-name: Self-Service Krateo
+      krateo.io/kind: outcome
+      krateo.io/maturity: alpha
+      krateo.io/render-values: render-values.yaml
+      krateo.io/requires-crd: vclusters.composition.krateo.io
+      krateoSupportedVersion: '>= 2.5.1'
       org.opencontainers.image.ref.name: 0.2.171
       org.opencontainers.image.revision: 04ee37192ffff91fe9a46adbccf2c7f7f96b5c1c
       org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-selfservice-blueprint
@@ -139323,4 +139354,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-24T21:02:22.794361974Z"
+generated: "2026-12-24T22:49:43.220822597Z"
