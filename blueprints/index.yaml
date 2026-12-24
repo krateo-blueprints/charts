@@ -101326,6 +101326,38 @@ entries:
       krateo.io/render-values: render-values.yaml
       krateo.io/requires-keycloak-config-kog: '>= 0.26.0'
       krateo.io/requires-oasgen-provider: '>= 0.67.0'
+      org.opencontainers.image.ref.name: 0.33.0
+      org.opencontainers.image.revision: 09dc4e6337f5637baad5acda78a18f9efe51d357
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-keycloak-realm
+      org.opencontainers.image.version: 0.33.0
+    apiVersion: v2
+    appVersion: 1.0.0
+    created: "2026-12-24T13:09:07.789940749Z"
+    description: 'A Keycloak parent realm for a Krateo platform, declared as keycloak-config-kog
+      custom resources: realm settings (registration off, set-password and verify-email
+      links by email, events), its groups, and the portal''s public PKCE OIDC client
+      with a groups claim, and the realm''s user profile. Requires keycloak-config-kog
+      >= 0.26.0 installed and authenticated against the target Keycloak.'
+    digest: d2861e801a461883958cef0970f1fe7449281be3dd01b3a83af5a5a1534550fc
+    home: https://github.com/krateo-blueprints/krateo-keycloak-realm
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - keycloak
+    - realm
+    - oidc
+    maintainers:
+    - name: krateo
+    name: krateo-keycloak-realm
+    sources:
+    - https://github.com/krateo-blueprints/krateo-keycloak-realm
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-keycloak-realm-0.33.0/krateo-keycloak-realm-0.33.0.tgz
+    version: 0.33.0
+  - annotations:
+      krateo.io/render-values: render-values.yaml
+      krateo.io/requires-keycloak-config-kog: '>= 0.26.0'
+      krateo.io/requires-oasgen-provider: '>= 0.67.0'
       org.opencontainers.image.ref.name: 0.32.0
       org.opencontainers.image.revision: e89d1833e838008cb6969e46f4fda9535bd80410
       org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-keycloak-realm
@@ -138879,4 +138911,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-24T10:01:43.264642806Z"
+generated: "2026-12-24T13:09:07.785863538Z"
