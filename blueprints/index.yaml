@@ -127486,7 +127486,7 @@ entries:
       org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-selfservice-blueprint
       org.opencontainers.image.version: 0.2.172
     apiVersion: v2
-    created: "2026-12-24T22:49:43.223467002Z"
+    created: "2026-12-24T23:17:15.28280159Z"
     description: Krateo blueprint that provisions an isolated child Krateo in a vcluster
       virtual cluster with a tenant admin and the OpenStack catalog.
     digest: 17b3fe5b09996220e463df5ef23ee6f33efa774498290efc88b9ab00f237f9cb
@@ -139354,4 +139354,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-24T22:49:43.220822597Z"
+generated: "2026-12-24T23:17:15.279087998Z"
