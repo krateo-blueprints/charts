@@ -1,0 +1,6 @@
+apiVersion: v2
+name: pack-resolves
+version: 0.0.0
+annotations:
+  krateo.io/requires-dms-chart-crd: ">= 1.0.0, < 2.0.0"
+  krateo.io/requires-example-plain: ">= 0.1.0"

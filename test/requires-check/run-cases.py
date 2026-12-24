@@ -87,9 +87,9 @@ NEAR = {
     "plural-crd-suffix-reason": "krateo.io/requires-example-pack-crd-reason",
 }
 # A name that is no chart we know: exit 0, one warning naming it, exit 1 when warnings fail.
-UNKNOWN = {"not-a-chart": "krateo.io/requires-no-such-chart' names a chart called 'no-such-chart'",
-           "operator-word": "krateo.io/requires-operator' names a chart called 'operator'",
-           "pack-unknown": "krateo.io/requires-no-such-pack-crd' names a chart called 'no-such-pack'"}
+UNKNOWN = {"not-a-chart": "krateo.io/requires-no-such-chart' names a chart or component called 'no-such-chart'",
+           "operator-word": "krateo.io/requires-operator' names a chart or component called 'operator'",
+           "pack-unknown": "krateo.io/requires-no-such-pack-crd' names a chart or component called 'no-such-pack'"}
 # A CRD pack's range the portal would not read: exit 0, one warning with this phrase, exit 1 when warnings fail.
 RANGE = {"caret": "range not understood: '^1.2'", "space-separated": "range not understood: '>=1.2.3 <2.0.0'",
          "bare-version": "range not understood: '1.2.0'"}
@@ -210,9 +210,35 @@ def generator_cases():
     got = gen.first_class(paths)
     expect("generator: a vendored subchart and example, test and docs directories are not read",
            got == ["a/Chart.yaml", "b/charts/own/Chart.yaml", "deep/er/Chart.yaml"], str(got))
+    component_cases(gen)
     for text, want in [("name: core-provider\nversion: 1\n", "core-provider"), ("apiVersion: v2\nname: \"quoted\"\n", "quoted"),
                        ("description: x\n  name: indented\n", None), ("name: 'single' # c\n", "single")]:
         expect("generator: chart_name of %r" % text[:24], gen.chart_name(text) == want, str(gen.chart_name(text)))
+
+
+def component_cases(gen):
+    """In requires-<name>-crd the name is a component an operator chart provides, not a chart (rules 21 and 25). The list is
+    built from the charts' own annotations; no chart of the component's name exists in this tree."""
+    names = set()
+    for c in ("operator", "plain"):
+        names |= gen.names_in_chart(open(os.path.join(HERE, "components", c, "Chart.yaml")).read())
+    expect("generator: the components an operator provides are known names",
+           {"dms-chart", "other-chart", "example-ack-dms", "example-plain"} <= names and "example-ack-dms-crds" not in names, str(sorted(names)))
+    t = tempfile.mkdtemp()
+    try:
+        open(os.path.join(t, "known-charts.txt"), "w").write("\n".join(sorted(names)) + "\n")
+        shutil.copy(os.path.join(VOCAB, "third-party-charts.txt"), t)
+        code, out = run(CHECK, os.path.join(HERE, "components", "pack-resolves"), vocab=t)
+        expect("requires-dms-chart-crd resolves to the component an operator provides, with no chart of that name listed",
+               code == 0 and "1 chart(s), 0 refused, 0 warned" in out, out.strip()[:300])
+        code, out = run(CHECK, os.path.join(HERE, "components", "pack-invented"), vocab=t)
+        expect("an invented requires-nosuch-chart-crd warns", code == 0 and "1 warned" in out and "'nosuch-chart'" in out, out.strip()[:300])
+        # Take the operator away: the same pack key must now warn, so the first answer came from provides-component.
+        open(os.path.join(t, "known-charts.txt"), "w").write("example-plain\n")
+        code, out = run(CHECK, os.path.join(HERE, "components", "pack-resolves"), vocab=t)
+        expect("without the operator chart, requires-dms-chart-crd warns", code == 0 and "1 warned" in out and "'dms-chart'" in out, out.strip()[:300])
+    finally:
+        shutil.rmtree(t)
 
 
 def tree_cases():

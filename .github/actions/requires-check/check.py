@@ -148,7 +148,7 @@ def check_chart(path, annotations, known=None):
         if known is not None and not hint and rest not in RESERVED:
             name = rest[:-len("-crd")] if rest.endswith("-crd") and rest != "crd" else rest
             if name not in known:
-                warnings.append("%s: '%s' names a chart called '%s', which is in neither vocabulary/known-charts.txt nor "
+                warnings.append("%s: '%s' names a chart or component called '%s', which is in neither vocabulary/known-charts.txt nor "
                                 "vocabulary/third-party-charts.txt. If you meant a CRD, a namespace or a provider, the reserved "
                                 "keys are requires-crd, requires-namespace and requires-provider; a chart that is real but new "
                                 "is listed when the list is next refreshed, one of someone else's is added to the second file"

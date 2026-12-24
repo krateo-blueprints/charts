@@ -905,12 +905,13 @@ No release reported any of this.
       `requires-namespaces`, `requires-providers`, `requires-targets`), publish warns and names the
       key it likely meant. The value is still judged by its own form, so `requires-crds: a.example.io`
       is refused as a version range and warned about.
-    - **A `requires-<name>` whose name is no chart we know gets a warning.** The key names a chart, so a
+    - **A `requires-<name>` whose name is no chart or component we know gets a warning.** The key names a chart, so a
       key such as `requires-operator` (meant as "an operator is needed") would be read by the portal as a chart called
       `operator` and shown as "not found here". Publish warns when `<name>` (for a pack key `requires-<name>-crd`, the
       name before `-crd`) is in neither `vocabulary/known-charts.txt` nor `vocabulary/third-party-charts.txt`. The first
-      is generated: the charts of the Marketplace indexes and every first-class chart of a public repository of
-      krateo-platformops and krateo-blueprints, refreshed weekly by the workflow `refresh-known-charts`, which opens a
+      is generated: the charts of the Marketplace indexes, every first-class chart of a public repository of
+      krateo-platformops and krateo-blueprints, and every component such a chart names in `provides-component` (in
+      `requires-<name>-crd` the name is that component, not a chart), refreshed weekly by the workflow `refresh-known-charts`, which opens a
       pull request when something changed. The second is kept by hand for charts that are not ours (cert-manager,
       kyverno), one reason per line. The check reads only these two files, never the network, so the same commit gives
       the same answer on every day; a file that is missing or has no entry fails the check. It is a warning, not a
