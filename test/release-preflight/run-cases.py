@@ -70,6 +70,71 @@ def step_script():
     return matches[0]["run"]
 
 
+def named_step(name):
+    wf = yaml.safe_load(open(WORKFLOW))
+    steps = wf["jobs"]["preflight"]["steps"]
+    matches = [s for s in steps if s.get("name") == name]
+    if len(matches) != 1:
+        sys.exit("FAIL: expected exactly one step named %r in %s, found %d" % (name, WORKFLOW, len(matches)))
+    return matches[0], [s.get("name") for s in steps]
+
+
+# The requires-check (rule 21): found is decided from the tree. (fixture, found?)
+CHARTS = [("passes", "true"), ("subdir", "true"), ("nochart", "false"), ("absent", "false"), ("onlypruned", "false")]
+
+
+def requires_check_cases():
+    """Returns the number of failures. The discovery step is run as written; the wiring is read from the file."""
+    failures = 0
+    find, order = named_step("Look for a chart")
+    chk, _ = named_step("Check krateo.io/requires-*")
+
+    def discover(script, fixture):
+        with tempfile.NamedTemporaryFile("w", suffix=".sh", delete=False) as f:
+            f.write(script)
+        out = tempfile.NamedTemporaryFile("w", suffix=".out", delete=False)
+        out.close()
+        env = dict(os.environ, WORKDIR=os.path.join(FIX, fixture), GITHUB_OUTPUT=out.name)
+        p = subprocess.run(["bash", f.name], env=env, capture_output=True, text=True)
+        got = open(out.name).read().strip()
+        os.unlink(f.name)
+        os.unlink(out.name)
+        return p.returncode, got, p.stdout + p.stderr
+
+    for fixture, want in CHARTS:
+        rc, got, text = discover(find["run"], fixture)
+        notice_ok = (want == "true") or ("::notice::" in text)
+        good = rc == 0 and got == "found=" + want and notice_ok
+        failures += not good
+        print("%s  charts    %-11s exit=%d %s (want found=%s%s)" % ("ok  " if good else "FAIL", fixture, rc, got, want,
+                                                                    "" if want == "true" else " and a notice"))
+    # Mutant: a discovery that always says yes. The fixtures without a chart must notice.
+    always = find["run"].replace('found=false\n', 'found=true\n', 1).replace('if [ "${found}" != "true" ]', 'if false', 1)
+    if always == find["run"]:
+        failures += 1
+        print("FAIL  the discovery step does not start from found=false; its mutant cannot be made")
+    else:
+        caught = [f for f, w in CHARTS if w == "false" and discover(always, f)[1] != "found=false"]
+        failures += not caught
+        print("%s  mutant    %-11s %s" % ("ok  " if caught else "FAIL", "found always",
+                                         "caught by %s" % ", ".join(caught) if caught else "NOT CAUGHT"))
+    # Wiring: the check runs only when a chart was found, is pinned by a 40-hex commit, cannot be skipped by a
+    # failure, and runs before the repository's hook.
+    uses = chk.get("uses", "")
+    wiring = [
+        ("condition is exactly found == 'true'", str(chk.get("if", "")).replace(" ", "") == "${{steps.charts.outputs.found=='true'}}"),
+        ("pinned by a 40-hex commit", re.search(r"/requires-check@[0-9a-f]{40}(\s|$)", uses) is not None),
+        ("no continue-on-error", "continue-on-error" not in chk and "continue-on-error" not in find),
+        ("path is the working-directory input", chk.get("with", {}).get("path") == "${{ inputs.working-directory }}"),
+        ("runs after the discovery and before the hook", order.index("Look for a chart") < order.index("Check krateo.io/requires-*") < order.index(STEP)),
+        ("no input switches it off", not any("require" in k for k in yaml.safe_load(open(WORKFLOW))[True]["workflow_call"]["inputs"])),
+    ]
+    for label, good in wiring:
+        failures += not good
+        print("%s  wiring    %s" % ("ok  " if good else "FAIL", label))
+    return failures
+
+
 def main():
     script = step_script()
     with tempfile.NamedTemporaryFile("w", suffix=".sh", delete=False) as f:
@@ -150,6 +215,7 @@ def main():
         same = len(pub) == 1 and pub[0] == m[0]
         failures += not same
         print("%s  pattern identical to the index gate's, gate.sh (%s)" % ("ok  " if same else "FAIL", pub if not same else m[0]))
+    failures += requires_check_cases()
     os.unlink(path)
     print("%d case(s), %d rule-13 case(s), %d pre-release case(s), %d failure(s)" % (len(CASES), len(RULE13), len(RULE13_PRE), failures))
     return 1 if failures else 0

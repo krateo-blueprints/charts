@@ -21,6 +21,15 @@ name: release-preflight
 # the one it ran on, e.g. a pre-release built from a dispatch, passes the same commit here), with
 # read-only contents permission and no secrets.
 #
+# Before the hook, every chart's krateo.io/requires-* annotations are checked by the requires-check action
+# (PUBLISHING.md rule 21), pinned by commit like any shared action: a value that cannot be valid for its form is
+# refused, a near miss of a reserved word is a warning. A refusal fails this job, so nothing is stamped, pushed,
+# indexed or released. The check runs when at least one Chart.yaml exists under working-directory (the directories
+# release-oci never publishes from are not looked into); a tree with none prints a notice and passes, because this
+# job also runs on trees that hold no chart (a scaffold, an action's self-test). That is not a way past the check
+# for a release: release-oci's package job needs this one and stops with "no first-class charts found" (exit 1)
+# when it finds no chart, so a release without a chart fails there. Nothing a caller passes switches the check off.
+#
 # Before the hook, the version itself is checked against rule 13's pattern, the one publish-chart.yaml
 # refuses at index time: a plain X.Y.Z, no `v`, no leading zeros, no -prerelease, no +build. publish-chart
 # runs after the caller's GHCR push, so a version only it refused would be pushed and never indexed, the
@@ -70,6 +79,30 @@ jobs:
           # Empty is the checkout action's own default, the caller's commit; a caller that packages another
           # commit passes it, so the hook reads the tree that is pushed.
           ref: ${{ inputs.ref }}
+
+      # Looks for a chart the way the check does: the directories it never reads are pruned, the directory
+      # itself is not. The path reaches the script through env, never interpolated into it.
+      - name: Look for a chart
+        id: charts
+        env:
+          WORKDIR: ${{ inputs.working-directory }}
+        run: |
+          set -euo pipefail
+          found=false
+          while IFS= read -r chart; do
+            found=true
+            break
+          done < <(find "${WORKDIR}" -mindepth 1 \( -name .git -o -name node_modules -o -name examples -o -name example -o -name __fixtures__ -o -name fixtures -o -name testdata -o -name test -o -name tests -o -name e2e -o -name sample -o -name samples -o -name docs \) -prune -o -name Chart.yaml -print)
+          if [ "${found}" != "true" ]; then
+            echo "::notice::no Chart.yaml under the working directory, so the krateo.io/requires-* check has nothing to read here. A release without a chart is refused by release-oci's package job."
+          fi
+          echo "found=${found}" >> "${GITHUB_OUTPUT}"
+
+      - name: Check krateo.io/requires-*
+        if: ${{ steps.charts.outputs.found == 'true' }}
+        uses: krateo-blueprints/charts/.github/actions/requires-check@90a54eede483ceb5bbde180ba7f76295fa3506d1 # main 2026-12-22
+        with:
+          path: ${{ inputs.working-directory }}
 
       # Inputs reach the script through env, never interpolated into it: a version string is caller
       # data, and `${{ }}` inside `run:` would splice it into the shell source.
