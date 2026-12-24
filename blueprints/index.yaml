@@ -63774,7 +63774,7 @@ entries:
       org.opencontainers.image.version: 0.3.20
     apiVersion: v2
     appVersion: "1.0"
-    created: "2026-12-24T13:14:41.416394574Z"
+    created: "2026-12-24T18:04:21.690757766Z"
     description: Register, inspect, provision and release a physical server through
       OpenStack Ironic, as one Kubernetes resource. Declare the host's BMC, its NICs
       and the OS image to deploy; the composition drives Ironic's state machine from
@@ -103076,6 +103076,52 @@ entries:
       krateo.io/publish: "true"
       krateo.io/source-repo: krateo-blueprints/openstack-ironic-operator-kog
       krateoSupportedVersion: '>= 2.5.1'
+      org.opencontainers.image.ref.name: 0.3.21
+      org.opencontainers.image.revision: cacefe0f42a3a61cc3d47cc69e822e2db7d1596d
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/openstack-ironic-operator-kog
+      org.opencontainers.image.version: 0.3.21
+    apiVersion: v2
+    appVersion: "1.0"
+    created: "2026-12-24T18:04:22.970702981Z"
+    description: Turn a set of physical servers into a working Kubernetes cluster.
+      Declare the control plane and worker blades and the OS image; the composition
+      provisions each machine through OpenStack Ironic, bootstraps the cluster with
+      kubeadm, joins the rest and installs Cilium. Upstream Kubernetes from pkgs.k8s.io,
+      unmodified -- this is an installer, not a distribution, and the 1.36 build it
+      produces passes the CNCF conformance suite 443/443. Day-two operations (add
+      and drain workers, reimage a node onto a new Kubernetes version, recover a failed
+      control plane, snapshot etcd) are inputs on the same resource. Needs a reachable
+      Ironic API and the baremetal-host blueprint registered alongside it.
+    digest: e3ecf9f83ebb71c78e490f93a15fd81b3b68ba2f37a9e5600a5f2942f1aaa6b4
+    home: https://github.com/krateo-blueprints/openstack-ironic-operator-kog
+    icon: https://raw.githubusercontent.com/krateo-blueprints/openstack-ironic-operator-kog/1516dd678f3c0760557bd1f142db0a67f81b8abd/branding/krateo-akmon-mark.svg
+    keywords:
+    - kubernetes
+    - kubeadm
+    - cilium
+    - bare-metal
+    - ironic
+    - conformance
+    - krateo
+    maintainers:
+    - name: openstack-ironic-operator-kog
+      url: https://github.com/krateo-blueprints/openstack-ironic-operator-kog
+    name: kubernetes-cluster
+    sources:
+    - https://github.com/krateo-blueprints/openstack-ironic-operator-kog
+    - https://kubernetes.io/docs/reference/setup-tools/kubeadm/
+    - https://docs.openstack.org/ironic/latest/
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/kubernetes-cluster-0.17.13/kubernetes-cluster-0.17.13.tgz
+    version: 0.17.13
+  - annotations:
+      krateo.io/category: compute
+      krateo.io/display-name: Kubernetes on Bare Metal
+      krateo.io/maturity: alpha
+      krateo.io/publish: "true"
+      krateo.io/source-repo: krateo-blueprints/openstack-ironic-operator-kog
+      krateoSupportedVersion: '>= 2.5.1'
       org.opencontainers.image.ref.name: 0.3.20
       org.opencontainers.image.revision: b19ebea44b07591e81be1782ea835b595b224f0b
       org.opencontainers.image.source: https://github.com/krateo-blueprints/openstack-ironic-operator-kog
@@ -139175,4 +139221,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-24T14:58:07.446412719Z"
+generated: "2026-12-24T18:04:22.968260046Z"
