@@ -21,6 +21,7 @@ on:
       # The rule-13 pattern must stay byte-identical to publish-chart's; a change there re-runs the comparison.
       - .github/workflows/publish-chart.yaml
       - .github/actions/index-gate/**
+      - .github/actions/requires-check/**
       - .github/workflows/test-release-preflight.yaml
       - test/release-preflight/**
   push:
@@ -31,6 +32,7 @@ on:
       # The rule-13 pattern must stay byte-identical to publish-chart's; a change there re-runs the comparison.
       - .github/workflows/publish-chart.yaml
       - .github/actions/index-gate/**
+      - .github/actions/requires-check/**
       - .github/workflows/test-release-preflight.yaml
       - test/release-preflight/**
 
@@ -83,6 +85,20 @@ jobs:
       version: "9.8.7"
       working-directory: test/release-preflight/absent
 
+  # A tree with no chart: the requires-check has nothing to read, prints a notice and the job passes.
+  call-nochart:
+    uses: ./.github/workflows/release-preflight.yaml
+    with:
+      version: "9.8.7"
+      working-directory: test/release-preflight/nochart
+
+  # A chart one directory level down is found and checked (its annotation is valid, so the call passes).
+  call-subdir:
+    uses: ./.github/workflows/release-preflight.yaml
+    with:
+      version: "9.8.7"
+      working-directory: test/release-preflight/subdir
+
   # A release that is never indexed (release-oci's index_channel none) may be a pre-release.
   call-prerelease:
     uses: ./.github/workflows/release-preflight.yaml
@@ -97,6 +113,8 @@ jobs:
       - call-ref-older-commit
       - call-ref-own-commit
       - call-absent
+      - call-nochart
+      - call-subdir
       - call-prerelease
     runs-on: ubuntu-latest
     steps:
