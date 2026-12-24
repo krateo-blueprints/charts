@@ -774,6 +774,21 @@ No release reported any of this.
     The set is also in `vocabulary/marketplace.yaml`, changed together with this rule and checked by
     test/vocabulary/run.py.
 
+    **The level in the Marketplace comes from a recorded test, not from the chart.** The author writes the level they aim for; the Marketplace list
+    writes the one that was proven, with the day of the test (`krateo.io/tested-on`) and the last valid day (`krateo.io/tested-until`, UTC).
+    - **alpha**: every automatic check passes, and the published package was installed through Krateo in a test cluster and removed again.
+    - **beta**: also created, used and deleted once on the real cloud. For a blueprint that needs no cloud: its result was really used in the test
+      cluster, for example by signing in, or by writing data and reading it back. The test record says what was done; installing and removing
+      alone stays alpha.
+    - **stable**: that real run is repeated for every new version and every operator update, started by someone other than the author.
+      The test record names who wrote the version and who started the run, as a person or a session. A shared GitHub account proves neither.
+    - **Lost** when a repeated test fails or the last one is older than 90 days. The entry then stays visible, marked as expired.
+    - **Without a test there is no level, and the chart is not in the list.** Operators follow the same rule.
+    - **"Removed" means nothing is left except what the README names as kept,** such as a database's last backup or an operator's definitions.
+      The whole cluster is compared before and after, and the comparison has to find a planted object first.
+    - **A level belongs to one package,** by version and digest. A newer version has none until it's tested; the list keeps the tested one.
+    - This is not certification (rule 22).
+
 20. **`krateo.io/creates` is written by the author in the count form, and a check in the author's repository holds
     it to the render.** It is the list a person reads before pressing install, and the portal reads only this
     form. Nothing stamps it at publish: the author writes it, and CI fails when it and the render disagree, so it
