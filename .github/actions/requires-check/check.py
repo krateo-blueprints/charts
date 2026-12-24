@@ -18,6 +18,11 @@ and:
   - WARNS (::warning::) about a near miss of a reserved word (requires-CRD, requires_crd, requires-crds,
     requires-namespaces, requires-providers, requires-targets) or of the CRD-pack ending (requires-<x>-crds),
     naming the key it likely meant, and about a requires-<x>-crd range the portal would not understand.
+  - WARNS (::warning::) about a `requires-<name>` whose name is no chart we know: it is in neither vocabulary/known-charts.txt
+    (generated: every chart published to the Marketplace indexes or found in a public repository of krateo-platformops
+    and krateo-blueprints) nor vocabulary/third-party-charts.txt (kept by hand, one reason per line). A pack key
+    `requires-<name>-crd` is judged by `<name>`. The check reads only those two files, never the network. A file that is
+    missing or has no entry fails the check: a list that cannot be read must not look like "every name is known".
   - never validates more than that: a -reason value, and a chart-name range's grammar (a CRD pack's -crd range excepted: it is warned), are not looked at.
 
 It prints each chart it looked at and how many annotations it read, so "no findings" and "never ran" differ. Finding
@@ -40,6 +45,45 @@ NAMESPACE = re.compile(r"^" + LABEL + r"$")
 NUMERIC_COMPONENT = re.compile(r"(?<![A-Za-z0-9])[0-9]+(?![A-Za-z0-9])")
 PRUNE = {".git", "node_modules", "examples", "example", "__fixtures__", "fixtures", "testdata", "test", "tests",
          "e2e", "sample", "samples", "docs"}
+
+
+def vocabulary_dir():
+    """vocabulary/ of the repository this script lives in (.github/actions/requires-check/check.py), or the directory
+    named by REQUIRES_VOCABULARY (the self-test points it at its own files)."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    return os.environ.get("REQUIRES_VOCABULARY") or os.path.join(here, "..", "..", "..", "vocabulary")
+
+
+def read_names(path, need_reason):
+    """(names, problems) of one list file: one name per line, '#' starts a comment. In the hand-kept file every name needs
+    its reason, written after the '#'. Problems make the check fail; an empty or missing list is one of them."""
+    names, problems = set(), []
+    try:
+        lines = open(path).read().splitlines()
+    except OSError as e:
+        return names, ["%s cannot be read (%s)" % (path, e.strerror or "error")]
+    for n, line in enumerate(lines, 1):
+        body, _, reason = line.partition("#")
+        body = body.strip()
+        if not body:
+            continue
+        if not re.fullmatch(LABEL, body):
+            problems.append("%s line %d: '%s' is not a chart name" % (path, n, body))
+        elif need_reason and not reason.strip():
+            problems.append("%s line %d: '%s' has no reason after '#'" % (path, n, body))
+        else:
+            names.add(body)
+    if not names and not problems:
+        problems.append("%s has no entry: an empty list would warn about every name, or none" % path)
+    return names, problems
+
+
+def load_known():
+    """(known names, problems): the generated list and the hand-kept list of third-party charts."""
+    d = vocabulary_dir()
+    ours, p1 = read_names(os.path.join(d, "known-charts.txt"), False)
+    theirs, p2 = read_names(os.path.join(d, "third-party-charts.txt"), True)
+    return ours | theirs, p1 + p2
 
 
 def elements(value):
@@ -86,8 +130,8 @@ def near_miss(key):
     return None
 
 
-def check_chart(path, annotations):
-    """(errors, warnings, n_read) for one chart's annotations."""
+def check_chart(path, annotations, known=None):
+    """(errors, warnings, n_read) for one chart's annotations. `known` is the set of chart names; None skips the name check."""
     errors, warnings, n = [], [], 0
     for full, value in annotations.items():
         if not isinstance(full, str) or not full.lower().startswith(PREFIX + "requires"):
@@ -101,6 +145,14 @@ def check_chart(path, annotations):
         if key.endswith("-reason") or key.startswith("requires_") or not key.startswith("requires-"):
             continue  # a reason is free text; the near miss above is all there is to say about the rest
         rest = key[len("requires-"):]
+        if known is not None and not hint and rest not in RESERVED:
+            name = rest[:-len("-crd")] if rest.endswith("-crd") and rest != "crd" else rest
+            if name not in known:
+                warnings.append("%s: '%s' names a chart called '%s', which is in neither vocabulary/known-charts.txt nor "
+                                "vocabulary/third-party-charts.txt. If you meant a CRD, a namespace or a provider, the reserved "
+                                "keys are requires-crd, requires-namespace and requires-provider; a chart that is real but new "
+                                "is listed when the list is next refreshed, one of someone else's is added to the second file"
+                                % (path, full, name))
         if not isinstance(value, str):
             errors.append("%s: %s must be a string, got %s" % (path, full, type(value).__name__))
             continue
@@ -141,6 +193,11 @@ def charts(root):
 def main(argv):
     root = argv[1] if len(argv) > 1 else "."
     n_err = n_warn = n_chart = 0
+    known, problems = load_known()
+    for m in problems:
+        print("::error::%s" % m)
+    if problems:
+        return 1
     for d in sorted(charts(root)):
         path = os.path.relpath(os.path.join(d, "Chart.yaml"), root)
         n_chart += 1
@@ -152,7 +209,7 @@ def main(argv):
             n_err += 1
             continue
         ann = doc.get("annotations") if isinstance(doc, dict) else None
-        errors, warnings, n = check_chart(path, ann if isinstance(ann, dict) else {})
+        errors, warnings, n = check_chart(path, ann if isinstance(ann, dict) else {}, known)
         for m in errors:
             print("::error file=%s::%s" % (path, m))
         for m in warnings:

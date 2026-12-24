@@ -7,7 +7,8 @@ annotations:
   krateo.io/requires-core-provider: ">= 2.13.153"
   krateo.io/requires-core-provider-reason: "Logs the refusal line the alert reads."
   krateo.io/requires-oasgen-provider-crd: '>= 1.11.0, < 2.0.0'
-  krateo.io/requires-operator: "krateo-gcp-configconnector >= 0.1.6"
+  krateo.io/requires-example-chart: "krateo-gcp-configconnector >= 0.1.6"
+  krateo.io/requires-example-vendor: ">= 1.14.0, < 2.0.0"
   krateo.io/requires-caret: "^1.2"
   krateo.io/requires-wildcard: "1.x"
   krateo.io/requires-space-and: ">=1.2.3 <2.0.0"

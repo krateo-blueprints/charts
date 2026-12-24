@@ -24,12 +24,14 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 CHECK = os.path.join(ROOT, ".github", "actions", "requires-check", "check.py")
+VOCAB = os.path.join(HERE, "vocabulary")
 failures = []
 
 
-def run(script, path, warnings_fail=False):
+def run(script, path, warnings_fail=False, vocab=VOCAB):
     env = dict(os.environ)
     env.pop("REQUIRES_WARNINGS_FAIL", None)
+    env["REQUIRES_VOCABULARY"] = vocab
     if warnings_fail:
         env["REQUIRES_WARNINGS_FAIL"] = "1"
     p = subprocess.run([sys.executable, "-I", script, path], capture_output=True, text=True, env=env)
@@ -84,6 +86,10 @@ NEAR = {
     "plural-crd-suffix": "krateo.io/requires-example-pack-crd",
     "plural-crd-suffix-reason": "krateo.io/requires-example-pack-crd-reason",
 }
+# A name that is no chart we know: exit 0, one warning naming it, exit 1 when warnings fail.
+UNKNOWN = {"not-a-chart": "krateo.io/requires-no-such-chart' names a chart called 'no-such-chart'",
+           "operator-word": "krateo.io/requires-operator' names a chart called 'operator'",
+           "pack-unknown": "krateo.io/requires-no-such-pack-crd' names a chart called 'no-such-pack'"}
 # A CRD pack's range the portal would not read: exit 0, one warning with this phrase, exit 1 when warnings fail.
 RANGE = {"caret": "range not understood: '^1.2'", "space-separated": "range not understood: '>=1.2.3 <2.0.0'",
          "bare-version": "range not understood: '1.2.0'"}
@@ -142,6 +148,73 @@ def check_range(script, tag, only=None):
     return res
 
 
+def check_unknown(script, tag, only=None):
+    res = {}
+    for c in cases("unknown-name"):
+        if only and c not in only:
+            continue
+        code, out = run(script, os.path.join(HERE, "unknown-name", c))
+        res[c] = (code, out)
+        if tag == "":
+            expect("unknown-name/%s warns that the name is no chart we know" % c,
+                   code == 0 and UNKNOWN[c] in out and out.count("::warning") == 1 and "::error" not in out, out.strip()[:300])
+            code2, _ = run(script, os.path.join(HERE, "unknown-name", c), warnings_fail=True)
+            expect("unknown-name/%s fails when warnings are made to fail" % c, code2 == 1)
+    return res
+
+
+def vocabulary_cases():
+    """The two lists are read from files, and a list that cannot be read fails: it is never taken for 'every name is known'."""
+    fx = os.path.join(HERE, "unknown-name", "not-a-chart")
+    good_known = open(os.path.join(VOCAB, "known-charts.txt")).read()
+    good_third = open(os.path.join(VOCAB, "third-party-charts.txt")).read()
+    t = tempfile.mkdtemp()
+    try:
+        def put(known, third):
+            for name, text in (("known-charts.txt", known), ("third-party-charts.txt", third)):
+                p = os.path.join(t, name)
+                if os.path.exists(p):
+                    os.unlink(p)
+                if text is not None:
+                    open(p, "w").write(text)
+        for label, known, third, phrase in [
+            ("known-charts.txt missing", None, good_third, "known-charts.txt cannot be read"),
+            ("known-charts.txt empty", "", good_third, "known-charts.txt has no entry"),
+            ("known-charts.txt only comments", "# nothing here\n", good_third, "known-charts.txt has no entry"),
+            ("third-party-charts.txt missing", good_known, None, "third-party-charts.txt cannot be read"),
+            ("third-party-charts.txt empty", good_known, "", "third-party-charts.txt has no entry"),
+            ("a third-party name with no reason", good_known, "example-vendor\n", "has no reason after '#'"),
+            ("a name that is not a chart name", good_known + "Bad_Name\n", good_third, "is not a chart name"),
+        ]:
+            put(known, third)
+            code, out = run(CHECK, fx, vocab=t)
+            expect("vocabulary: %s is red" % label, code == 1 and phrase in out and "::error" in out, out.strip()[:300])
+        put(good_known, good_third)
+        code, out = run(CHECK, fx, vocab=t)
+        expect("vocabulary: both files read from the named directory", code == 0 and "1 warned" in out, out.strip()[:300])
+    finally:
+        shutil.rmtree(t)
+
+
+def generator_cases():
+    """The offline parts of the script that writes vocabulary/known-charts.txt."""
+    import importlib.util
+    path = os.path.join(ROOT, ".github", "scripts", "refresh-known-charts.py")
+    spec = importlib.util.spec_from_file_location("gen", path)
+    gen = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gen)
+    idx = "apiVersion: v1\nentries:\n  alpha:\n  - name: alpha\n    version: 1.0.0\n  beta.chart:\n  - name: beta.chart\ngenerated: x\n"
+    expect("generator: index names are the keys under entries", gen.index_names(idx) == {"alpha", "beta.chart"}, str(gen.index_names(idx)))
+    paths = ["a/Chart.yaml", "a/charts/dep/Chart.yaml", "b/charts/own/Chart.yaml", "examples/x/Chart.yaml", "c/test/y/Chart.yaml",
+             "deep/er/Chart.yaml", "docs/Chart.yaml", "a/README.md"]
+    got = gen.first_class(paths)
+    expect("generator: a vendored subchart and example, test and docs directories are not read",
+           got == ["a/Chart.yaml", "b/charts/own/Chart.yaml", "deep/er/Chart.yaml"], str(got))
+    for text, want in [("name: core-provider\nversion: 1\n", "core-provider"), ("apiVersion: v2\nname: \"quoted\"\n", "quoted"),
+                       ("description: x\n  name: indented\n", None), ("name: 'single' # c\n", "single")]:
+        expect("generator: chart_name of %r" % text[:24], gen.chart_name(text) == want, str(gen.chart_name(text)))
+
+
 def tree_cases():
     good = open(os.path.join(HERE, "good", "absent", "Chart.yaml")).read()
     bad = open(os.path.join(HERE, "bad", "target", "Chart.yaml")).read()
@@ -168,6 +241,11 @@ def main():
     check_bad(CHECK, "")
     check_near(CHECK, "")
     check_range(CHECK, "")
+    check_unknown(CHECK, "")
+    print("== the two lists")
+    vocabulary_cases()
+    print("== the generator")
+    generator_cases()
 
     print("== discovery and failure modes")
     t, put = tree_cases()
@@ -215,6 +293,7 @@ def main():
         ("near-miss crd suffix", '    m = re.match(r"^requires-(.+)-crds(-reason)?$", norm)\n    if m:',
          '    m = re.match(r"^requires-(.+)-crds(-reason)?$", norm)\n    if False:', [],
          ["plural-crd-suffix", "plural-crd-suffix-reason"]),
+        ("unknown name warning", "if name not in known:", "if False:", [], []),
         ("near-miss separator", 'norm = key.lower().replace("_", "-")', "norm = key.lower()", [], ["underscore"]),
     ]
     tmp = tempfile.mkdtemp()
@@ -226,6 +305,14 @@ def main():
         for c, (code, out) in check_range(m, "m").items():
             expect("mutant 'crd range grammar': range-warn/%s no longer warns" % c, "::warning" not in out, out.strip()[:200])
         for name, old, new, bad_now_ok, near_now_silent in mutants:
+            if name == "unknown name warning":
+                if src.count(old) != 1:
+                    print("VOID: mutant '%s': its text is not in check.py exactly once" % name)
+                    sys.exit(2)
+                open(os.path.join(tmp, "check.py"), "w").write(src.replace(old, new))
+                for c, (code, out) in check_unknown(os.path.join(tmp, "check.py"), "m").items():
+                    expect("mutant '%s': unknown-name/%s no longer warns" % (name, c), "::warning" not in out, out.strip()[:200])
+                continue
             if src.count(old) != 1:
                 print("VOID: mutant '%s': its text is not in check.py exactly once" % name)
                 sys.exit(2)
@@ -240,7 +327,20 @@ def main():
             for c in near_now_silent:
                 code, out = res[c]
                 expect("mutant '%s': near-miss/%s no longer warns" % (name, c),
-                       "::warning" not in out or NEAR[c] not in out, out.strip()[:200])
+                       "Did you mean '%s'" % NEAR[c] not in out, out.strip()[:200])
+        old = 'problems.append("%s has no entry: an empty list would warn about every name, or none" % path)'
+        if src.count(old) != 1:
+            print("VOID: mutant 'empty list': its text is not in check.py exactly once")
+            sys.exit(2)
+        open(os.path.join(tmp, "check.py"), "w").write(src.replace(old, "pass"))
+        t = tempfile.mkdtemp()
+        try:
+            open(os.path.join(t, "known-charts.txt"), "w").write("")
+            shutil.copy(os.path.join(VOCAB, "third-party-charts.txt"), t)
+            code, out = run(os.path.join(tmp, "check.py"), os.path.join(HERE, "unknown-name", "not-a-chart"), vocab=t)
+            expect("mutant 'empty list is an error': an empty known-charts.txt is no longer red", code != 1 or "has no entry" not in out, out.strip()[:200])
+        finally:
+            shutil.rmtree(t)
         # The tree arms.
         for name, old, new, want in [
             ("vendored subchart skipped", 'os.path.basename(parent) == "charts"', 'os.path.basename(parent) == "never"', "vendored"),

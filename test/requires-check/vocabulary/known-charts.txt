@@ -1,0 +1,10 @@
+# The self-test's own list of known chart names (the fixtures' names; not the generated one).
+core-provider
+oasgen-provider
+caret
+wildcard
+space-and
+either
+prerelease
+example-pack
+example-chart

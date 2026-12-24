@@ -1,0 +1,5 @@
+apiVersion: v2
+name: operator-word
+version: 0.0.0
+annotations:
+  krateo.io/requires-operator: "krateo-gcp-configconnector >= 0.1.6"
