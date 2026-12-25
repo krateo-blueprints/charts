@@ -31887,6 +31887,26 @@ entries:
   krateo-gcp-configconnector:
   - annotations:
       krateoSupportedVersion: 2.7.0
+      org.opencontainers.image.ref.name: 0.1.7
+      org.opencontainers.image.revision: a39a0fa9dc7caeb98e96ba63aec482ca9328ce00
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-gcp-blueprint
+      org.opencontainers.image.version: 0.1.7
+    apiVersion: v2
+    appVersion: 1.158.0
+    created: "2026-12-25T07:05:44.938322064Z"
+    description: The Google Config Connector operator, for provisioning Google Cloud
+      resources from Krateo Compositions.
+    digest: 8210895042066385270dc196969ea9f67f5da0cbcda0460bd1d215aad77786ba
+    home: https://krateo.io
+    name: krateo-gcp-configconnector
+    sources:
+    - https://github.com/krateo-blueprints/krateo-gcp-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-gcp-configconnector-0.1.7/krateo-gcp-configconnector-0.1.7.tgz
+    version: 0.1.7
+  - annotations:
+      krateoSupportedVersion: 2.7.0
       org.opencontainers.image.ref.name: 0.1.6
       org.opencontainers.image.revision: 156972ddf5531815c57017b05ab7ddc11bc84b5d
       org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-gcp-blueprint
@@ -31954,6 +31974,25 @@ entries:
     - https://github.com/krateo-blueprints/krateo-gcp-blueprint/releases/download/krateo-gcp-configconnector-0.1.3/krateo-gcp-configconnector-0.1.3.tgz
     version: 0.1.3
   krateo-gcp-configconnector-crds:
+  - annotations:
+      krateoSupportedVersion: 2.7.0
+      org.opencontainers.image.ref.name: 0.1.7
+      org.opencontainers.image.revision: a39a0fa9dc7caeb98e96ba63aec482ca9328ce00
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-gcp-blueprint
+      org.opencontainers.image.version: 0.1.7
+    apiVersion: v2
+    appVersion: 1.158.0
+    created: "2026-12-25T07:05:45.16750249Z"
+    description: CRDs for Google Config Connector — ConfigConnector and ConfigConnectorContext.
+    digest: a35cbc8a248e52f190392348d15baa8f77869d33ce34bf705fc65ad8c8166828
+    home: https://krateo.io
+    name: krateo-gcp-configconnector-crds
+    sources:
+    - https://github.com/krateo-blueprints/krateo-gcp-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-gcp-configconnector-crds-0.1.7/krateo-gcp-configconnector-crds-0.1.7.tgz
+    version: 0.1.7
   - annotations:
       krateoSupportedVersion: 2.7.0
       org.opencontainers.image.ref.name: 0.1.6
@@ -35516,4 +35555,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/operators/wafv2-chart-1.4.2.tgz
     version: 1.4.2
-generated: "2026-12-25T03:42:52.17337155Z"
+generated: "2026-12-25T07:05:45.166622995Z"
