@@ -1,0 +1,46 @@
+name: test-refusal-text
+
+# Self-test for the reusable refusal-text.yaml: runs the workflow's own step against generated repositories.
+
+on:
+  pull_request:
+    paths: [".github/workflows/refusal-text.yaml", ".github/workflows/test-refusal-text.yaml"]
+  push:
+    branches: [main]
+    paths: [".github/workflows/refusal-text.yaml", ".github/workflows/test-refusal-text.yaml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cases:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: The step passes and fails where it should
+        run: |
+          set -euo pipefail
+          python3 -c 'import sys,yaml
+          d=yaml.safe_load(open(".github/workflows/refusal-text.yaml"))
+          sys.stdout.write(d["jobs"]["refusal-text"]["steps"][-1]["run"])' > "$RUNNER_TEMP/step.sh"
+          one() { # name, expected exit, template text, allow file
+            dir="$(mktemp -d)"; mkdir -p "$dir/chart/templates"
+            printf '%s\n' "$3" > "$dir/chart/templates/t.yaml"
+            [ -z "$4" ] || printf '%s\n' "$4" > "$dir/.refusal-text-allow"
+            got=0; (cd "$dir" && WORKDIR=. bash "$RUNNER_TEMP/step.sh") > "$dir/out" 2>&1 || got=1
+            [ "$got" = "$2" ] || { echo "::error::$1: expected $2, got $got"; cat "$dir/out"; exit 1; }
+            echo "ok  $1"
+          }
+          one "a fixed text" 0 '{{ fail "the name is not valid" }}' ""
+          one "a value" 1 '{{ fail (printf "bad %q" .Values.name) }}' ""
+          one "a value in a variable" 1 '{{ $m := printf "bad %s" .Values.name }}{{ fail $m }}' ""
+          one "an allowed position" 0 '{{ fail (printf "entry %d" (int $i)) }}' 'chart/templates/t.yaml :: (int $i) :: a position in a list'
+          one "an allow line without a reason" 1 '{{ fail (printf "entry %d" (int $i)) }}' 'chart/templates/t.yaml :: (int $i)'
+          one "an allow line nothing needs" 1 '{{ fail "fixed" }}' 'chart/templates/t.yaml :: (int $i) :: a position in a list'
+          empty="$(mktemp -d)"
+          if (cd "$empty" && WORKDIR=. bash "$RUNNER_TEMP/step.sh") > /dev/null 2>&1; then echo "::error::a repository with no templates passed"; exit 1; fi
+          echo "ok  no templates is a failure"
