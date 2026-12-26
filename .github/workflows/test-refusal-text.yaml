@@ -27,22 +27,25 @@ jobs:
           python3 -c 'import sys,yaml
           d=yaml.safe_load(open(".github/workflows/refusal-text.yaml"))
           sys.stdout.write(d["jobs"]["refusal-text"]["steps"][-1]["run"])' > "$RUNNER_TEMP/step.sh"
-          one() { # name, expected exit, template text, allow file, template path (default chart/templates/t.yaml)
-            dir="$(mktemp -d)"; file="${5:-chart/templates/t.yaml}"; mkdir -p "$dir/$(dirname "$file")"
-            printf '%s\n' "$3" > "$dir/$file"
-            [ -z "$4" ] || printf '%s\n' "$4" > "$dir/.refusal-text-allow"
-            got=0; (cd "$dir" && WORKDIR=. bash "$RUNNER_TEMP/step.sh") > "$dir/out" 2>&1 || got=1
-            [ "$got" = "$2" ] || { echo "::error::$1: expected $2, got $got"; cat "$dir/out"; exit 1; }
-            echo "ok  $1"
-          }
-          one "a fixed text" 0 '{{ fail "the name is not valid" }}' ""
-          one "a value" 1 '{{ fail (printf "bad %q" .Values.name) }}' ""
-          one "a value in a variable" 1 '{{ $m := printf "bad %s" .Values.name }}{{ fail $m }}' ""
-          one "an allowed position" 0 '{{ fail (printf "entry %d" (int $i)) }}' 'chart/templates/t.yaml :: (int $i) :: a position in a list'
-          one "an allow line without a reason" 1 '{{ fail (printf "entry %d" (int $i)) }}' 'chart/templates/t.yaml :: (int $i)'
-          one "an allow line nothing needs" 1 '{{ fail "fixed" }}' 'chart/templates/t.yaml :: (int $i) :: a position in a list'
-          one "a partial without an ending" 1 '{{ define "a" }}{{ fail .Values.name }}{{ end }}' "" chart/templates/_partial
-          one "a sub-chart" 1 '{{ fail .Values.name }}' "" chart/charts/sub/templates/t.yaml
+          # One case per line, fields separated by ~: name, expected exit, template text, allow file (may be empty),
+          # template path (empty: chart/templates/t.yaml). The quoted heredoc keeps the template variables as written.
+          while IFS='~' read -r name want template allow file; do
+            dir="$(mktemp -d)"; file="${file:-chart/templates/t.yaml}"; mkdir -p "$dir/$(dirname "$file")"
+            printf '%s\n' "$template" > "$dir/$file"
+            [ -z "$allow" ] || printf '%s\n' "$allow" > "$dir/.refusal-text-allow"
+            got=0; (cd "$dir" && WORKDIR=. bash "$RUNNER_TEMP/step.sh") < /dev/null > "$dir/out" 2>&1 || got=1
+            [ "$got" = "$want" ] || { echo "::error::$name: expected $want, got $got"; cat "$dir/out"; exit 1; }
+            echo "ok  $name"
+          done <<'CASES'
+          a fixed text~0~{{ fail "the name is not valid" }}~~
+          a value~1~{{ fail (printf "bad %q" .Values.name) }}~~
+          a value in a variable~1~{{ $m := printf "bad %s" .Values.name }}{{ fail $m }}~~
+          an allowed position~0~{{ fail (printf "entry %d" (int $i)) }}~chart/templates/t.yaml :: (int $i) :: a position in a list~
+          an allow line without a reason~1~{{ fail (printf "entry %d" (int $i)) }}~chart/templates/t.yaml :: (int $i)~
+          an allow line nothing needs~1~{{ fail "fixed" }}~chart/templates/t.yaml :: (int $i) :: a position in a list~
+          a partial without an ending~1~{{ define "a" }}{{ fail .Values.name }}{{ end }}~~chart/templates/_partial
+          a sub-chart~1~{{ fail .Values.name }}~~chart/charts/sub/templates/t.yaml
+          CASES
           empty="$(mktemp -d)"
           if (cd "$empty" && WORKDIR=. bash "$RUNNER_TEMP/step.sh") > /dev/null 2>&1; then echo "::error::a repository with no templates passed"; exit 1; fi
           echo "ok  no templates is a failure"
