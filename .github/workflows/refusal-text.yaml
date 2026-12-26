@@ -3,7 +3,8 @@ name: refusal-text
 # Refusal messages must not repeat input: every `fail` and `required` in a chart's templates gives a text the chart wrote.
 # A caller adds this as a job of its lint, pinned by commit SHA. Nothing runs in a repository that does not call it.
 #
-# What is read: every file under a templates/ directory in the caller's repository.
+# What is read: every file under a templates/ directory in the caller's repository, whatever its name or ending,
+# sub-charts kept as directories included. A sub-chart packed as an archive is not opened.
 # Green: the message is a literal; or printf whose arguments are literals; or a variable whose every assignment in that file
 # is one of these. Everything else is red, also when it cannot be followed (a helper, a pipe, a variable bound by range).
 # An expression that is the chart's own word or a position in a list is named, with its reason, in the caller's
@@ -241,10 +242,9 @@ jobs:
                   dirs[:] = [d for d in dirs if d != ".git"]
                   if "templates" in root.split(os.sep):
                       for n in names:
-                          if n.endswith((".yaml", ".yml", ".tpl", ".txt", ".json")):
-                              p = os.path.relpath(os.path.join(root, n))
-                              with open(p, encoding="utf-8") as f:
-                                  files[p] = f.read()
+                          p = os.path.relpath(os.path.join(root, n))
+                          with open(p, encoding="utf-8", errors="replace") as f:
+                              files[p] = f.read()
               if not files:
                   print("::error::no templates/ directory here, so nothing was checked")
                   return 1
