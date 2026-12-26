@@ -1,0 +1,263 @@
+name: refusal-text
+
+# Refusal messages must not repeat input: every `fail` and `required` in a chart's templates gives a text the chart wrote.
+# A caller adds this as a job of its lint, pinned by commit SHA. Nothing runs in a repository that does not call it.
+#
+# What is read: every file under a templates/ directory in the caller's repository, whatever its name or ending,
+# sub-charts kept as directories included. A sub-chart packed as an archive is not opened.
+# Green: the message is a literal; or printf whose arguments are literals; or a variable whose every assignment in that file
+# is one of these. Everything else is red, also when it cannot be followed (a helper, a pipe, a variable bound by range).
+# An expression that is the chart's own word or a position in a list is named, with its reason, in the caller's
+# .refusal-text-allow at the root of the repository (relative to working-directory), one line each:
+#   <template file> :: <expression> :: <short reason>
+# `include <helper name>` allows a helper that picks among the texts handed to it; those are judged like any message.
+# A line nothing needs any more is red. Limit: an allowed expression that is later given a typed value still passes, so a
+# change of the allow file, and of what feeds an allowed name, is for review.
+# Planted cases run before the scan on every call: if one passes, the job fails.
+
+on:
+  workflow_call:
+    inputs:
+      working-directory:
+        description: "directory, relative to the repository root, that is checked (default: the root)"
+        type: string
+        required: false
+        default: "."
+
+jobs:
+  refusal-text:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the caller
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The directory reaches the script through env, never interpolated into it.
+      - name: Refusal messages must not repeat input
+        env:
+          WORKDIR: ${{ inputs.working-directory }}
+        run: |
+          set -euo pipefail
+          cd "${WORKDIR}"
+          python3 -I - <<'PYEOF'
+          import os, re, sys
+
+          STR = re.compile(r'"(?:[^"\\]|\\.)*"|`[^`]*`', re.S)
+          ACTION = re.compile(r'\{\{-?\s*(?:/\*.*?\*/\s*-?\}\}|(?:"(?:[^"\\]|\\.)*"|`[^`]*`|[^"`])*?\}\})', re.S)
+          CALL = re.compile(r'(?<![.$\w-])(fail|required)(?![\w-])')
+          ALLOW = ".refusal-text-allow"
+
+
+          def actions(src):
+              """(line, masked, strings) of every template action that is not a comment."""
+              for m in ACTION.finditer(src):
+                  a = m.group(0)
+                  if re.match(r"\{\{-?\s*/\*", a):
+                      continue
+                  strings = []
+
+                  def keep(s):
+                      strings.append(s.group(0))
+                      return "\x00%d\x00" % (len(strings) - 1)
+
+                  body = re.sub(r"^\{\{-?|-?\}\}$", "", STR.sub(keep, a))
+                  yield src.count("\n", 0, m.start()) + 1, re.sub(r"/\*.*?\*/", " ", body, flags=re.S), strings
+
+
+          def terms(s):
+              """Splits an expression into its terms, up to a closing bracket or a pipe at the top level."""
+              out, cur, depth, i = [], "", 0, 0
+              while i < len(s):
+                  c = s[i]
+                  if c == "(":
+                      depth += 1
+                  elif c == ")":
+                      if depth == 0:
+                          break
+                      depth -= 1
+                  if depth == 0 and (c.isspace() or c == "|"):
+                      if cur:
+                          out.append(cur)
+                      cur = ""
+                      if c == "|":
+                          out.append("|")
+                  else:
+                      cur += c
+                  i += 1
+              if cur:
+                  out.append(cur)
+              return out
+
+
+          def shown(term, strings):
+              return " ".join(re.sub("\x00(\\d+)\x00", lambda m: strings[int(m.group(1))], term).split())
+
+
+          class File:
+              def __init__(self, path, src, allow, used):
+                  self.path, self.allow, self.used = path, allow, used
+                  self.acts = list(actions(src))
+
+              def allowed(self, expr):
+                  if (self.path, expr) in self.allow:
+                      self.used.add((self.path, expr))
+                      return True
+                  return False
+
+              def problem(self, term, strings, seen=()):
+                  """None when the term can only be text the chart wrote; else what stops that from being known."""
+                  if re.fullmatch("\x00\\d+\x00", term) or re.fullmatch(r"-?\d+|true|false|nil", term):
+                      return None
+                  expr = shown(term, strings)
+                  if self.allowed(expr):
+                      return None
+                  if term.startswith("(") and term.endswith(")"):
+                      inner = terms(term[1:-1].strip())
+                      if "|" not in inner and inner:
+                          if inner[0] == "printf" and len(inner) > 1:
+                              for t in inner[1:]:
+                                  p = self.problem(t, strings, seen)
+                                  if p:
+                                      return p
+                              return None
+                          if inner[0] == "include" and len(inner) == 3 and inner[2].startswith("(list "):
+                              # A helper that picks one of the texts it is given: the helper is allowed by name, and
+                              # everything handed to it after the context is judged here like any other message.
+                              name = strings[int(inner[1].strip("\x00"))].strip('"`')
+                              if not self.allowed("include " + name):
+                                  return "the helper %s builds the message" % name
+                              for t in terms(inner[2][1:-1].strip())[2:]:
+                                  p = self.problem(t, strings, seen)
+                                  if p:
+                                      return p
+                              return None
+                          if len(inner) == 1:
+                              return self.problem(inner[0], strings, seen)
+                      return "%s is not a fixed text" % expr
+                  if re.fullmatch(r"\$\w+", term):
+                      # A variable is followed to every place in the file that gives it a value.
+                      if term in seen:
+                          return None
+                      bound = r"\b(?:range|with|if)\s+(?:\$\w+\s*,\s*)?%s\s*(?:,\s*\$\w+\s*)?:?=" % re.escape(term)
+                      if any(re.search(bound, body) for _, body, _ in self.acts):
+                          return "%s is also bound by range, with or if, which is not followed" % term
+                      sets = []
+                      for _, body, ss in self.acts:
+                          m = re.match(r"\s*%s\s*:?=(?!=)\s*(.*)$" % re.escape(term), body, re.S)
+                          if m:
+                              sets.append((terms(m.group(1).strip()), ss))
+                      if not sets:
+                          return "%s is not given a value by an assignment in this file" % term
+                      for rhs, ss in sets:
+                          whole = rhs[0] if len(rhs) == 1 else "(" + " ".join(rhs) + ")"
+                          p = self.problem(whole, ss, seen + (term,))
+                          if p:
+                              return "%s: %s" % (term, p)
+                      return None
+                  return "%s is not a fixed text" % expr
+
+              def findings(self):
+                  for line, body, strings in self.acts:
+                      for m in CALL.finditer(body):
+                          before = body[: m.start()].rstrip()
+                          rest = terms(body[m.end():].strip())
+                          if before.endswith("|"):
+                              why = "the message reaches %s through a pipe" % m.group(1)
+                          elif not rest or rest[0] == "|":
+                              why = "no message to read after %s" % m.group(1)
+                          else:
+                              why = self.problem(rest[0], strings)
+                          if why:
+                              yield line, m.group(1), why
+
+
+          def read_allow(text):
+              allow, bad = set(), []
+              for n, line in enumerate(text.splitlines(), 1):
+                  if not line.strip() or line.lstrip().startswith("#"):
+                      continue
+                  parts = [p.strip() for p in line.split(" :: ")]
+                  if len(parts) != 3 or not all(parts) or len(parts[2]) < 5:
+                      bad.append("%s:%d: a line is `<template file> :: <expression> :: <short reason>`" % (ALLOW, n))
+                      continue
+                  allow.add((parts[0], parts[1]))
+              return allow, bad
+
+
+          def check(files, allow_text):
+              """files: {path: source}. Returns the list of complaints."""
+              allow, out = read_allow(allow_text)
+              used = set()
+              for path, src in sorted(files.items()):
+                  for line, call, why in File(path, src, allow, used).findings():
+                      out.append("%s:%d: %s: %s" % (path, line, call, why))
+              for path, expr in sorted(allow - used):
+                  out.append("%s: nothing needs `%s :: %s` any more: remove the line" % (ALLOW, path, expr))
+              return out
+
+
+          def self_test():
+              red = {
+                  "a value": '{{ fail (printf "bad %q" .Values.name) }}',
+                  "a value in a variable": '{{ $m := printf "bad %s" .Values.name }}{{ fail $m }}',
+                  "a variable set twice": '{{ $m := "fixed" }}{{ if .Values.x }}{{ $m = .Values.x }}{{ end }}{{ fail $m }}',
+                  "a range variable": '{{ $m := "fixed" }}{{ range $m := .Values.list }}{{ fail $m }}{{ end }}',
+                  "a helper": '{{ fail (include "a.say" .) }}',
+                  "a pipe": "{{ .Values.name | fail }}",
+                  "required": '{{ required (printf "%s is missing" .Release.Namespace) .Values.x }}',
+                  "concatenation": '{{ fail (print "bad " .Values.name) }}',
+              }
+              green = {
+                  "a literal": '{{- fail "the name is not valid" -}}',
+                  "a literal in a variable": '{{ $m := "fixed" }}{{ fail $m }}',
+                  "printf of literals": '{{ fail (printf "%s and %d" "a" 2) }}',
+                  "required": '{{ required "name is required" .Values.name }}',
+                  "a comment and a string": '{{/* fail .Values.x */}}{{ $a := list "fail" .Values.required }}',
+              }
+              wrong = ["planted %s passed" % n for n, s in red.items() if not check({"t": s}, "")]
+              wrong += ["sound %s was refused: %s" % (n, check({"t": s}, "")) for n, s in green.items() if check({"t": s}, "")]
+              allowed = '{{ fail (printf "entry %d" (int $i)) }}'
+              if check({"t": allowed}, "t :: (int $i) :: a position in a list"):
+                  wrong.append("an allowed expression was refused")
+              if not check({"u": allowed}, "t :: (int $i) :: a position in a list"):
+                  wrong.append("an allow line covered another file")
+              if not check({"t": allowed}, "t :: (int $i)"):
+                  wrong.append("an allow line without a reason was accepted")
+              helper = '{{ fail (include "a.say" (list . "one" .Values.x)) }}'
+              if not check({"t": helper}, "t :: include a.say :: picks one of two texts"):
+                  wrong.append("a value handed to an allowed helper passed")
+              return wrong
+
+
+          def main():
+              wrong = self_test()
+              if wrong:
+                  print("::error::the check does not work: " + "; ".join(wrong))
+                  return 1
+              files = {}
+              for root, dirs, names in os.walk("."):
+                  dirs[:] = [d for d in dirs if d != ".git"]
+                  if "templates" in root.split(os.sep):
+                      for n in names:
+                          p = os.path.relpath(os.path.join(root, n))
+                          with open(p, encoding="utf-8", errors="replace") as f:
+                              files[p] = f.read()
+              if not files:
+                  print("::error::no templates/ directory here, so nothing was checked")
+                  return 1
+              text = ""
+              if os.path.exists(ALLOW):
+                  with open(ALLOW, encoding="utf-8") as f:
+                      text = f.read()
+              found = check(files, text)
+              for c in found:
+                  print("::error::" + c)
+              print("refusal messages must not repeat input: %d template files read, %d findings" % (len(files), len(found)))
+              return 1 if found else 0
+
+
+          sys.exit(main())
+          PYEOF
