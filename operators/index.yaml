@@ -32255,6 +32255,40 @@ entries:
     version: 0.4.0
   krateo-azure-aso:
   - annotations:
+      krateo.io/display-name: Azure operator
+      krateo.io/kind: operator
+      krateo.io/manages: azure
+      krateo.io/provides-component: azure-service-operator
+      krateoSupportedVersion: 2.7.0
+      org.opencontainers.image.ref.name: 0.1.6
+      org.opencontainers.image.revision: 2c40f9652e1d2490acd3629f275efe94d6d16ffb
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-azure-blueprint
+      org.opencontainers.image.version: 0.1.6
+    apiVersion: v2
+    appVersion: 2.21.1
+    created: "2026-12-28T19:45:41.560869209Z"
+    dependencies:
+    - name: azure-service-operator
+      repository: https://raw.githubusercontent.com/Azure/azure-service-operator/main/v2/charts
+      version: 2.21.1
+    description: Azure Service Operator v2, for provisioning Azure resources from
+      Krateo Compositions.
+    digest: 022463e62fd8698a196d81bbb66cc6334f9fe0c7b65251f288031b588936ee24
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - azure
+    - aso
+    - azure-service-operator
+    - operator
+    name: krateo-azure-aso
+    sources:
+    - https://github.com/krateo-blueprints/krateo-azure-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-azure-aso-0.1.6/krateo-azure-aso-0.1.6.tgz
+    version: 0.1.6
+  - annotations:
       krateoSupportedVersion: 2.7.0
       org.opencontainers.image.ref.name: 0.1.5
       org.opencontainers.image.revision: 330f73d4383746d63ac132d2e3ebd349d94cfa5e
@@ -36202,4 +36236,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/operators/wafv2-chart-1.4.2.tgz
     version: 1.4.2
-generated: "2026-12-27T00:24:01.683714484Z"
+generated: "2026-12-28T19:45:41.557882692Z"
