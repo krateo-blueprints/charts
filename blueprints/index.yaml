@@ -1830,6 +1830,43 @@ entries:
   aruba-network-environment:
   - annotations:
       krateo.io/source-repo: https://github.com/krateo-blueprints/arubacloud-provider-kog
+      org.opencontainers.image.ref.name: 0.9.2
+      org.opencontainers.image.revision: 973febf48d3426e54c4e8f3d977dee13140fc0ce
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/arubacloud-provider-kog
+      org.opencontainers.image.version: 0.9.2
+    apiVersion: v2
+    appVersion: 0.9.2
+    created: "2026-12-29T16:01:33.465699838Z"
+    description: 'Krateo Composition that provisions an Aruba Cloud network environment
+      (VPC + Subnet + SecurityGroup) as a single unit, on top of the proxy-free RestDefinitions
+      in this repository. Every field it sends is derived from the vendored OAS by
+      scripts/gen_composition.py, and CI applies the rendered chart against the generated
+      CRDs so it cannot drift from them. CloudServer is deliberately not included,
+      and the original reason no longer applies: oasgen#227 shipped in 0.34.0 and
+      its create is proven live. It stays out because its update and delete are delegated
+      to Snowplow RESTActions, which need four prerequisites the oasgen-provider chart
+      does not provide, and because create is refused on a trial account with no way
+      to check eligibility first. See scripts/gen_composition.py''s KINDS comment
+      for the full reasoning.'
+    digest: e9257f1d84fce49e91bee00a4d5f730e003f6161036a47d7d91508ed15804764
+    home: https://github.com/krateo-blueprints/arubacloud-provider-kog
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+    keywords:
+    - krateo
+    - arubacloud
+    - composition
+    - vpc
+    - subnet
+    - securitygroup
+    name: aruba-network-environment
+    sources:
+    - https://github.com/krateo-blueprints/arubacloud-provider-kog
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/aruba-network-environment-0.9.2/aruba-network-environment-0.9.2.tgz
+    version: 0.9.2
+  - annotations:
+      krateo.io/source-repo: https://github.com/krateo-blueprints/arubacloud-provider-kog
       org.opencontainers.image.ref.name: 0.9.1
       org.opencontainers.image.revision: 835496c5f146dc186917d2caa46740fcdd41a3a4
       org.opencontainers.image.source: https://github.com/krateo-blueprints/arubacloud-provider-kog
@@ -175315,4 +175352,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-29T15:59:51.222643627Z"
+generated: "2026-12-29T16:01:33.465082644Z"
