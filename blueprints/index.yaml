@@ -149496,7 +149496,7 @@ entries:
       krateoSupportedVersion: '>= 2.5.1'
     apiVersion: v2
     appVersion: 0.3.0
-    created: "2026-12-29T13:05:41.451134527Z"
+    created: "2026-12-29T14:37:54.534603574Z"
     dependencies:
     - name: portal-composition-page-generic
       repository: https://marketplace.krateo.io
@@ -175244,4 +175244,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-29T14:20:56.435790341Z"
+generated: "2026-12-29T14:37:54.533523639Z"
