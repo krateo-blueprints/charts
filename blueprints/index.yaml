@@ -147655,6 +147655,41 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/openstack-nova-operator-kog-0.1.0.tgz
     version: 0.1.0
+  openstack-volume:
+  - annotations:
+      krateo.io/category: storage
+      krateo.io/display-name: Storage volume on OpenStack
+      krateo.io/kind: outcome
+      krateo.io/maturity: alpha
+      krateo.io/requires-crd: volumes.tenant.blockstorage.openstack.krateo.io
+      krateo.io/runs-on: openstack
+      krateo.io/source-repo: https://github.com/krateo-blueprints/openstack-volume-blueprint
+      org.opencontainers.image.ref.name: 0.1.0
+      org.opencontainers.image.revision: 85b51416a788455544003180a2f44c1a2b832a1b
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/openstack-volume-blueprint
+      org.opencontainers.image.version: 0.1.0
+    apiVersion: v2
+    appVersion: 0.1.0
+    created: "2026-12-29T11:59:34.060778962Z"
+    description: 'A tenant block-storage volume in the tenant''s own OpenStack project:
+      one empty Cinder volume of a size and type you choose, created through the Cinder
+      KOG.'
+    digest: 16daf4e2629c703ca5e709a64d8d74f79b04d6ffad27e1e467892bb7932c4c5c
+    home: https://github.com/krateo-blueprints/openstack-volume-blueprint
+    icon: https://raw.githubusercontent.com/krateoplatformops/krateo/main/docs/media/logo.svg
+    keywords:
+    - openstack
+    - cinder
+    - volume
+    - block-storage
+    - blueprint
+    name: openstack-volume
+    sources:
+    - https://github.com/krateo-blueprints/openstack-volume-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/openstack-volume-0.1.0/openstack-volume-0.1.0.tgz
+    version: 0.1.0
   openvswitch:
   - annotations:
       krateo.io/category: network
@@ -168497,4 +168532,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-29T11:44:18.593576046Z"
+generated: "2026-12-29T11:59:34.06018585Z"
