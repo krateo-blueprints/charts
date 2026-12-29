@@ -149529,6 +149529,44 @@ entries:
       krateoSupportedVersion: '>= 2.5.1'
     apiVersion: v2
     appVersion: 0.3.0
+    created: "2026-12-29T15:59:51.223895311Z"
+    dependencies:
+    - name: portal-composition-page-generic
+      repository: https://marketplace.krateo.io
+      version: 1.4.3
+    description: 'Krateo blueprint that provisions a complete Nutanix AHV virtual
+      machine — with its disks, NICs and serial ports declared INLINE on the VM —
+      as a single KOG resource. This is the composition-friendly way to model what
+      would otherwise be a parent->child chain: the Nutanix v4 Vm create body accepts
+      disks/nics/ serialPorts inline, so no runtime extId wiring is needed. '
+    digest: 5cf9994e82b7f0835f5c1963314392102ce50f3bc9ee39ffbfb34dbad4ffc0c9
+    home: https://github.com/krateo-blueprints/krateo-nutanix-operator-kog
+    icon: https://raw.githubusercontent.com/krateoplatformops/krateo/main/docs/media/logo.svg
+    keywords:
+    - krateo
+    - blueprint
+    - composition
+    - compute
+    - nutanix
+    - virtualmachine
+    - vm
+    - kog
+    maintainers:
+    - name: krateo
+    name: nutanix-virtualmachine
+    sources:
+    - https://github.com/krateo-blueprints/krateo-nutanix-operator-kog
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/nutanix-virtualmachine-0.6.6/nutanix-virtualmachine-0.6.6.tgz
+    version: 0.6.6
+  - annotations:
+      krateo.io/category: compute
+      krateo.io/display-name: Nutanix VirtualMachine
+      krateo.io/maturity: beta
+      krateoSupportedVersion: '>= 2.5.1'
+    apiVersion: v2
+    appVersion: 0.3.0
     created: "2026-12-29T14:37:54.534603574Z"
     dependencies:
     - name: portal-composition-page-generic
@@ -175277,4 +175315,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-29T15:35:56.181744944Z"
+generated: "2026-12-29T15:59:51.222643627Z"
