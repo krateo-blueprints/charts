@@ -1,0 +1,55 @@
+name: test-quoting-check
+
+# Self-test for the quoting check (PUBLISHING.md rule 28).
+#
+#   - cases: test/quoting-check/run-cases.py. Generated charts it must find and must stay silent on, a crash case, the
+#     limit of 10 annotations, and mutants of check.py that the cases must notice.
+#   - call: the composite action run through `uses:` on a chart with a finding, which proves the wiring and that a
+#     finding does not fail the step.
+
+on:
+  pull_request:
+    paths:
+      - .github/actions/quoting-check/**
+      - .github/actions/requires-check/check.py
+      - .github/workflows/test-quoting-check.yaml
+      - test/quoting-check/**
+  push:
+    branches:
+      - main
+    paths:
+      - .github/actions/quoting-check/**
+      - .github/actions/requires-check/check.py
+      - .github/workflows/test-quoting-check.yaml
+      - test/quoting-check/**
+
+permissions:
+  contents: read
+
+jobs:
+  cases:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Every case gets the answer it should, and the cases can fail
+        run: python3 -I test/quoting-check/run-cases.py
+
+  call:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Write a chart with a finding
+        run: python3 -I test/quoting-check/run-cases.py --write quoting-case
+
+      - name: The action warns about it and does not fail
+        uses: ./.github/actions/quoting-check
+        with:
+          path: quoting-case
