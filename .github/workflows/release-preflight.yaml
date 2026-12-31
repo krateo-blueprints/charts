@@ -113,7 +113,7 @@ jobs:
         if: ${{ steps.charts.outputs.found == 'true' }}
         continue-on-error: true
         timeout-minutes: 5
-        uses: krateo-blueprints/charts/.github/actions/quoting-check@566f2ffe21df6a02d14fa558cd583b3dcd52545d # the commit that added the action
+        uses: krateo-blueprints/charts/.github/actions/quoting-check@45a429beda141476662ca8ed35738a3ee0d7da90 # the action in the pull request that added it
         with:
           path: ${{ inputs.working-directory }}
 
