@@ -82,14 +82,88 @@ jobs:
               echo "::error::PUBLISH_TOKEN contains whitespace or a control character, usually a trailing newline. Re-save the org secret PACKAGES_TOKEN by pasting the token at the prompt of 'gh secret set PACKAGES_TOKEN --org krateo-blueprints --visibility all' (not piped from echo)."
               exit 1 ;;
           esac
-          if ! push="$(gh api repos/krateo-blueprints/charts --jq .permissions.push 2>&1)"; then
-            echo "::error::PUBLISH_TOKEN does not authenticate: ${push}. It is expired, revoked or mistyped."
-            exit 1
-          fi
-          if [ "$push" != "true" ]; then
-            echo "::error::PUBLISH_TOKEN authenticates but cannot write to krateo-blueprints/charts."
-            exit 1
-          fi
+          # GitHub's answer decides, not gh's exit code: a used-up request limit also fails the call, and
+          # says nothing about the token (a run on 2026-12-31 reported a good token as expired). Only a 401
+          # is a refused token. Every answer but a 200 with push right fails the step: nothing is ever
+          # published on a token that wasn't checked. The hourly limit is not waited for. A secondary
+          # limit is retried, for at most 120 s of waiting. Test: test/publish-chart/run-token-check.py.
+          waited=0
+          while :; do
+            answer="$(gh api -i repos/krateo-blueprints/charts 2>/dev/null)" || true
+            status="" remaining="" reset="" retry="" body="" in_body=""
+            while IFS= read -r line; do
+              line="${line%$'\r'}"
+              if [ -n "$in_body" ]; then
+                body+="${line}"$'\n'
+              elif [ -z "$status" ]; then
+                [[ "$line" =~ ^HTTP/[0-9.]+[[:space:]]+([0-9]{3}) ]] || break
+                status="${BASH_REMATCH[1]}"
+              elif [ -z "$line" ]; then
+                in_body=yes
+              else
+                header="${line%%:*}" value="${line#*:}"
+                value="${value//[[:space:]]/}"
+                case "${header,,}" in
+                  x-ratelimit-remaining) remaining="$value" ;;
+                  x-ratelimit-reset) reset="$value" ;;
+                  retry-after) retry="$value" ;;
+                esac
+              fi
+            done <<< "$answer"
+            # GitHub's message goes into an error line: one line, short, and never with the token in it.
+            message="$(jq -r '.message // empty' <<< "$body" 2>/dev/null | tr '\000-\037\177' ' ')" || message=""
+            message="${message//"$GH_TOKEN"/***}"
+            message="${message% }"
+            message="${message:0:200}"
+
+            limit=""
+            case "$status" in
+              200)
+                push="$(jq -r '.permissions.push' <<< "$body" 2>/dev/null)" || push=""
+                case "$push" in
+                  true) break ;;
+                  false)
+                    echo "::error::PUBLISH_TOKEN authenticates but cannot write to krateo-blueprints/charts."
+                    exit 1 ;;
+                esac ;;
+              401)
+                echo "::error::PUBLISH_TOKEN does not authenticate: HTTP 401 ${message}. It is expired, revoked or mistyped."
+                exit 1 ;;
+              403|429)
+                if [[ "${message,,}" == *"secondary rate limit"* || "${message,,}" == *"abuse detection"* ]]; then
+                  limit=secondary
+                elif [ "$remaining" = 0 ] || [[ "${message,,}" == *"api rate limit"* ]]; then
+                  limit=hourly
+                elif [ -n "$retry" ]; then
+                  limit=secondary
+                fi ;;
+            esac
+
+            case "$limit" in
+              hourly)
+                resets="the reset time is unknown"
+                if [[ "$reset" =~ ^[0-9]{1,10}$ ]]; then
+                  resets="resets at $(date -u -d "@${reset}" +%H:%M) UTC"
+                fi
+                echo "::error::GitHub's hourly request limit is used up, ${resets}; the token was not checked. Run the failed jobs again after that."
+                exit 1 ;;
+              secondary)
+                # What GitHub asks for, at least 10 s; a minute when it names no time.
+                pause=60
+                if [[ "$retry" =~ ^[0-9]{1,6}$ ]]; then pause=$(( 10#$retry )); fi
+                if [ "$pause" -lt 10 ]; then pause=10; fi
+                if [ $(( waited + pause )) -gt 120 ]; then
+                  echo "::error::GitHub's secondary rate limit (HTTP ${status}) still applies after ${waited} s of waiting and asks for ${pause} s more, over the 120 s this step waits; the token was not checked. Run the failed jobs again in a few minutes."
+                  exit 1
+                fi
+                echo "::warning::GitHub's secondary rate limit (HTTP ${status}); asking again in ${pause} s"
+                sleep "$pause"
+                waited=$(( waited + pause )) ;;
+              *)
+                echo "::error::the token was not checked: GitHub gave no usable answer (HTTP ${status:-none}${message:+, ${message}}). Run the failed jobs again; if it repeats, look at GitHub's status."
+                exit 1 ;;
+            esac
+          done
 
       - name: Install helm
         uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0

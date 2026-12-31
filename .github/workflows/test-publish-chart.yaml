@@ -17,6 +17,11 @@ name: test-publish-chart
 #     must make the renamed case refused, and canon() must be byte-identical in the ownership and
 #     blob-store guards.
 #
+#   - token-check: runs the token check's own shell against a stub `gh` that answers as GitHub does: a good
+#     token, no write right, a refused token (401), the hourly and the secondary request limit, a server
+#     error. Only the 401 may be reported as a refused token; it then plants that fault and requires the
+#     cases to notice. No token value may reach the output.
+#
 # The gate needs GNU tar (--wildcards) and mikefarah yq, as on the runner, so this is not run on a
 # laptop.
 
@@ -66,6 +71,17 @@ jobs:
 
       - name: Every channel, pages included, writes only its own index
         run: /tmp/venv/bin/python test/publish-chart/run-merge-index.py
+
+  token-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: A used-up request limit is not reported as a refused token
+        run: python3 -I test/publish-chart/run-token-check.py
 
   ownership-guard:
     runs-on: ubuntu-latest
