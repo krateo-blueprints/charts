@@ -42287,6 +42287,38 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/operators/route53resolver-chart-1.7.0.tgz
     version: 1.7.0
+  rustfs:
+  - annotations:
+      krateo.io/source-repo: https://github.com/krateo-blueprints/rustfs-blueprint
+      org.opencontainers.image.ref.name: 0.1.1
+      org.opencontainers.image.revision: 6dacfa868082f841dd608353eb2571342320181d
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/rustfs-blueprint
+      org.opencontainers.image.version: 0.1.1
+    apiVersion: v2
+    created: "2026-12-31T23:59:54.673500144Z"
+    dependencies:
+    - name: rustfs
+      repository: https://charts.rustfs.com
+      version: 1.1.0
+    description: An S3 object store (RustFS) with four or more servers, buckets that
+      lock their objects against deletion, and encryption with keys from OpenBao.
+      Needs OpenBao and a network that enforces NetworkPolicy. Backups are not included.
+    digest: ac56a8a378b156cb4a427557f047347bded4c24678982c713887bff193dad4f1
+    home: https://github.com/krateo-blueprints/rustfs-blueprint
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/f3ec1b9a1b91c76c58a4957a17c19a72c1e852f1/brand/logo.svg
+    keywords:
+    - object-storage
+    - s3
+    - object-lock
+    maintainers:
+    - name: krateo
+    name: rustfs
+    sources:
+    - https://github.com/krateo-blueprints/rustfs-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/rustfs-0.1.1/rustfs-0.1.1.tgz
+    version: 0.1.1
   s3-chart:
   - apiVersion: v1
     appVersion: 1.7.1
@@ -45110,4 +45142,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/operators/wafv2-chart-1.4.2.tgz
     version: 1.4.2
-generated: "2026-12-31T22:11:50.189811009Z"
+generated: "2026-12-31T23:59:54.67077756Z"
