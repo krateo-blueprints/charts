@@ -80,3 +80,6 @@ jobs:
 
       - name: The store step refuses a file name that is not <chart name>-<chart version>
         run: bash test/publish-chart/run-store-name-check.sh
+
+      - name: The store step writes only what is missing, and tries a failed write again
+        run: bash test/publish-chart/run-store-upload.sh

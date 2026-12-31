@@ -179,8 +179,9 @@ No release reported any of this.
    clone failed two steps later, in the same job. It never puts the token in a URL; git authenticates through `gh`'s credential
    helper. Checking before the push is a mitigation, not a guarantee: the publisher can still fail
    after a caller's GHCR push. A half-published version is not lost and needs no new
-   version number. Publishing again is safe: the store re-uploads its own version, the index merge
-   keeps existing entries, and an unchanged index is not committed. How to publish again depends on
+   version number. Publishing again is safe: the store leaves a package with the same bytes alone and
+   writes only what is missing (a failed write is tried up to five times), the index merge keeps
+   existing entries, and an unchanged index is not committed. How to publish again depends on
    where the cause was:
    - **Outside the publisher**, such as the secret: re-run the failed publisher job.
    - **In the publisher:** re-running the job reuses the old pin, so it fails the same way. Re-pin

@@ -285,27 +285,63 @@ jobs:
             fi
           }
           # [/name-check]
+          # [store] One release per chart version. Run again, or after a server error in the middle, this
+          # writes only what is missing: a package that is already stored with the same bytes is left
+          # alone, and a write that fails is tried again. A publish of several hundred charts used to start
+          # from zero at every single HTTP 500. The owner is asked first in every attempt, also for the
+          # same bytes, and a refusal is final. Test: test/publish-chart/run-store-upload.sh.
+          #
+          # INVARIANT: every release that reaches the --clobber below has notes naming its owner.
+          # The only releases without a `from <repo>@` line are this repository's own pure-semver
+          # tags (1.9.2 ... 1.15.0), and `base` can never equal one of those: check_base requires
+          # `<non-empty chart name>-<version>`, which always contains a letter or digit before the
+          # hyphen. If check_base is weakened, an unannotated release becomes reachable and
+          # --clobber would replace its assets with no owner to refuse.
+          #
+          # A lookup that fails looks like a release that doesn't exist. That is safe: creating it is then
+          # refused by GitHub if it does exist, nothing is overwritten, and the next attempt asks again.
+          store_once() { # 0 stored, 1 try again, 2 refused
+            local base="$1" tgz="$2" found owner draft
+            if found="$(gh release view "$base" --repo "$STORE" --json body,isDraft --jq '(.isDraft|tostring) + "\n" + .body' 2>/dev/null)"; then
+              draft="$(head -n1 <<< "$found")"
+              owner="$(tail -n +2 <<< "$found" | sed -n 's/^from \([^@]*\)@.*/\1/p' | head -n1)"
+              if [ -n "$owner" ] && [ "$(canon "$owner")" != "$me" ]; then
+                echo "::error::${base} is already stored here by ${owner}; refusing to overwrite it from ${SRC}"
+                return 2
+              fi
+              if [ "$draft" = false ] && curl -fsSL --connect-timeout 10 --max-time 60 -o "$stored" "${RELEASES_BASE}/${base}/${base}.tgz" 2>/dev/null && cmp -s "$stored" "$tgz"; then
+                echo "already stored, same bytes: ${base}"
+                return 0
+              fi
+              gh release upload "$base" "$tgz" --repo "$STORE" --clobber || return 1
+              # Creating a release that broke off can leave a draft, which nobody can download.
+              if [ "$draft" = true ]; then
+                gh release edit "$base" --repo "$STORE" --draft=false --latest=false || return 1
+              fi
+            else
+              gh release create "$base" "$tgz" --repo "$STORE" --latest=false \
+                --title "$base" --notes "from ${SRC}@${TAG}" || return 1
+            fi
+          }
+          store_chart() {
+            local base="$1" tgz="$2" pause rc
+            for pause in 10 30 60 120 0; do
+              rc=0; store_once "$base" "$tgz" || rc=$?
+              case "$rc" in 0) return 0 ;; 2) return 1 ;; esac
+              [ "$pause" = 0 ] && break
+              echo "::warning::${base} was not stored; trying again in ${pause} s"
+              sleep "$pause"
+            done
+            echo "::error::${base} could not be stored after 5 attempts; re-run this job, it continues where it stopped"
+            return 1
+          }
+          # [/store]
+          stored="$(mktemp)"
           for tgz in dist/*.tgz; do
             base="$(basename "$tgz" .tgz)"
             read_chart "$tgz" || exit 1
             check_base "$base" "$CHART_NAME" "$CHART_VERSION" "$tgz" || exit 1
-            # INVARIANT: every release that reaches the --clobber below has notes naming its owner.
-            # The only releases without a `from <repo>@` line are this repository's own pure-semver
-            # tags (1.9.2 ... 1.15.0), and `base` can never equal one of those: check_base requires
-            # `<non-empty chart name>-<version>`, which always contains a letter or digit before the
-            # hyphen. If check_base is weakened, an unannotated release becomes reachable and
-            # --clobber would replace its assets with no owner to refuse.
-            if notes="$(gh release view "$base" --repo "$STORE" --json body --jq .body 2>/dev/null)"; then
-              owner="$(sed -n 's/^from \([^@]*\)@.*/\1/p' <<< "$notes" | head -n1)"
-              if [ -n "$owner" ] && [ "$(canon "$owner")" != "$me" ]; then
-                echo "::error::${base} is already stored here by ${owner}; refusing to overwrite it from ${SRC}"
-                exit 1
-              fi
-              gh release upload "$base" "$tgz" --repo "$STORE" --clobber
-            else
-              gh release create "$base" "$tgz" --repo "$STORE" --latest=false \
-                --title "$base" --notes "from ${SRC}@${TAG}"
-            fi
+            store_chart "$base" "$tgz" || exit 1
           done
 
       # Presence is not availability. Fetch each stored tarball the way helm and the Marketplace will,
