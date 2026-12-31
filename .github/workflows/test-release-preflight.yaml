@@ -22,6 +22,7 @@ on:
       - .github/workflows/publish-chart.yaml
       - .github/actions/index-gate/**
       - .github/actions/requires-check/**
+      - .github/actions/quoting-check/**
       - .github/workflows/test-release-preflight.yaml
       - test/release-preflight/**
   push:
@@ -33,6 +34,7 @@ on:
       - .github/workflows/publish-chart.yaml
       - .github/actions/index-gate/**
       - .github/actions/requires-check/**
+      - .github/actions/quoting-check/**
       - .github/workflows/test-release-preflight.yaml
       - test/release-preflight/**
 

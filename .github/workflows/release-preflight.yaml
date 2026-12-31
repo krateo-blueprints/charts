@@ -30,6 +30,10 @@ name: release-preflight
 # for a release: release-oci's package job needs this one and stops with "no first-class charts found" (exit 1)
 # when it finds no chart, so a release without a chart fails there. Nothing a caller passes switches the check off.
 #
+# Then the quoting-check action (rule 28), pinned the same way and run on the same charts: unquoted text in templates
+# and name fields without a format in the form. It only warns, and nothing it does, its own failure included, stops
+# the release.
+#
 # Before the hook, the version itself is checked against rule 13's pattern, the one publish-chart.yaml
 # refuses at index time: a plain X.Y.Z, no `v`, no leading zeros, no -prerelease, no +build. publish-chart
 # runs after the caller's GHCR push, so a version only it refused would be pushed and never indexed, the
@@ -101,6 +105,15 @@ jobs:
       - name: Check krateo.io/requires-*
         if: ${{ steps.charts.outputs.found == 'true' }}
         uses: krateo-blueprints/charts/.github/actions/requires-check@90a54eede483ceb5bbde180ba7f76295fa3506d1 # main 2026-12-22
+        with:
+          path: ${{ inputs.working-directory }}
+
+      # Rule 28. Warnings only; continue-on-error and the time limit keep a fault of the check from stopping a release.
+      - name: Check quoting (warnings only)
+        if: ${{ steps.charts.outputs.found == 'true' }}
+        continue-on-error: true
+        timeout-minutes: 5
+        uses: krateo-blueprints/charts/.github/actions/quoting-check@ac45ce5d2d6c36b1b77040acd538b3a4ac790437 # main 2026-12-31
         with:
           path: ${{ inputs.working-directory }}
 
