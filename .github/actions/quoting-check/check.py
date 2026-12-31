@@ -507,6 +507,7 @@ def run(root):
             continue
         found += f
         n_template += n
+    found.sort(key=lambda x: x[0].endswith("values.schema.json"))  # templates first: a form can have hundreds
     for path, line, msg in (broken + found)[:MAX_ANNOTATIONS]:
         print("::warning file=%s,line=%d::%s" % (escape(os.path.relpath(path), True), line, escape(msg)))
     total = ("quoting-check: %d chart(s), %d template(s) read, %d finding(s), %d chart(s) not checked (warnings only)"
