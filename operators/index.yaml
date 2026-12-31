@@ -10708,29 +10708,6 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/operators/glue-chart-1.0.0.tgz
     version: 1.0.0
-  hetzner-object-storage-kog:
-  - apiVersion: v2
-    appVersion: 0.1.0
-    created: "2026-08-19T04:26:00.327765036Z"
-    description: 'Krateo OASGen operator chart for Hetzner Object Storage buckets.
-      Installs a RestDefinition (consumed by krateoplatformops/oasgen-provider) that
-      generates the Bucket and BucketConfiguration CRDs and wires up the generic rest-dynamic-controller
-      against a Hetzner S3 endpoint. '
-    digest: f8ecb01fa70d28974cd98c6321e35078605b76e720cc78830597cf1e0f8fc5d9
-    home: https://github.com/krateoplatformops/oasgen-provider
-    keywords:
-    - krateo
-    - oasgen
-    - hetzner
-    - object-storage
-    - s3
-    name: hetzner-object-storage-kog
-    sources:
-    - https://github.com/krateoplatformops/oasgen-provider
-    type: application
-    urls:
-    - https://krateo-blueprints.github.io/charts/operators/hetzner-object-storage-kog-0.1.0.tgz
-    version: 0.1.0
   iam-chart:
   - apiVersion: v1
     appVersion: 1.7.2
@@ -11790,25 +11767,6 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/operators/kms-chart-1.3.2.tgz
     version: 1.3.2
-  krateo-authn-crd:
-  - apiVersion: v2
-    created: "2026-08-19T04:26:00.338387681Z"
-    description: Krateo PlatformOps AuthN Service CRDs
-    digest: 8742db562aefced4a56286fc24447c160226d872db0f46ee4a6bfe4387118210
-    home: https://krateo.io
-    icon: https://github.com/krateoplatformops/krateo/blob/main/docs/media/logo.svg
-    keywords:
-    - krateo
-    - platformops
-    - authn
-    - crd
-    name: krateo-authn-crd
-    sources:
-    - https://github.com/braghettos/authn
-    type: application
-    urls:
-    - https://krateo-blueprints.github.io/charts/operators/krateo-authn-crd-0.22.4.tgz
-    version: 0.22.4
   krateo-aws-ack-acm:
   - annotations:
       krateo.io/definitions-chart: krateo-aws-ack-acm-crds
@@ -41243,66 +41201,6 @@ entries:
     urls:
     - https://github.com/krateo-blueprints/krateo-azure-blueprint/releases/download/krateo-azure-aso-0.1.3/krateo-azure-aso-0.1.3.tgz
     version: 0.1.3
-  krateo-core-provider-crd:
-  - apiVersion: v2
-    created: "2026-08-19T04:26:00.339048465Z"
-    description: Krateo PlatformOps Core Provider CRDs
-    digest: f1fc29207c8ad9a5f939ce24149ce7b72640da7883cc62adc5762cc48d7738f7
-    home: https://krateo.io
-    icon: https://github.com/krateoplatformops/krateo/blob/main/docs/media/logo.svg
-    keywords:
-    - krateo
-    - platformops
-    - core-provider
-    - crd
-    name: krateo-core-provider-crd
-    sources:
-    - https://github.com/braghettos/core-provider
-    type: application
-    urls:
-    - https://krateo-blueprints.github.io/charts/operators/krateo-core-provider-crd-0.36.7.tgz
-    version: 0.36.7
-  krateo-core-provider-target:
-  - apiVersion: v2
-    created: "2026-08-19T04:26:00.339155167Z"
-    description: 'Prerequisites for using a cluster as a Krateo core-provider remote
-      deployment target: the composition-version MutatingAdmissionPolicy. Install
-      into every cluster referenced by a KubernetesTarget. Requires Kubernetes >=
-      1.36. '
-    digest: 9dde15406cfbd984c6e68753c58ee4531dee80e9e03f08cadcf674112a558100
-    home: https://krateo.io
-    icon: https://github.com/krateoplatformops/krateo/blob/main/docs/media/logo.svg
-    keywords:
-    - krateo
-    - platformops
-    - core-provider
-    - target
-    name: krateo-core-provider-target
-    sources:
-    - https://github.com/braghettos/core-provider
-    type: application
-    urls:
-    - https://krateo-blueprints.github.io/charts/operators/krateo-core-provider-target-0.36.24.tgz
-    version: 0.36.24
-  krateo-frontend-crd:
-  - apiVersion: v2
-    created: "2026-08-19T04:26:00.339924742Z"
-    description: Krateo PlatformOps Frontend CRDs
-    digest: 55080ea6a68f313b86511372ceb9215ad18ec8444074ced93ead6cf0038f3ad1
-    home: https://krateo.io
-    icon: https://github.com/krateoplatformops/krateo/blob/main/docs/media/logo.svg
-    keywords:
-    - krateo
-    - platformops
-    - frontend
-    - crd
-    name: krateo-frontend-crd
-    sources:
-    - https://github.com/braghettos/frontend
-    type: application
-    urls:
-    - https://krateo-blueprints.github.io/charts/operators/krateo-frontend-crd-1.0.25.tgz
-    version: 1.0.25
   krateo-gcp-configconnector:
   - annotations:
       krateoSupportedVersion: 2.7.0
@@ -41476,25 +41374,6 @@ entries:
     urls:
     - https://github.com/krateo-blueprints/krateo-gcp-blueprint/releases/download/krateo-gcp-configconnector-crds-0.1.3/krateo-gcp-configconnector-crds-0.1.3.tgz
     version: 0.1.3
-  krateo-oasgen-provider-crd:
-  - apiVersion: v2
-    created: "2026-08-19T04:26:00.340445167Z"
-    description: Krateo PlatformOps OasGen Provider CRDs
-    digest: 690c0f9366889393e01f7e79304660bb8d3f12ba7ea0ce6f820efe006a658120
-    home: https://krateo.io
-    icon: https://github.com/krateoplatformops/krateo/blob/main/docs/media/logo.svg
-    keywords:
-    - krateo
-    - platformops
-    - oasgen-provider
-    - crd
-    name: krateo-oasgen-provider-crd
-    sources:
-    - https://github.com/braghettos/oasgen-provider
-    type: application
-    urls:
-    - https://krateo-blueprints.github.io/charts/operators/krateo-oasgen-provider-crd-0.9.5.tgz
-    version: 0.9.5
   krateo-private-ca:
   - apiVersion: v2
     appVersion: 1.0.0
@@ -41626,25 +41505,6 @@ entries:
     urls:
     - https://github.com/krateo-blueprints/charts/releases/download/krateo-private-ca-0.1.0/krateo-private-ca-0.1.0.tgz
     version: 0.1.0
-  krateo-snowplow-crd:
-  - apiVersion: v2
-    created: "2026-08-19T04:26:00.340950014Z"
-    description: Krateo PlatformOps Snowplow CRDs
-    digest: 14b90a8f9fffd5b67ae8893db58fdefbdecc27e4949679fc65487389c2835d2d
-    home: https://krateo.io
-    icon: https://github.com/krateoplatformops/krateo/blob/main/docs/media/logo.svg
-    keywords:
-    - krateo
-    - platformops
-    - snowplow
-    - crd
-    name: krateo-snowplow-crd
-    sources:
-    - https://github.com/braghettos/snowplow
-    type: application
-    urls:
-    - https://krateo-blueprints.github.io/charts/operators/krateo-snowplow-crd-0.21.2.tgz
-    version: 0.21.2
   krateo-sse-proxy:
   - apiVersion: v2
     appVersion: 0.1.0

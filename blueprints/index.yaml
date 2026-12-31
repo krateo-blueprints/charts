@@ -86895,37 +86895,6 @@ entries:
     urls:
     - https://github.com/krateo-blueprints/charts/releases/download/baremetal-host-0.6.3/baremetal-host-0.6.3.tgz
     version: 0.6.3
-  baremetal-lifecycle:
-  - annotations:
-      krateo.io/category: compute
-      krateo.io/display-name: Baremetal Lifecycle (Ironic KOG)
-      krateo.io/maturity: beta
-      krateoSupportedVersion: '>= 2.5.1'
-    apiVersion: v2
-    appVersion: "1.0"
-    created: "2026-08-19T04:26:00.077995686Z"
-    description: Helm chart for Ironic bare metal server provisioning via composition-dynamic-controller.
-      Creates a Node CR + Port CRs (synced by KOG) and per-state NodeProvision CRs
-      that drive Ironic from `enroll` to `active`. Inspection is OUT OF SCOPE - use
-      the sibling `baremetal-discovery` chart first if you need inventory before provisioning.
-    digest: 0da682b3d4bdbddcc21ccc406a81d3388009b1142f7a6a11607e4dce07c326a5
-    icon: https://raw.githubusercontent.com/krateoplatformops/krateo/main/docs/media/logo.svg
-    keywords:
-    - compute
-    - baremetal
-    - ironic
-    - provisioning
-    - kog
-    - bare-metal
-    - openstack
-    - krateo
-    maintainers:
-    - name: openstack-ironic-operator
-    name: baremetal-lifecycle
-    type: application
-    urls:
-    - https://krateo-blueprints.github.io/charts/blueprints/baremetal-lifecycle-0.3.1.tgz
-    version: 0.3.1
   blazar:
   - annotations:
       krateo.io/category: compute
@@ -96697,34 +96666,6 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/designate-0.2.0.tgz
     version: 0.2.0
-  event-feedback:
-  - annotations:
-      controller.builders.krateo.io/api-group: eventfeedback.example.io
-      controller.builders.krateo.io/base-url: https://api.typeform.com
-      controller.builders.krateo.io/source-spec-version: "1.0"
-      krateo.io/source-repo: krateo-blueprints/event-feedback
-    apiVersion: v2
-    created: "2026-10-06T05:42:29.775679476Z"
-    description: Krateo controller for Typeform Create API (forms), served in eventfeedback.example.io.
-    digest: 5f6dfa83f1ff2fa9a97a4104da980a5aee5de7d5efdf41e43de1aafa09076d6b
-    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
-    name: event-feedback
-    type: application
-    urls:
-    - https://github.com/krateo-blueprints/event-feedback/releases/download/event-feedback-0.1.1/event-feedback-0.1.1.tgz
-    version: 0.1.1
-  event-site:
-  - annotations:
-      krateo.io/source-repo: krateo-blueprints/event-site
-    apiVersion: v2
-    created: "2026-10-06T18:49:24.529718981Z"
-    digest: 0d87e91b97ea00104cc5428f68b992169fb9c6ce478f9bb58863da8f255d27b5
-    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
-    name: event-site
-    type: application
-    urls:
-    - https://github.com/krateo-blueprints/event-site/releases/download/event-site-0.1.0/event-site-0.1.0.tgz
-    version: 0.1.0
   freezer:
   - annotations:
       helm.sh/hook-weight: "-5"
@@ -133267,83 +133208,6 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/keystone-0.2.0.tgz
     version: 0.2.0
-  krateo-authn:
-  - annotations:
-      krateo.io/category: security
-      krateo.io/display-name: Authn
-      krateo.io/maturity: stable
-      krateoSupportedVersion: '>= 2.5.1'
-    apiVersion: v2
-    appVersion: 0.22.13
-    created: "2026-08-19T04:26:00.150250942Z"
-    description: Krateo PlatformOps AuthN Service
-    digest: 54fbc152a7dab363162d8d4db19087f1364977cd4c457228ca6d5244bc852a48
-    home: https://krateo.io
-    icon: https://raw.githubusercontent.com/krateoplatformops/krateo/main/docs/media/logo.svg
-    keywords:
-    - krateo
-    - platformops
-    - authn
-    - authentication
-    - security
-    - identity
-    name: krateo-authn
-    sources:
-    - https://github.com/braghettos/authn
-    type: application
-    urls:
-    - https://krateo-blueprints.github.io/charts/blueprints/krateo-authn-0.22.13.tgz
-    version: 0.22.13
-  krateo-core-provider:
-  - annotations:
-      krateo.io/category: application
-      krateo.io/maturity: stable
-      krateoSupportedVersion: '>= 2.5.1'
-    apiVersion: v2
-    appVersion: 0.36.24
-    created: "2026-08-19T04:26:00.151930612Z"
-    description: Krateo PlatformOps Core Provider
-    digest: b44ba9381e603722348b3f6da4dfdf28bb124be8cb5e58c89984534f2f64f3ab
-    home: https://krateo.io
-    icon: https://raw.githubusercontent.com/krateoplatformops/krateo/main/docs/media/logo.svg
-    keywords:
-    - krateo
-    - platformops
-    - core-provider
-    - composition
-    - blueprint
-    name: krateo-core-provider
-    sources:
-    - https://github.com/braghettos/core-provider
-    type: application
-    urls:
-    - https://krateo-blueprints.github.io/charts/blueprints/krateo-core-provider-0.36.24.tgz
-    version: 0.36.24
-  krateo-frontend:
-  - annotations:
-      krateo.io/category: application
-      krateo.io/display-name: Frontend
-      krateo.io/maturity: stable
-      krateoSupportedVersion: '>= 2.5.1'
-    apiVersion: v2
-    appVersion: 1.0.21
-    created: "2026-08-19T04:26:00.15277174Z"
-    description: Krateo Frontend
-    digest: b52730da4a716413d768b48aea1745b4455e14079da2837c25e41f59e3b8ca16
-    home: https://krateo.io
-    icon: https://raw.githubusercontent.com/krateoplatformops/krateo/main/docs/media/logo.svg
-    keywords:
-    - krateo
-    - platformops
-    - frontend
-    - portal
-    name: krateo-frontend
-    sources:
-    - https://github.com/braghettos/frontend
-    type: application
-    urls:
-    - https://krateo-blueprints.github.io/charts/blueprints/krateo-frontend-1.0.21.tgz
-    version: 1.0.21
   krateo-keycloak-realm:
   - annotations:
       krateo.io/render-values: render-values.yaml
@@ -134997,31 +134861,6 @@ entries:
     urls:
     - https://github.com/krateo-blueprints/charts/releases/download/krateo-keycloak-realm-0.1.0/krateo-keycloak-realm-0.1.0.tgz
     version: 0.1.0
-  krateo-oasgen-provider:
-  - annotations:
-      krateo.io/category: generator
-      krateo.io/display-name: OASGen Provider
-      krateo.io/maturity: stable
-      krateoSupportedVersion: '>= 2.5.1'
-    apiVersion: v2
-    appVersion: 0.8.1
-    created: "2026-08-19T04:26:00.153293907Z"
-    description: Krateo PlatformOps OASGen Provider
-    digest: dec233f29c24e2b33bd4f8e4e73e9b2376e9c8c2a8197e12abfed2a341ad8f67
-    home: https://krateo.io
-    icon: https://raw.githubusercontent.com/krateoplatformops/krateo/main/docs/media/logo.svg
-    keywords:
-    - krateo
-    - platformops
-    - oasgen-provider
-    - openapi
-    name: krateo-oasgen-provider
-    sources:
-    - https://github.com/braghettos/oasgen-provider
-    type: application
-    urls:
-    - https://krateo-blueprints.github.io/charts/blueprints/krateo-oasgen-provider-0.9.5.tgz
-    version: 0.9.5
   krateo-openstack-federation:
   - apiVersion: v2
     appVersion: 1.0.0
@@ -135077,32 +134916,6 @@ entries:
     urls:
     - https://github.com/krateo-blueprints/charts/releases/download/krateo-openstack-federation-0.1.0/krateo-openstack-federation-0.1.0.tgz
     version: 0.1.0
-  krateo-snowplow:
-  - annotations:
-      krateo.io/category: application
-      krateo.io/display-name: Krateo Snowplow
-      krateo.io/maturity: stable
-      krateoSupportedVersion: '>= 2.5.1'
-    apiVersion: v2
-    appVersion: 1.0.21
-    created: "2026-08-19T04:26:00.15399642Z"
-    description: A Helm chart for Krateo PlatformOps Snowplow
-    digest: 3286c222ee974f6a9a26e44913f20efc41cdbd9f5dbb63c25d38328f0316213d
-    home: https://krateo.io
-    icon: https://raw.githubusercontent.com/krateoplatformops/krateo/main/docs/media/logo.svg
-    keywords:
-    - krateo
-    - platformops
-    - snowplow
-    - content-api
-    - portal
-    name: krateo-snowplow
-    sources:
-    - https://github.com/braghettos/snowplow
-    type: application
-    urls:
-    - https://krateo-blueprints.github.io/charts/blueprints/krateo-snowplow-1.0.21.tgz
-    version: 1.0.21
   kubernetes-cluster:
   - annotations:
       krateo.io/category: compute
@@ -144054,59 +143867,6 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/masakari-0.2.0.tgz
     version: 0.2.0
-  meetup-site:
-  - annotations:
-      krateo.io/source-repo: krateo-blueprints/meetup-site
-    apiVersion: v2
-    created: "2026-10-06T21:51:01.164814249Z"
-    description: Meetup site blueprint with web deployment, feedback form, and GCP
-      VM.
-    digest: aafadbc1ea4ed3aacf30690a066c5c3b01689c61edc5d805b7e310cba08d7b08
-    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
-    name: meetup-site
-    type: application
-    urls:
-    - https://github.com/krateo-blueprints/meetup-site/releases/download/meetup-site-0.4.0/meetup-site-0.4.0.tgz
-    version: 0.4.0
-  - annotations:
-      krateo.io/source-repo: krateo-blueprints/meetup-site
-    apiVersion: v2
-    created: "2026-10-06T17:58:21.734487937Z"
-    description: Meetup site blueprint with web deployment, feedback form, and GCP
-      VM.
-    digest: 70f0fdbb7fa8425999a9ea4363b2d7972e8b1c038dcc7fb3870d6e33e1b97f84
-    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
-    name: meetup-site
-    type: application
-    urls:
-    - https://github.com/krateo-blueprints/meetup-site/releases/download/meetup-site-0.3.0/meetup-site-0.3.0.tgz
-    version: 0.3.0
-  - annotations:
-      krateo.io/source-repo: krateo-blueprints/meetup-site
-    apiVersion: v2
-    created: "2026-10-06T17:24:37.229088833Z"
-    description: Meetup site blueprint with web deployment, feedback form, and GCP
-      VM.
-    digest: 456391a9574d13f0f5bec553d9e4be1c96f1942aec5ded8afdc4b75bdef303ca
-    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
-    name: meetup-site
-    type: application
-    urls:
-    - https://github.com/krateo-blueprints/meetup-site/releases/download/meetup-site-0.2.0/meetup-site-0.2.0.tgz
-    version: 0.2.0
-  - annotations:
-      krateo.io/source-repo: krateo-blueprints/meetup-site
-    apiVersion: v2
-    created: "2026-10-06T13:06:12.899231153Z"
-    description: Meetup site blueprint with web deployment, feedback form, and GCP
-      VM.
-    digest: 339cde9ff46838f29a62548af6401c22c81116ad84442022c6beff8ea80008b5
-    icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
-    name: meetup-site
-    type: application
-    urls:
-    - https://github.com/krateo-blueprints/meetup-site/releases/download/meetup-site-0.1.0/meetup-site-0.1.0.tgz
-    version: 0.1.0
   memcached:
   - annotations:
       krateo.io/category: application
