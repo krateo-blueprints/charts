@@ -1228,6 +1228,18 @@ No release reported any of this.
     - **Order.** Publish such a version only once a portal version that reads the field is out: an older portal
       offers it like any other version.
     - The check is `templates/check_marketplace.py`, with the fixtures in `test/operators/`.
+28. **Names and texts are quoted in templates, and names have a format in the form.** YAML reads unquoted text such as
+    `yes`, `1.0` or `a: b` as something else, and a format in the form gives a clear message at once. This rule
+    only warns.
+    - **Templates:** a text value written after `key:` or `- ` on a line ends in `quote`, `squote`, `toJson` or
+      `toYaml`, or stands inside quotes: `name: {{ .Values.name | quote }}`, `name: "{{ .Values.name }}-svc"`.
+      Numbers and booleans, values with an `enum`, block helpers (`toYaml`, `nindent`, `indent`, `include`),
+      `.Chart.*`, `.Release.*`, constants and checksums stay as they are.
+    - **Form:** in `values.schema.json` a string property called `name`, or ending in `Name`, has a `pattern`,
+      `enum`, `format` or `const`.
+    - Vendored sub-charts (`charts/`) are not looked at. The check is `.github/actions/quoting-check`, run by the
+      release preflight (rule 12). It reads the templates as text and stays silent where it cannot follow a value;
+      its header says what it does not see.
 
 ## Scope
 
