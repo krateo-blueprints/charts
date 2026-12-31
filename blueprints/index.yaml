@@ -181447,6 +181447,54 @@ entries:
     urls:
     - https://github.com/krateo-blueprints/charts/releases/download/web-app-0.1.0/web-app-0.1.0.tgz
     version: 0.1.0
+  web-app-with-database:
+  - annotations:
+      krateo.io/category: environment
+      krateo.io/creates: |-
+        1 apps/Deployment
+        1 core/ConfigMap
+        1 core/Service
+        1 networking.k8s.io/NetworkPolicy
+        1 postgresql.cnpg.io/Cluster
+      krateo.io/display-name: Web app with its own database
+      krateo.io/images: |-
+        docker.io/neosmemo/memos@sha256:544d36b5f2a0747addb16e320bd601fddf626e29d71ddcbd371c3443c2636274
+        ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie
+      krateo.io/kind: outcome
+      krateo.io/maturity: alpha
+      krateo.io/requires-cloudnative-pg: '>= 0.30.0'
+      krateo.io/requires-cloudnative-pg-reason: The CloudNativePG operator creates
+        and runs the database.
+      krateo.io/requires-crd: clusters.postgresql.cnpg.io
+      krateo.io/requires-crd-reason: The database is described by this resource.
+      krateo.io/runs-on: any-cluster
+      krateo.io/source-repo: https://github.com/krateo-blueprints/web-app-with-database-blueprint
+      org.opencontainers.image.ref.name: 0.1.1
+      org.opencontainers.image.revision: a35c5bf684a1a7cb6ddf82bd2956952a6987fb9d
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/web-app-with-database-blueprint
+      org.opencontainers.image.version: 0.1.1
+    apiVersion: v2
+    appVersion: 0.1.1
+    created: "2026-12-31T22:48:19.786512806Z"
+    description: Your web app from its container image, with a PostgreSQL database
+      of its own that only this app can reach. Starts with a small notes app, so there
+      is something to open at once. Needs the CloudNativePG operator and a default
+      storage class. Backups are not included.
+    digest: 294f5ab6d93ff66beb640a41ae88df3dd805ce79df5dadbdf3415c62498d666f
+    home: https://github.com/krateo-blueprints/web-app-with-database-blueprint
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/f3ec1b9a1b91c76c58a4957a17c19a72c1e852f1/brand/logo.svg
+    keywords:
+    - web
+    - application
+    - postgresql
+    - database
+    name: web-app-with-database
+    sources:
+    - https://github.com/krateo-blueprints/web-app-with-database-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/web-app-with-database-0.1.1/web-app-with-database-0.1.1.tgz
+    version: 0.1.1
   zaqar:
   - annotations:
       krateo.io/category: application
@@ -183121,4 +183169,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-31T20:05:10.802871571Z"
+generated: "2026-12-31T22:48:19.785924299Z"
