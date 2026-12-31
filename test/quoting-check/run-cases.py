@@ -113,6 +113,7 @@ SILENT = {
     "template-comment": "{{/* name: {{ .Values.title }} */}}\n{{- /* a: b */ -}}\n",
     "not-after-a-key": "{{ .Values.title }}\n",
     "braces-as-text": "a: {{ \"{{ .Values.title }}\" }}\n",
+    "comment-with-braces": "{{/* }} a: * / {{ .Values.title }} */}}\na: 1\n",
 }
 
 FORM_FIND = {
@@ -254,7 +255,8 @@ MUTANTS = {
     "numbers are text": ('    if t and t <= {"integer", "number", "boolean"}:\n        return "safe"\n',
                          '    if t and t <= {"integer", "number", "boolean"}:\n        return "text"\n'),
     "enum ignored": ('    if any("enum" in n or "const" in n for n in nodes):\n', "    if False:\n"),
-    "quote not safe": ('SAFE_OUT = {"quote", ', "SAFE_OUT = {"),
+    "quote does not count": ("        if func in SAFE_OUT:\n            return SAFE\n",
+                             "        if func in SAFE_OUT:\n            return args[-1] if args else SAFE\n"),
     "range not followed": ("                    scope.dot = element\n", "                    scope.dot = UNKNOWN\n"),
     "variables not followed": ("            scope.vars[head] = value\n", "            pass\n"),
     "form not judged": ('                        if "string" in types_of(nodes) and not any(\n',

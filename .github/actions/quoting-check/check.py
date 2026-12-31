@@ -285,13 +285,15 @@ class Scope:
 
 # --- templates ----------------------------------------------------------------------------------------------------
 
-# Every alternative starts with its own character, so an action that never closes cannot make the match backtrack.
-ACTION = re.compile(r'''\{\{(?:-(?=\s))?((?:"(?:\\.|[^"\\\n])*"|`[^`]*`|'(?:\\.|[^'\\\n])*'|/\*.*?\*/|/(?!\*)|\}(?!\})|[^"`'/}])*?)'''
-                    r'''(?:(?<=\s)-)?\}\}''', re.S)
-MARK = re.compile("\x00(\\d+)\x00")
+# Every alternative starts with its own character and a comment has one way to match, so no text can make a match
+# backtrack. An action that writes output is replaced by one private-use character, its number.
+ACTION = re.compile(r'''\{\{(?:-(?=\s))?((?:"(?:\\.|[^"\\\n])*"|`[^`]*`|'(?:\\.|[^'\\\n])*'|'''
+                    r'''/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|/(?!\*)|\}(?!\})|[^"`'/}])*?)(?:(?<=\s)-)?\}\}''')
+FIRST_MARK = 0xF0000
+MARK = re.compile("[\U000F0000-\U000FFFFD]")
 KEY = re.compile(r'''^([ \t]*)((?:-(?:[ \t]+|$))*)'''
-                 r'''((?:"[^"]*"|'[^']*'|(?:\x00\d+\x00|[^\s:#\x00"'\[\]{}|>&*!%@`-]|-(?=[^\s]))'''
-                 r'''(?:\x00\d+\x00|[^:#\x00]|:(?=\S)|(?<=\S)#)*):(?=[ \t]|$))?[ \t]*(.*)$''')
+                 r'''((?:"[^"]*"|'[^']*'|(?:[^\s:#"'\[\]{}|>&*!%@`-]|-(?=\S))(?:[^:#]|:(?=\S)|(?<=\S)#)*)'''
+                 r''':(?=[ \t]|$))?[ \t]*(.*)$''')
 
 
 def actions(text, schema):
@@ -358,7 +360,7 @@ def actions(text, schema):
             scope.vars[head] = value
         elif head:
             value = scope.pipeline(toks, 0)[0]
-            out.append("\x00%d\x00" % len(marks))
+            out.append(chr(FIRST_MARK + len(marks)))
             marks.append((start, value, " ".join(body.split())))
         out.append(breaks)
     out.append(text[last:])
@@ -402,7 +404,7 @@ def unquoted(skeleton):
             before = value[:mark.start()]
             if before.count('"') % 2 or len(re.findall(r"(?:^|[^A-Za-z])'|'(?:$|[^A-Za-z])", before)) % 2:
                 continue
-            yield int(mark.group(1)), value == mark.group(0)
+            yield ord(mark.group(0)) - FIRST_MARK, value == mark.group(0)
 
 
 def check_template(text, schema):
