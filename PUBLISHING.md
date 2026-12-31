@@ -160,7 +160,11 @@ No release reported any of this.
    visible to all repositories, and it has no fallback. `RELEASE_FEED_TOKEN` is for the
    release-notes feed and is never used for the index. The publisher checks that the token can
    write here before it does anything else, so a dead token fails at the first step with a message
-   that says so. A caller's own token check gates its GHCR push: the push job depends on the check.
+   that says so. It reads GitHub's answer, so a used-up request limit isn't reported as a bad token:
+   only HTTP 401 is. With the hourly limit used up, the step fails at once, names the reset time and
+   says that the token was not checked; run the failed jobs again after that. A secondary limit is
+   retried for at most two minutes. A server or network error also says the token was not checked.
+   Nothing is published in any of these cases. A caller's own token check gates its GHCR push: the push job depends on the check.
    Making only the publisher call depend on it changes nothing, because that call already runs after
    the push. A check that also reads the packaged archives can't simply be moved in front; split it
    into a token check before the push and an archive check after packaging. The check tests the same
