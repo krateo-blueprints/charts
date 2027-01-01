@@ -6994,6 +6994,35 @@ entries:
     version: 1.5.1
   cloudnative-pg:
   - annotations:
+      org.opencontainers.image.ref.name: 0.30.1
+      org.opencontainers.image.revision: 9d963efcfacac9a3fe5a82cef9ba00db96178257
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/cloudnative-pg-blueprint
+      org.opencontainers.image.version: 0.30.1
+    apiVersion: v2
+    appVersion: 1.31.0
+    created: "2027-01-01T00:51:11.223416161Z"
+    dependencies:
+    - name: cloudnative-pg
+      repository: oci://ghcr.io/cloudnative-pg/charts
+      version: 0.30.0
+    digest: dabd1c60cc0ebabccd5760046e5e246c673399e29f86dbe2376bc11a6aac41df
+    home: https://github.com/krateo-blueprints/cloudnative-pg-blueprint
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/f3ec1b9a1b91c76c58a4957a17c19a72c1e852f1/brand/logo.svg
+    keywords:
+    - postgresql
+    - database
+    - operator
+    maintainers:
+    - name: krateo
+    name: cloudnative-pg
+    sources:
+    - https://github.com/krateo-blueprints/cloudnative-pg-blueprint
+    - https://github.com/cloudnative-pg/charts
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/cloudnative-pg-0.30.1/cloudnative-pg-0.30.1.tgz
+    version: 0.30.1
+  - annotations:
       org.opencontainers.image.ref.name: 0.30.0
       org.opencontainers.image.revision: 0f343cbc1189f0c30f0dbd427c6dc0b0692ea7fa
       org.opencontainers.image.source: https://github.com/krateo-blueprints/cloudnative-pg-blueprint
@@ -45142,4 +45171,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/operators/wafv2-chart-1.4.2.tgz
     version: 1.4.2
-generated: "2026-12-31T23:59:54.67077756Z"
+generated: "2027-01-01T00:51:11.216211184Z"
