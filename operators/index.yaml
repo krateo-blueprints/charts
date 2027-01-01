@@ -41146,6 +41146,40 @@ entries:
       krateo.io/manages: azure
       krateo.io/provides-component: azure-service-operator
       krateoSupportedVersion: 2.7.0
+      org.opencontainers.image.ref.name: 0.1.7
+      org.opencontainers.image.revision: 35a2a964378b7031ea385e332c5c8b02d02ffb64
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-azure-blueprint
+      org.opencontainers.image.version: 0.1.7
+    apiVersion: v2
+    appVersion: 2.21.1
+    created: "2027-01-01T00:54:11.575435941Z"
+    dependencies:
+    - name: azure-service-operator
+      repository: https://raw.githubusercontent.com/Azure/azure-service-operator/main/v2/charts
+      version: 2.21.1
+    description: Azure Service Operator v2, for provisioning Azure resources from
+      Krateo Compositions.
+    digest: b343a815aeace0d1b5f1f5f76bdd679cca31c984e368815b8eddd101fc1d22d4
+    home: https://krateo.io
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/f3ec1b9a1b91c76c58a4957a17c19a72c1e852f1/brand/logo.svg
+    keywords:
+    - azure
+    - aso
+    - azure-service-operator
+    - operator
+    name: krateo-azure-aso
+    sources:
+    - https://github.com/krateo-blueprints/krateo-azure-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/krateo-azure-aso-0.1.7/krateo-azure-aso-0.1.7.tgz
+    version: 0.1.7
+  - annotations:
+      krateo.io/display-name: Azure operator
+      krateo.io/kind: operator
+      krateo.io/manages: azure
+      krateo.io/provides-component: azure-service-operator
+      krateoSupportedVersion: 2.7.0
       org.opencontainers.image.ref.name: 0.1.6
       org.opencontainers.image.revision: 2c40f9652e1d2490acd3629f275efe94d6d16ffb
       org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-azure-blueprint
@@ -45201,4 +45235,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/operators/wafv2-chart-1.4.2.tgz
     version: 1.4.2
-generated: "2027-01-01T00:51:51.225155941Z"
+generated: "2027-01-01T00:54:11.572178567Z"
