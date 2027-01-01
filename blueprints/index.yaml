@@ -173142,6 +173142,30 @@ entries:
     version: 1.2.3
   postgres-cluster:
   - annotations:
+      org.opencontainers.image.ref.name: main
+      org.opencontainers.image.revision: 86f61c31fa60cbdfbdfd2668ff49069c64f41ed1
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/postgres-cluster
+      org.opencontainers.image.version: 0.2.0
+    apiVersion: v2
+    appVersion: "18.7"
+    created: "2027-01-01T11:42:17.629111911Z"
+    description: Krateo blueprint for a standalone PostgreSQL cluster backed by CloudNativePG.
+    digest: d40bb8da589b2203d91d9137393b77b4a5c3f008eb47e0d0aa17333f0d62abaf
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/f3ec1b9a1b91c76c58a4957a17c19a72c1e852f1/brand/logo.svg
+    keywords:
+    - postgresql
+    - postgres
+    - database
+    - cloudnativepg
+    - cnpg
+    name: postgres-cluster
+    sources:
+    - https://github.com/krateo-blueprints/postgres-cluster
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/postgres-cluster-0.2.0/postgres-cluster-0.2.0.tgz
+    version: 0.2.0
+  - annotations:
       krateo.io/source-repo: krateo-blueprints/postgres-cluster
     apiVersion: v2
     appVersion: "18.6"
@@ -191253,4 +191277,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2027-01-01T10:40:01.590689024Z"
+generated: "2027-01-01T11:42:17.628684416Z"
