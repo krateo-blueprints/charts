@@ -177701,7 +177701,7 @@ entries:
       org.opencontainers.image.version: 0.1.1
     apiVersion: v2
     appVersion: 1.21.3
-    created: "2026-12-23T20:58:02.980915188Z"
+    created: "2027-01-01T10:40:01.591344627Z"
     description: A Ceph cluster for OpenStack as Rook custom resources only (CephCluster,
       CephBlockPool, CephClient) and the read grant the OpenStack blueprint's key
       copies need, as a Krateo blueprint.
@@ -191253,4 +191253,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2027-01-01T09:36:49.442468604Z"
+generated: "2027-01-01T10:40:01.590689024Z"
