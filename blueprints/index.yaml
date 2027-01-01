@@ -102886,6 +102886,42 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/blazar-0.2.0.tgz
     version: 0.2.0
+  cache:
+  - annotations:
+      krateo.io/category: environment
+      krateo.io/creates: |-
+        1 apps/Deployment
+        1 core/Service
+      krateo.io/display-name: Cache
+      krateo.io/images: public.ecr.aws/valkey/valkey@sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c
+      krateo.io/kind: outcome
+      krateo.io/maturity: alpha
+      krateo.io/runs-on: any-cluster
+      krateo.io/source-repo: https://github.com/krateo-blueprints/cache-blueprint
+      org.opencontainers.image.ref.name: 0.1.0
+      org.opencontainers.image.revision: 7c6e37bba58f8680060706e34b35d79b8a01564a
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/cache-blueprint
+      org.opencontainers.image.version: 0.1.0
+    apiVersion: v2
+    appVersion: 0.1.0
+    created: "2027-01-01T13:48:57.963423945Z"
+    description: 'A small in-memory cache for the applications of one namespace: Valkey
+      (Redis protocol) behind a ClusterIP Service, in three sizes.'
+    digest: 6fb5939e2b96f5d58a77a4dd69f5e20fa76a5cb68e7402e5a30fcaa99a6dce01
+    home: https://github.com/krateo-blueprints/cache-blueprint
+    icon: https://raw.githubusercontent.com/krateoplatformops/krateo/main/docs/media/logo.svg
+    keywords:
+    - cache
+    - valkey
+    - redis
+    - blueprint
+    name: cache
+    sources:
+    - https://github.com/krateo-blueprints/cache-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/cache-0.1.0/cache-0.1.0.tgz
+    version: 0.1.0
   ceilometer:
   - annotations:
       krateo.io/category: observability
@@ -191358,4 +191394,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2027-01-01T12:29:14.9191897Z"
+generated: "2027-01-01T13:48:57.963129275Z"
