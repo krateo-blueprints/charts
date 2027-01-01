@@ -189569,6 +189569,63 @@ entries:
         docker.io/neosmemo/memos@sha256:544d36b5f2a0747addb16e320bd601fddf626e29d71ddcbd371c3443c2636274
         ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie
       krateo.io/kind: outcome
+      krateo.io/maturity: beta
+      krateo.io/requires-agentgateway: '>= 1.4.1'
+      krateo.io/requires-agentgateway-reason: 'Needed only for an order with a public
+        host name: it opens the address for it.'
+      krateo.io/requires-cert-manager: '>= 1.21.1'
+      krateo.io/requires-cert-manager-reason: 'Needed only for an order with a public
+        host name: it gets the certificate, from an issuer that must exist.'
+      krateo.io/requires-cloudnative-pg: '>= 0.29.1'
+      krateo.io/requires-cloudnative-pg-reason: The CloudNativePG operator creates
+        and runs the database.
+      krateo.io/requires-crd: clusters.postgresql.cnpg.io, gateways.gateway.networking.k8s.io,
+        httproutes.gateway.networking.k8s.io, certificates.cert-manager.io
+      krateo.io/requires-crd-reason: The first one describes the database; the other
+        three are needed only for an order with a public host name.
+      krateo.io/runs-on: any-cluster
+      krateo.io/source-repo: https://github.com/krateo-blueprints/web-app-with-database-blueprint
+      org.opencontainers.image.ref.name: 0.2.0
+      org.opencontainers.image.revision: 8d192c3f777dbd1ab67073f0d922c561a42c0570
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/web-app-with-database-blueprint
+      org.opencontainers.image.version: 0.2.0
+    apiVersion: v2
+    appVersion: 0.2.0
+    created: "2027-01-01T11:49:50.856866797Z"
+    description: Your web app from its container image, with a PostgreSQL database
+      of its own that only this app can reach. Starts with a small notes app, so there
+      is something to open at once. Needs the CloudNativePG operator and a default
+      storage class. With a public host name it also answers over https; only that
+      needs agentgateway, cert-manager with an issuer, and a DNS record. Backups are
+      not included.
+    digest: 287a716a30c3ad5d61fad8a9a2f47618bba4272541d0cafc638d64b22364b15c
+    home: https://github.com/krateo-blueprints/web-app-with-database-blueprint
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/f3ec1b9a1b91c76c58a4957a17c19a72c1e852f1/brand/logo.svg
+    keywords:
+    - web
+    - application
+    - postgresql
+    - database
+    name: web-app-with-database
+    sources:
+    - https://github.com/krateo-blueprints/web-app-with-database-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/web-app-with-database-0.2.0/web-app-with-database-0.2.0.tgz
+    version: 0.2.0
+  - annotations:
+      krateo.io/category: environment
+      krateo.io/creates: |-
+        1 apps/Deployment
+        1 core/ConfigMap
+        1 core/Service
+        1 networking.k8s.io/NetworkPolicy
+        1 postgresql.cnpg.io/Cluster
+      krateo.io/display-name: Web app with its own database
+      krateo.io/images: |-
+        docker.io/neosmemo/memos@sha256:544d36b5f2a0747addb16e320bd601fddf626e29d71ddcbd371c3443c2636274
+        ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie
+      krateo.io/kind: outcome
       krateo.io/maturity: alpha
       krateo.io/requires-cloudnative-pg: '>= 0.30.0'
       krateo.io/requires-cloudnative-pg-reason: The CloudNativePG operator creates
@@ -191277,4 +191334,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2027-01-01T11:42:17.628684416Z"
+generated: "2027-01-01T11:49:50.856096778Z"
