@@ -375,17 +375,41 @@ jobs:
           #
           # A lookup that fails looks like a release that doesn't exist. That is safe: creating it is then
           # refused by GitHub if it does exist, nothing is overwritten, and the next attempt asks again.
-          same_files() { # two archives with the same names, kinds, rights and contents
-            local a b rc=1
-            a="$(mktemp -d)" b="$(mktemp -d)"
-            if tar -xzf "$1" -C "$a" 2>/dev/null && tar -xzf "$2" -C "$b" 2>/dev/null &&
-              [ "$(cd "$a" && find . -exec ls -ld {} + | awk '{print $1, $NF}' | sort)" = "$(cd "$b" && find . -exec ls -ld {} + | awk '{print $1, $NF}' | sort)" ] &&
-              diff -r --no-dereference "$a" "$b" > /dev/null; then rc=0; fi
-            rm -rf "$a" "$b"
+          # Two packages are the same when they hold the same files with the same contents, without what differs every time a
+          # chart is packed: `generated:` in the lock files, and the four annotations that name the commit it was built from.
+          # KEEP IN STEP with krateo-platformops/.github, .github/actions/chart-version-guard/guard.sh (strip_provenance and
+          # removable_lock), which decides the same for GHCR. Rights, owners and times don't count there either.
+          same_files() { # STORED NEW: 0 the same, 1 different (prints which files), 2 couldn't compare
+            local d f rc=2
+            d="$(mktemp -d)" || return 2
+            if mkdir "$d/stored" "$d/new" && tar -xzf "$1" -C "$d/stored" && tar -xzf "$2" -C "$d/new" &&
+              while IFS= read -r -d '' f; do
+                case "$f" in
+                  */Chart.yaml) awk '
+                      inann && /^[^ ]/ { inann = 0; hdr = "" }
+                      inann {
+                        if ($0 ~ /^  [^ ]/) {
+                          skip = ($0 ~ /^  "?org\.opencontainers\.image\.(revision|source|version|ref\.name)"?:/)
+                          if (skip) next
+                          if (hdr != "") { print hdr; hdr = "" }
+                        } else if (skip) next
+                        print
+                        next
+                      }
+                      /^annotations:[ ]*$/ { inann = 1; hdr = $0; skip = 0; next }
+                      { print }' "$f" > "$d/plain" ;;
+                  *) awk '!/^generated:/' "$f" > "$d/plain" ;;
+                esac && cp "$d/plain" "$f" || { rm -rf "$d"; return 2; }
+              done < <(find "$d/stored" "$d/new" -type f \( -name Chart.yaml -o -name Chart.lock -o -name requirements.lock \) -print0); then
+              rc=0
+              (cd "$d" && diff -rq --no-dereference stored new) > "$d/diff" 2>&1 || rc=$?
+              [ "$rc" = 0 ] || head -n 10 "$d/diff"
+            fi
+            rm -rf "$d"
             return "$rc"
           }
           store_once() { # 0 stored, 1 try again, 2 refused
-            local base="$1" tgz="$2" found owner draft code
+            local base="$1" tgz="$2" found owner draft code same differs
             if found="$(gh release view "$base" --repo "$STORE" --json body,isDraft --jq '(.isDraft|tostring) + "\n" + .body' 2>/dev/null)"; then
               draft="$(head -n1 <<< "$found")"
               owner="$(tail -n +2 <<< "$found" | sed -n 's/^from \([^@]*\)@.*/\1/p' | head -n1)"
@@ -402,14 +426,21 @@ jobs:
                       echo "already stored, same bytes: ${base}"
                       return 0
                     fi
-                    if same_files "$stored" "$tgz"; then
+                    if ! tar -tzf "$stored" > /dev/null 2>&1; then
+                      echo "::error::the stored package of ${base} can't be read. Delete the file ${base}.tgz from that release in ${STORE} by hand, then run this job again (PUBLISHING.md, rule 7)"
+                      return 2
+                    fi
+                    same=0; differs="$(same_files "$stored" "$tgz")" || same=$?
+                    if [ "$same" = 0 ]; then
                       # helm writes the time into the archive, so packing again gives other bytes. Go on with the stored ones:
                       # the index then names the digest of what people download.
                       cp "$stored" "$tgz" || return 1
                       echo "already stored, same files packed at another time: ${base}"
                       return 0
                     fi
-                    echo "::error::${base} is already stored here with other contents; a published version doesn't change. Raise the version in Chart.yaml"
+                    [ "$same" = 1 ] || { echo "::warning::${base}: the two packages couldn't be compared: ${differs}"; return 1; }
+                    echo "::error::${base} is already stored here with other contents; a published version doesn't change. Raise the version in Chart.yaml. If this repository pushes to GHCR first, GHCR may already hold the new package under the old version"
+                    echo "$differs"
                     return 2 ;;
                   404) ;; # the release is there, its package isn't
                   *) return 1 ;;
@@ -451,15 +482,16 @@ jobs:
       - name: Every stored tarball downloads without credentials
         run: |
           set -euo pipefail
+          got="$(mktemp)"
           for tgz in dist/*.tgz; do
             base="$(basename "$tgz" .tgz)"
             url="${RELEASES_BASE}/${base}/${base}.tgz"
             ok=""
             for attempt in 1 2 3 4 5 6; do
-              if curl -fsSL --connect-timeout 10 --max-time 30 -o /dev/null "$url"; then ok=yes; break; fi
+              if curl -fsSL --connect-timeout 10 --max-time 30 -o "$got" "$url" && cmp -s "$got" "$tgz"; then ok=yes; break; fi
               sleep $(( attempt * 5 ))
             done
-            [ -n "$ok" ] || { echo "::error::${url} is not anonymously downloadable"; exit 1; }
+            [ -n "$ok" ] || { echo "::error::${url} is not anonymously downloadable with the bytes the index will name"; exit 1; }
           done
           echo "all $(find dist -name '*.tgz' | wc -l | tr -d ' ') tarballs download anonymously"
 

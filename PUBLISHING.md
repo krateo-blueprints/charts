@@ -36,6 +36,9 @@ No release reported any of this.
    on the shared `krateo-platformops/.github` `release-oci.yaml` pulls each chart back from GHCR
    after that workflow runs. That covers a version the workflow skipped because it was already
    published identically: a fresh `helm package` would have new mtimes and different bytes.
+   One exception: a repository that packages its own charts and publishes a version a second time
+   pushes the new package to GHCR, while the index keeps the stored one (rule 7). The files are the
+   same then, the bytes aren't.
 
    **How the Marketplace picks versions** (Diego, 2026-11-07): the live index leads. For any chart
    whose newest version lists a `https://github.com/krateo-blueprints/<repo>` URL in `sources:`,
@@ -183,9 +186,15 @@ No release reported any of this.
    clone failed two steps later, in the same job. It never puts the token in a URL; git authenticates through `gh`'s credential
    helper. Checking before the push is a mitigation, not a guarantee: the publisher can still fail
    after a caller's GHCR push. A half-published version is not lost and needs no new
-   version number. Publishing again is safe: the store leaves a package with the same bytes alone and
+   version number. Publishing again is safe: the store leaves a complete package alone and
    writes only what is missing (a failed write is tried up to five times), the index merge keeps
-   existing entries, and an unchanged index is not committed. How to publish again depends on
+   existing entries, and an unchanged index is not committed. What counts is the files inside, compared
+   as `chart-version-guard` does for GHCR: the time in a lock file and the commit in the annotations may
+   differ, and the stored package then stays. **Other contents under a published version are refused:**
+   raise the version. If the run says that the stored package can't be read, delete that file and run the
+   job again:
+   `gh release delete-asset <chart>-<version> <chart>-<version>.tgz --repo krateo-blueprints/charts`.
+   How to publish again depends on
    where the cause was:
    - **Outside the publisher**, such as the secret: re-run the failed publisher job.
    - **In the publisher:** re-running the job reuses the old pin, so it fails the same way. Re-pin
