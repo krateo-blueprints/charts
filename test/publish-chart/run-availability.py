@@ -47,7 +47,7 @@ echo "curl $url connect-timeout=$ct max-time=$mt" >> "$LOG"
 if [ -n "${HANG:-}" ]; then [ -n "$mt" ] && exit 28; exec tail -f /dev/null; fi
 case "$url" in
   */index.yaml*) [ -z "${INDEX_DOWN:-}" ] || exit 22; cp "$INDEX" "$out" ;;
-  *) case "$url" in *"${TARBALL_DOWN:-/none/}"*) exit 22 ;; esac; : > "$out" ;;
+  *) case "$url" in *"${TARBALL_DOWN:-/none/}"*) exit 22 ;; esac; cp "dist/${url##*/}" "$out"; case "$url" in *"${OTHER_BYTES:-/none/}"*) echo >> "$out" ;; esac ;;
 esac
 '''
 HELM = r'''#!/usr/bin/env bash
@@ -93,6 +93,8 @@ def run(shell, env, served, timeout=300):
 CASES = [
     ("one stored tarball cannot be downloaded", STORED, {"TARBALL_DOWN": "beta-4.5.6"}, CHARTS, "beta-4.5.6.tgz is not anonymously downloadable",
      ('[ -n "$ok" ] ||', "true ||")),
+    ("one stored tarball has other bytes", STORED, {"OTHER_BYTES": "beta-4.5.6"}, CHARTS, "beta-4.5.6.tgz is not anonymously downloadable with the bytes",
+     (' && cmp -s "$got" "$tgz"', "")),
     ("the served index lacks one version", SERVED, {}, [("alpha", "1.2.3"), ("beta", "4.5.5")], "still lacks: beta=4.5.6",
      ('if [ "${#missing[@]}" -gt 0 ]; then', "if false; then")),
     ("the served index lacks a chart", SERVED, {}, [("alpha", "1.2.3")], "still lacks: beta=4.5.6",
