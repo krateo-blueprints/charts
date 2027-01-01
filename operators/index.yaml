@@ -45524,6 +45524,49 @@ entries:
     urls:
     - https://github.com/krateo-blueprints/charts/releases/download/trust-manager-0.17.0/trust-manager-0.17.0.tgz
     version: 0.17.0
+  vm-operator:
+  - annotations:
+      krateo.io/display-name: VMware virtual machines (operator)
+      krateo.io/images: |-
+        ghcr.io/krateo-blueprints/vm-operator@sha256:2103a87ac8ec2a0dd54360a5f7b6a9277343555fb3ae561a8baf73e131cffeac
+        registry.k8s.io/kubectl@sha256:5ed410ebac5dc976cc717098994dcdb29bbbd38f6bd65f582311f5be4ba719cf
+      krateo.io/install-namespace: vmware-system-vmop
+      krateo.io/kind: operator
+      krateo.io/manages: vmware
+      krateo.io/maturity: alpha
+      krateo.io/provides-component: vm-operator
+      krateo.io/requires-cert-manager: '>= 1.14.0'
+      krateo.io/requires-cert-manager-reason: cert-manager issues the certificate
+        with which the Kubernetes API reaches the operator.
+      krateo.io/setup: Put the vCenter login in a Secret in the namespace vmware-system-vmop,
+        then order with the ids of your vCenter.
+      krateo.io/source-repo: https://github.com/krateo-blueprints/vmware-blueprint
+      org.opencontainers.image.ref.name: 0.1.1
+      org.opencontainers.image.revision: 78b48c06e837af5c01ac7f335d0a70639b9dc883
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/vmware-blueprint
+      org.opencontainers.image.version: 0.1.1
+    apiVersion: v2
+    appVersion: 1.10.0
+    created: "2027-01-01T16:03:55.887454444Z"
+    description: 'Runs VMware''s open-source VM Operator for one vCenter, so that
+      teams can order virtual machines as Kubernetes objects. Community software outside
+      VMware''s own platform: we know of no vendor support for running it on an ordinary
+      cluster. Needs cert-manager.'
+    digest: aa792ee30e6e78f4aaa35bc9a6bb4ba8ff30b3e020562ce12591988548c5ec2f
+    home: https://github.com/krateo-blueprints/vmware-blueprint
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/f3ec1b9a1b91c76c58a4957a17c19a72c1e852f1/brand/logo.svg
+    keywords:
+    - vmware
+    - vsphere
+    - virtual-machine
+    - operator
+    name: vm-operator
+    sources:
+    - https://github.com/krateo-blueprints/vmware-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/vm-operator-0.1.1/vm-operator-0.1.1.tgz
+    version: 0.1.1
   wafv2-chart:
   - apiVersion: v1
     appVersion: 1.4.2
@@ -45548,4 +45591,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/operators/wafv2-chart-1.4.2.tgz
     version: 1.4.2
-generated: "2027-01-01T15:28:58.494820201Z"
+generated: "2027-01-01T16:03:55.881413951Z"
