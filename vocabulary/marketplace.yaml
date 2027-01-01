@@ -29,5 +29,6 @@ runsOn:
   - azure
   - ovhcloud
   - openstack
+  - vmware
   - github
   - any-cluster

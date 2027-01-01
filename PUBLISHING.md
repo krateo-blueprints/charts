@@ -1129,6 +1129,7 @@ No release reported any of this.
     | `azure` | on Microsoft Azure |
     | `ovhcloud` | on OVHcloud |
     | `openstack` | on an OpenStack cloud |
+    | `vmware` | in a VMware vCenter |
     | `github` | on GitHub (repositories, workflows, organisations) |
     | `any-cluster` | on any Kubernetes cluster, whoever provides it |
 
