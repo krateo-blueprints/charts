@@ -2,7 +2,7 @@
 # Self-test for the blob-store step's writes (publish-chart.yaml, "[store]"). Local: no network. It reads store_once()
 # and store_chart() out of the workflow, so it tests the bytes callers run, against a stub `gh` that keeps releases in a
 # folder and can fail as GitHub does (HTTP 500 before the write, or after the write has landed), a stub `curl` that
-# serves that folder, and a `sleep` that only counts.
+# serves that folder or answers 503 or not at all, and a `sleep` that only counts. Packages are real archives.
 set -u
 WF="${1:-$(dirname "$0")/../../.github/workflows/publish-chart.yaml}"
 block="$(sed -n '/# \[store\]/,/# \[\/store\]/p' "$WF" | sed 's/^          //')"
@@ -13,10 +13,15 @@ W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT
 STORE=o/store SRC=o/me TAG=1.0.0 RELEASES_BASE=https://store me=o/me stored="$W/stored"
 canon() { tr '[:upper:]' '[:lower:]' <<< "$1"; }
 sleep() { echo "sleep $1" >> "$W/calls"; }
-curl() { # -o FILE ... URL
-  local out="" url=""; while [ $# -gt 0 ]; do case "$1" in -o) out="$2"; shift ;; https://*) url="$1" ;; esac; shift; done
+curl() { # -o FILE ... URL; prints the status code, as -w does
+  local out="" url="" f; while [ $# -gt 0 ]; do case "$1" in -o) out="$2"; shift ;; https://*) url="$1" ;; esac; shift; done
   local b; b="$(basename "$url" .tgz)"
-  [ -f "$W/rel/$b/asset" ] && [ "$(cat "$W/rel/$b/draft")" = false ] && cp "$W/rel/$b/asset" "$out"
+  f="$(fault curl)"; [ "$f" = dead ] && { printf 000; return 28; }; [ "$f" = busy ] && { echo sorry > "$out"; printf 503; return 0; }
+  if [ -f "$W/rel/$b/asset" ] && [ "$(cat "$W/rel/$b/draft")" = false ]; then cp "$W/rel/$b/asset" "$out"; printf 200; else echo none > "$out"; printf 404; fi
+}
+pack() { # <content> <file> [time]: one chart as helm packs it, with the time inside
+  local d; d="$(mktemp -d)"; mkdir "$d/foo"; echo "$1" > "$d/foo/values.yaml"
+  tar --mtime="@${3:-1}" --sort=name -C "$d" -czf "$2" foo; rm -rf "$d"
 }
 fault() { # the next planned fault for this verb: "before", "after" or nothing
   local f; f="$(grep -m1 -n "^$1 " "$W/faults" 2>/dev/null)" || return 0
@@ -36,28 +41,31 @@ gh() { # release VERB BASE ...
   return 0
 }
 bad=0
-# have <notes> <asset content or -> <draft>: a release that is already in the store
-have() { mkdir -p "$W/rel/foo-1.0.0"; echo "$1" > "$W/rel/foo-1.0.0/notes"; [ "$2" = - ] || echo "$2" > "$W/rel/foo-1.0.0/asset"; echo "$3" > "$W/rel/foo-1.0.0/draft"; }
+# have <notes> <asset content or -> <draft> [time]: a release that is already in the store
+have() { mkdir -p "$W/rel/foo-1.0.0"; echo "$1" > "$W/rel/foo-1.0.0/notes"; [ "$2" = - ] || pack "$2" "$W/rel/foo-1.0.0/asset" "${4:-1}"; echo "$3" > "$W/rel/foo-1.0.0/draft"; }
 # try <label> <exit> <expected calls> <expected stored content or -> [faults...]
 try() {
   local label="$1" want="$2" calls="$3" content="$4" rc got now; shift 4
-  : > "$W/calls"; printf '%s\n' "$@" > "$W/faults"; echo new > "$W/foo-1.0.0.tgz"
+  : > "$W/calls"; printf '%s\n' "$@" > "$W/faults"; pack new "$W/foo-1.0.0.tgz"
   store_chart foo-1.0.0 "$W/foo-1.0.0.tgz" > "$W/out" 2>&1; rc=$?
-  got="$(tr '\n' ' ' < "$W/calls" | sed 's/ $//')"; now="$(cat "$W/rel/foo-1.0.0/asset" 2>/dev/null || echo -)"
-  if [ "$rc" = "$want" ] && [ "$got" = "$calls" ] && [ "$now" = "$content" ] && { [ "$rc" != 0 ] || [ "$(cat "$W/rel/foo-1.0.0/draft")" = false ]; }; then echo "ok   $label"
+  got="$(tr '\n' ' ' < "$W/calls" | sed 's/ $//')"; now="$(tar -xzOf "$W/rel/foo-1.0.0/asset" foo/values.yaml 2>/dev/null || echo -)"
+  if [ "$rc" = "$want" ] && [ "$got" = "$calls" ] && [ "$now" = "$content" ] && { [ "$rc" != 0 ] || [ "$(cat "$W/rel/foo-1.0.0/draft")" = false ] && cmp -s "$W/foo-1.0.0.tgz" "$W/rel/foo-1.0.0/asset"; }; then echo "ok   $label"
   else echo "FAIL $label: exit $rc, calls: $got, stored: $now"; cat "$W/out"; bad=$((bad+1)); fi
   rm -rf "$W/rel"
 }
 try "a new version is created" 0 "view create" new
 have "from o/me@1.0.0" new false; try "the same bytes are not written again" 0 "view" new
-have "from o/me@1.0.0" old false; try "other bytes of the same owner are replaced" 0 "view upload" new
+have "from o/me@1.0.0" old false; try "other contents of the same owner are refused, once" 1 "view" old
+have "from o/me@1.0.0" new false 2; try "the same files packed at another time: the stored package counts" 0 "view" new
+have "from o/me@1.0.0" new false; try "an unclear answer about the stored package writes nothing" 0 "view sleep 10 view sleep 30 view" new "curl busy" "curl dead"
+have "from o/me@1.0.0" old false; try "after an unclear answer, other contents are refused too" 1 "view sleep 10 view" old "curl busy"
 have "from o/me@1.0.0" - false; try "a release without its package gets it" 0 "view upload" new
 have "from o/me@1.0.0" new true; try "a draft that was left over is published" 0 "view upload edit" new
 have "from o/other@1.0.0" old false; try "another repository's version is refused, once" 1 "view" old
 have "from o/other@1.0.0" new false; try "another repository's version is refused, also with the same bytes" 1 "view" new
 try "a server error is tried again" 0 "view create sleep 10 view create" new "create before"
 try "an error after the write has landed writes nothing twice" 0 "view create sleep 10 view" new "create after"
-have "from o/me@1.0.0" old false; try "a failed replacement is tried again" 0 "view upload sleep 10 view upload" new "upload before"
+have "from o/me@1.0.0" - false; try "a failed upload is tried again" 0 "view upload sleep 10 view upload" new "upload before"
 have "from o/other@1.0.0" old false; try "a failed lookup never overwrites another repository's version" 1 "view create sleep 10 view" old "view before"
 try "it gives up after five attempts" 1 "view create sleep 10 view create sleep 30 view create sleep 60 view create sleep 120 view create" - "create before" "create before" "create before" "create before" "create before"
 echo

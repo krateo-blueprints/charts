@@ -362,7 +362,8 @@ jobs:
           # [store] One release per chart version. Run again, or after a server error in the middle, this
           # writes only what is missing: a package that is already stored with the same bytes is left
           # alone, and a write that fails is tried again. A publish of several hundred charts used to start
-          # from zero at every single HTTP 500. The owner is asked first in every attempt, also for the
+          # from zero at every single HTTP 500. A version that is stored complete is never replaced: with other
+          # contents it is refused. The owner is asked first in every attempt, also for the
           # same bytes, and a refusal is final. Test: test/publish-chart/run-store-upload.sh.
           #
           # INVARIANT: every release that reaches the --clobber below has notes naming its owner.
@@ -374,8 +375,17 @@ jobs:
           #
           # A lookup that fails looks like a release that doesn't exist. That is safe: creating it is then
           # refused by GitHub if it does exist, nothing is overwritten, and the next attempt asks again.
+          same_files() { # two archives with the same names, kinds, rights and contents
+            local a b rc=1
+            a="$(mktemp -d)" b="$(mktemp -d)"
+            if tar -xzf "$1" -C "$a" 2>/dev/null && tar -xzf "$2" -C "$b" 2>/dev/null &&
+              [ "$(cd "$a" && find . -exec ls -ld {} + | awk '{print $1, $NF}' | sort)" = "$(cd "$b" && find . -exec ls -ld {} + | awk '{print $1, $NF}' | sort)" ] &&
+              diff -r --no-dereference "$a" "$b" > /dev/null; then rc=0; fi
+            rm -rf "$a" "$b"
+            return "$rc"
+          }
           store_once() { # 0 stored, 1 try again, 2 refused
-            local base="$1" tgz="$2" found owner draft
+            local base="$1" tgz="$2" found owner draft code
             if found="$(gh release view "$base" --repo "$STORE" --json body,isDraft --jq '(.isDraft|tostring) + "\n" + .body' 2>/dev/null)"; then
               draft="$(head -n1 <<< "$found")"
               owner="$(tail -n +2 <<< "$found" | sed -n 's/^from \([^@]*\)@.*/\1/p' | head -n1)"
@@ -383,9 +393,27 @@ jobs:
                 echo "::error::${base} is already stored here by ${owner}; refusing to overwrite it from ${SRC}"
                 return 2
               fi
-              if [ "$draft" = false ] && curl -fsSL --connect-timeout 10 --max-time 60 -o "$stored" "${RELEASES_BASE}/${base}/${base}.tgz" 2>/dev/null && cmp -s "$stored" "$tgz"; then
-                echo "already stored, same bytes: ${base}"
-                return 0
+              if [ "$draft" = false ]; then
+                # Only a clear answer decides. Anything else, a timeout or a server error, says nothing about the package: try again.
+                code="$(curl -sSL --connect-timeout 10 --max-time 60 -o "$stored" -w '%{http_code}' "${RELEASES_BASE}/${base}/${base}.tgz" 2>/dev/null)" || return 1
+                case "$code" in
+                  200)
+                    if cmp -s "$stored" "$tgz"; then
+                      echo "already stored, same bytes: ${base}"
+                      return 0
+                    fi
+                    if same_files "$stored" "$tgz"; then
+                      # helm writes the time into the archive, so packing again gives other bytes. Go on with the stored ones:
+                      # the index then names the digest of what people download.
+                      cp "$stored" "$tgz" || return 1
+                      echo "already stored, same files packed at another time: ${base}"
+                      return 0
+                    fi
+                    echo "::error::${base} is already stored here with other contents; a published version doesn't change. Raise the version in Chart.yaml"
+                    return 2 ;;
+                  404) ;; # the release is there, its package isn't
+                  *) return 1 ;;
+                esac
               fi
               gh release upload "$base" "$tgz" --repo "$STORE" --clobber || return 1
               # Creating a release that broke off can leave a draft, which nobody can download.
