@@ -49,7 +49,7 @@ try() {
   : > "$W/calls"; printf '%s\n' "$@" > "$W/faults"; pack new "$W/foo-1.0.0.tgz"
   store_chart foo-1.0.0 "$W/foo-1.0.0.tgz" > "$W/out" 2>&1; rc=$?
   got="$(tr '\n' ' ' < "$W/calls" | sed 's/ $//')"; now="$(tar -xzOf "$W/rel/foo-1.0.0/asset" foo/values.yaml 2>/dev/null || echo -)"
-  if [ "$rc" = "$want" ] && [ "$got" = "$calls" ] && [ "$now" = "$content" ] && { [ "$rc" != 0 ] || [ "$(cat "$W/rel/foo-1.0.0/draft")" = false ] && cmp -s "$W/foo-1.0.0.tgz" "$W/rel/foo-1.0.0/asset"; }; then echo "ok   $label"
+  if [ "$rc" = "$want" ] && [ "$got" = "$calls" ] && [ "$now" = "$content" ] && { [ "$rc" != 0 ] || { [ "$(cat "$W/rel/foo-1.0.0/draft")" = false ] && cmp -s "$W/foo-1.0.0.tgz" "$W/rel/foo-1.0.0/asset"; }; }; then echo "ok   $label"
   else echo "FAIL $label: exit $rc, calls: $got, stored: $now"; cat "$W/out"; bad=$((bad+1)); fi
   rm -rf "$W/rel"
 }
