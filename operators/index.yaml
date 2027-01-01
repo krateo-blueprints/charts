@@ -353,6 +353,41 @@ entries:
       krateo.io/requires-oasgen-provider-reason: Below 1.21.0 the RestDefinition CRD
         has no omitUnchanged, which the TeamProject update verb declares; upgrade
         oasgen-provider-crds and oasgen-provider to 1.21.0 before this chart.
+      org.opencontainers.image.ref.name: 0.39.1
+      org.opencontainers.image.revision: 913833750b7628645d1da70477b8812595f60bef
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/azuredevops-provider-kog
+      org.opencontainers.image.version: 0.39.1
+    apiVersion: v2
+    appVersion: 0.39.1
+    created: "2027-01-01T19:53:25.145438477Z"
+    description: 'Krateo KOG provider (oasgen-provider 1.26.2) exposing Azure DevOps
+      (projects, Git repositories, pipelines, permissions, service connections, variable
+      groups, artifact feeds, teams, groups and users) as azuredevops.krateo.io Kubernetes
+      kinds. Every kind is native: the chart ships only RestDefinitions and trimmed
+      OpenAPI specs, with no controller image and no proxy plugin.'
+    digest: 02ca5c7fc95371898544d71e68504749ac3f857e68b3b93034efc9c28af8ca29
+    home: https://github.com/krateo-blueprints/azuredevops-provider-kog
+    keywords:
+    - krateo
+    - kog
+    - oasgen-provider
+    - azure-devops
+    name: azuredevops-provider-kog
+    sources:
+    - https://github.com/krateo-blueprints/azuredevops-provider-kog
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/azuredevops-provider-kog-0.39.1/azuredevops-provider-kog-0.39.1.tgz
+    version: 0.39.1
+  - annotations:
+      krateo.io/requires-oasgen-provider: '>= 1.21.0'
+      krateo.io/requires-oasgen-provider-crd: '>= 1.21.0'
+      krateo.io/requires-oasgen-provider-crd-reason: Below 1.21.0 the RestDefinition
+        CRD has no omitUnchanged, which the TeamProject update verb declares; upgrade
+        oasgen-provider-crds and oasgen-provider to 1.21.0 before this chart.
+      krateo.io/requires-oasgen-provider-reason: Below 1.21.0 the RestDefinition CRD
+        has no omitUnchanged, which the TeamProject update verb declares; upgrade
+        oasgen-provider-crds and oasgen-provider to 1.21.0 before this chart.
       org.opencontainers.image.ref.name: 0.39.0
       org.opencontainers.image.revision: da3497c53e93c40ba9b4187c5044c1f0f7b2dccf
       org.opencontainers.image.source: https://github.com/krateo-blueprints/azuredevops-provider-kog
@@ -1636,6 +1671,39 @@ entries:
     - https://github.com/krateo-blueprints/charts/releases/download/azuredevops-provider-kog-0.1.0/azuredevops-provider-kog-0.1.0.tgz
     version: 0.1.0
   azuredevops-provider-kog-config:
+  - annotations:
+      krateo.io/requires-oasgen-provider: '>= 1.21.0'
+      krateo.io/requires-oasgen-provider-crd: '>= 1.21.0'
+      krateo.io/requires-oasgen-provider-crd-reason: Below 1.21.0 the RestDefinition
+        CRD has no omitUnchanged, which the TeamProject update verb declares; upgrade
+        oasgen-provider-crds and oasgen-provider to 1.21.0 before this chart.
+      krateo.io/requires-oasgen-provider-reason: Below 1.21.0 the RestDefinition CRD
+        has no omitUnchanged, which the TeamProject update verb declares; upgrade
+        oasgen-provider-crds and oasgen-provider to 1.21.0 before this chart.
+      org.opencontainers.image.ref.name: 0.39.1
+      org.opencontainers.image.revision: 913833750b7628645d1da70477b8812595f60bef
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/azuredevops-provider-kog
+      org.opencontainers.image.version: 0.39.1
+    apiVersion: v2
+    appVersion: 0.39.1
+    created: "2027-01-01T19:53:25.645980161Z"
+    description: The per-kind <Kind>Configuration objects for azuredevops-provider-kog,
+      all naming one Secret that holds an Azure DevOps PAT or a Microsoft Entra access
+      token. A separate chart because these CRDs exist only after oasgen-provider
+      has processed the azuredevops-provider-kog RestDefinitions. Holds no credential.
+    digest: 9c2e4014141ff9d210d840903e7c8a7570cb8000eb934ab03ed2ec26b0a41bce
+    home: https://github.com/krateo-blueprints/azuredevops-provider-kog
+    keywords:
+    - krateo
+    - kog
+    - azure-devops
+    name: azuredevops-provider-kog-config
+    sources:
+    - https://github.com/krateo-blueprints/azuredevops-provider-kog
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/azuredevops-provider-kog-config-0.39.1/azuredevops-provider-kog-config-0.39.1.tgz
+    version: 0.39.1
   - annotations:
       krateo.io/requires-oasgen-provider: '>= 1.21.0'
       krateo.io/requires-oasgen-provider-crd: '>= 1.21.0'
@@ -45617,4 +45685,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/operators/wafv2-chart-1.4.2.tgz
     version: 1.4.2
-generated: "2027-01-01T17:49:38.420017346Z"
+generated: "2027-01-01T19:53:25.645562984Z"
