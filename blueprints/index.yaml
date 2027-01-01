@@ -188077,6 +188077,91 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/trove-0.2.0.tgz
     version: 0.2.0
+  vm-operator:
+  - annotations:
+      krateo.io/display-name: VMware virtual machines (operator)
+      krateo.io/images: |-
+        ghcr.io/krateo-blueprints/vm-operator@sha256:2103a87ac8ec2a0dd54360a5f7b6a9277343555fb3ae561a8baf73e131cffeac
+        registry.k8s.io/kubectl@sha256:5ed410ebac5dc976cc717098994dcdb29bbbd38f6bd65f582311f5be4ba719cf
+      krateo.io/install-namespace: vmware-system-vmop
+      krateo.io/kind: operator
+      krateo.io/manages: vmware
+      krateo.io/maturity: alpha
+      krateo.io/provides-component: vm-operator
+      krateo.io/requires-cert-manager: '>= 1.14.0'
+      krateo.io/requires-cert-manager-reason: cert-manager issues the certificate
+        with which the Kubernetes API reaches the operator.
+      krateo.io/setup: Put the vCenter login in a Secret in the namespace vmware-system-vmop,
+        then order with the ids of your vCenter.
+      krateo.io/source-repo: https://github.com/krateo-blueprints/vmware-blueprint
+      org.opencontainers.image.ref.name: 0.1.0
+      org.opencontainers.image.revision: f7fa1b0c8c16d473a1a13b82b07e6f42989b6a3a
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/vmware-blueprint
+      org.opencontainers.image.version: 0.1.0
+    apiVersion: v2
+    appVersion: 1.10.0
+    created: "2027-01-01T15:29:09.846842872Z"
+    description: 'Runs VMware''s open-source VM Operator for one vCenter, so that
+      teams can order virtual machines as Kubernetes objects. Community software outside
+      VMware''s own platform: we know of no vendor support for running it on an ordinary
+      cluster. Needs cert-manager.'
+    digest: a747462f2efd4049ef3fad7299e76559cc3aa1bf2689f2f05c3bdab43b58e8fc
+    home: https://github.com/krateo-blueprints/vmware-blueprint
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/f3ec1b9a1b91c76c58a4957a17c19a72c1e852f1/brand/logo.svg
+    keywords:
+    - vmware
+    - vsphere
+    - virtual-machine
+    - operator
+    name: vm-operator
+    sources:
+    - https://github.com/krateo-blueprints/vmware-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/vm-operator-0.1.0/vm-operator-0.1.0.tgz
+    version: 0.1.0
+  vmware-virtual-machine:
+  - annotations:
+      krateo.io/category: virtual-machine
+      krateo.io/creates: |-
+        1 vmoperator.vmware.com/VirtualMachine
+        1 vmoperator.vmware.com/VirtualMachineClass
+      krateo.io/display-name: VMware virtual machine
+      krateo.io/kind: outcome
+      krateo.io/maturity: alpha
+      krateo.io/requires-crd: virtualmachines.vmoperator.vmware.com, zones.topology.tanzu.vmware.com
+      krateo.io/requires-crd-reason: The machine is described by the first resource.
+        The second says in which namespaces machines are allowed.
+      krateo.io/requires-vm-operator: '>= 0.1.0'
+      krateo.io/requires-vm-operator-reason: VM Operator creates and changes the machine
+        in vCenter.
+      krateo.io/runs-on: vmware
+      krateo.io/source-repo: https://github.com/krateo-blueprints/vmware-blueprint
+      org.opencontainers.image.ref.name: 0.1.0
+      org.opencontainers.image.revision: f7fa1b0c8c16d473a1a13b82b07e6f42989b6a3a
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/vmware-blueprint
+      org.opencontainers.image.version: 0.1.0
+    apiVersion: v2
+    appVersion: 0.1.0
+    created: "2027-01-01T15:29:11.238670231Z"
+    description: A Linux virtual machine in your organisation's vCenter that you log
+      in to with your SSH key. Change its size, enlarge its disk or switch it off
+      from the same form. Needs the VM Operator blueprint, which a platform team sets
+      up once per cluster. Backups are not included.
+    digest: d60e35820fb967dad6ee58fc3dc27b18b9c372022868b58e303505d77417c8b0
+    home: https://github.com/krateo-blueprints/vmware-blueprint
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/f3ec1b9a1b91c76c58a4957a17c19a72c1e852f1/brand/logo.svg
+    keywords:
+    - vmware
+    - vsphere
+    - virtual-machine
+    name: vmware-virtual-machine
+    sources:
+    - https://github.com/krateo-blueprints/vmware-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/vmware-virtual-machine-0.1.0/vmware-virtual-machine-0.1.0.tgz
+    version: 0.1.0
   watcher:
   - annotations:
       krateo.io/category: application
@@ -191576,4 +191661,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2027-01-01T15:22:48.300154967Z"
+generated: "2027-01-01T15:29:11.238270255Z"
