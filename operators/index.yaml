@@ -3151,6 +3151,30 @@ entries:
     version: 0.17.0
   child-parent-sso:
   - annotations:
+      org.opencontainers.image.ref.name: 0.2.178
+      org.opencontainers.image.revision: abf613b5e7a80e215b6c0ad8b047f0317e1ccb1a
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-selfservice-blueprint
+      org.opencontainers.image.version: 0.2.178
+    apiVersion: v2
+    created: "2027-01-01T15:23:54.96252868Z"
+    description: The child authn's OIDCConfig for signing in through the parent platform's
+      Keycloak as a public client, and admin rights in the child for the instance's
+      parent group.
+    digest: 90838aa4327ece61393cae33044971f1ae4b7d57969313a14856d0def74c89f7
+    home: https://krateo.io
+    keywords:
+    - krateo
+    - selfservice
+    - authn
+    - oidc
+    name: child-parent-sso
+    sources:
+    - https://github.com/krateo-blueprints/krateo-selfservice-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/child-parent-sso-0.2.178/child-parent-sso-0.2.178.tgz
+    version: 0.2.178
+  - annotations:
       org.opencontainers.image.ref.name: 0.2.177
       org.opencontainers.image.revision: 3390fc6a0b1585d31396061ee8960a4109efe127
       org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-selfservice-blueprint
@@ -5738,6 +5762,35 @@ entries:
       krateo.io/requires-frontend-crd: '>= 1.8.133'
       krateo.io/requires-snowplow: '>= 1.12.92'
       krateoSupportedVersion: '>= 2.5.1'
+      org.opencontainers.image.ref.name: 0.2.178
+      org.opencontainers.image.revision: abf613b5e7a80e215b6c0ad8b047f0317e1ccb1a
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-selfservice-blueprint
+      org.opencontainers.image.version: 0.2.178
+    apiVersion: v2
+    created: "2027-01-01T15:23:55.487237358Z"
+    description: Child portal page that shows the child Krateo installer version,
+      its Ready condition and the compositions that are not Ready, read inside the
+      child.
+    digest: b59f0700f0b353b4fd266c6efe013fbbd4a5e05419f4285929e9e77a34e4a862
+    home: https://krateo.io
+    keywords:
+    - krateo
+    - portal
+    - status
+    name: child-platform-status
+    sources:
+    - https://github.com/krateo-blueprints/krateo-selfservice-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/child-platform-status-0.2.178/child-platform-status-0.2.178.tgz
+    version: 0.2.178
+  - annotations:
+      krateo.io/category: application
+      krateo.io/maturity: alpha
+      krateo.io/requires-frontend: '>= 1.8.199'
+      krateo.io/requires-frontend-crd: '>= 1.8.133'
+      krateo.io/requires-snowplow: '>= 1.12.92'
+      krateoSupportedVersion: '>= 2.5.1'
       org.opencontainers.image.ref.name: 0.2.177
       org.opencontainers.image.revision: 3390fc6a0b1585d31396061ee8960a4109efe127
       org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-selfservice-blueprint
@@ -7267,6 +7320,28 @@ entries:
     - https://krateo-blueprints.github.io/charts/operators/cognitoidentityprovider-chart-1.3.1.tgz
     version: 1.3.1
   composition-images:
+  - annotations:
+      org.opencontainers.image.ref.name: 0.2.178
+      org.opencontainers.image.revision: abf613b5e7a80e215b6c0ad8b047f0317e1ccb1a
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-selfservice-blueprint
+      org.opencontainers.image.version: 0.2.178
+    apiVersion: v2
+    created: "2027-01-01T15:23:55.977120995Z"
+    description: RESTAction that lists the image digests the pods of one composition
+      are running, for the composition's status.
+    digest: 02c1a3c04d30d96bad867ed97714adf9a81ae2dceb318e35418dbfb73190ad76
+    home: https://krateo.io
+    keywords:
+    - krateo
+    - restaction
+    - images
+    name: composition-images
+    sources:
+    - https://github.com/krateo-blueprints/krateo-selfservice-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/composition-images-0.2.178/composition-images-0.2.178.tgz
+    version: 0.2.178
   - annotations:
       org.opencontainers.image.ref.name: 0.2.177
       org.opencontainers.image.revision: 3390fc6a0b1585d31396061ee8960a4109efe127
@@ -42729,6 +42804,28 @@ entries:
     version: 1.3.1
   selfservice-status:
   - annotations:
+      org.opencontainers.image.ref.name: 0.2.178
+      org.opencontainers.image.revision: abf613b5e7a80e215b6c0ad8b047f0317e1ccb1a
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-selfservice-blueprint
+      org.opencontainers.image.version: 0.2.178
+    apiVersion: v2
+    created: "2027-01-01T15:23:56.44017034Z"
+    description: RESTAction that gives a SelfserviceKrateo composition its portal
+      URL, plan and trial deadline.
+    digest: ee540dc3fb346eba28f6ddb1ebf3ca13d3329d6ebb5fd2c8eb2c7bc79d4de380
+    home: https://krateo.io
+    keywords:
+    - krateo
+    - selfservice
+    - restaction
+    name: selfservice-status
+    sources:
+    - https://github.com/krateo-blueprints/krateo-selfservice-blueprint
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/selfservice-status-0.2.178/selfservice-status-0.2.178.tgz
+    version: 0.2.178
+  - annotations:
       org.opencontainers.image.ref.name: 0.2.177
       org.opencontainers.image.revision: 3390fc6a0b1585d31396061ee8960a4109efe127
       org.opencontainers.image.source: https://github.com/krateo-blueprints/krateo-selfservice-blueprint
@@ -45383,4 +45480,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/operators/wafv2-chart-1.4.2.tgz
     version: 1.4.2
-generated: "2027-01-01T11:56:48.202939784Z"
+generated: "2027-01-01T15:23:56.439013448Z"
