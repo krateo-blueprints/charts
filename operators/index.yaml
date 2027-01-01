@@ -42132,6 +42132,36 @@ entries:
       krateo.io/manages: ovhcloud
       krateo.io/requires-oasgen-provider: '>= 1.22.0'
       krateo.io/requires-oasgen-provider-crd: '>= 1.22.0'
+      org.opencontainers.image.ref.name: 0.2.0
+      org.opencontainers.image.revision: 5dad287b79ce0ac1e091347059782b8564f67670
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/ovhcloud-provider-kog
+      org.opencontainers.image.version: 0.2.0
+    apiVersion: v2
+    appVersion: 0.2.0
+    created: "2027-01-01T11:56:47.83779349Z"
+    description: 'Operator for OVHcloud: Managed Kubernetes clusters, their node pools,
+      and PostgreSQL services with their databases as Kubernetes objects, made with
+      Krateo''s oasgen-provider.'
+    digest: b06e7862d0c43ae73dba00115ba5a6f56919a620cd5f7a43a44012b478bfb374
+    home: https://github.com/krateo-blueprints/ovhcloud-provider-kog
+    keywords:
+    - krateo
+    - kog
+    - oasgen-provider
+    - ovhcloud
+    name: ovhcloud-provider-kog
+    sources:
+    - https://github.com/krateo-blueprints/ovhcloud-provider-kog
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/ovhcloud-provider-kog-0.2.0/ovhcloud-provider-kog-0.2.0.tgz
+    version: 0.2.0
+  - annotations:
+      krateo.io/display-name: OVHcloud operator
+      krateo.io/kind: operator
+      krateo.io/manages: ovhcloud
+      krateo.io/requires-oasgen-provider: '>= 1.22.0'
+      krateo.io/requires-oasgen-provider-crd: '>= 1.22.0'
       org.opencontainers.image.ref.name: 0.1.2
       org.opencontainers.image.revision: e8e914d9f96be8c0dd0d6a63790cb126e19787cd
       org.opencontainers.image.source: https://github.com/krateo-blueprints/ovhcloud-provider-kog
@@ -42211,6 +42241,30 @@ entries:
     - https://github.com/krateo-blueprints/charts/releases/download/ovhcloud-provider-kog-0.1.0/ovhcloud-provider-kog-0.1.0.tgz
     version: 0.1.0
   ovhcloud-provider-kog-config:
+  - annotations:
+      org.opencontainers.image.ref.name: 0.2.0
+      org.opencontainers.image.revision: 5dad287b79ce0ac1e091347059782b8564f67670
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/ovhcloud-provider-kog
+      org.opencontainers.image.version: 0.2.0
+    apiVersion: v2
+    appVersion: 0.2.0
+    created: "2027-01-01T11:56:48.203301412Z"
+    description: 'Settings for ovhcloud-provider-kog: the Public Cloud project and
+      the login the operator uses.'
+    digest: ab701f54d8f05a949c548b8ac4019133de30c0bbb41f3db9de0eb1c2a2d20e25
+    home: https://github.com/krateo-blueprints/ovhcloud-provider-kog
+    keywords:
+    - krateo
+    - kog
+    - oasgen-provider
+    - ovhcloud
+    name: ovhcloud-provider-kog-config
+    sources:
+    - https://github.com/krateo-blueprints/ovhcloud-provider-kog
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/ovhcloud-provider-kog-config-0.2.0/ovhcloud-provider-kog-config-0.2.0.tgz
+    version: 0.2.0
   - annotations:
       org.opencontainers.image.ref.name: 0.1.2
       org.opencontainers.image.revision: e8e914d9f96be8c0dd0d6a63790cb126e19787cd
@@ -45329,4 +45383,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/operators/wafv2-chart-1.4.2.tgz
     version: 1.4.2
-generated: "2027-01-01T03:08:11.960627853Z"
+generated: "2027-01-01T11:56:48.202939784Z"
