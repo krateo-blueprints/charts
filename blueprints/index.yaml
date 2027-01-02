@@ -169367,6 +169367,42 @@ entries:
       krateo.io/display-name: OpenStack Neutron KOG
       krateo.io/maturity: beta
       krateoSupportedVersion: '>= 2.5.1'
+      org.opencontainers.image.ref.name: 0.6.6
+      org.opencontainers.image.revision: ab5f303fbf9af3e331562d5d926951306aadedeb
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/openstack-neutron-operator-kog
+      org.opencontainers.image.version: 0.6.6
+    apiVersion: v2
+    appVersion: 0.6.6
+    created: "2027-01-02T06:02:38.589632673Z"
+    description: 'Krateo Operator Generator (KOG) packaging that turns OpenStack Neutron
+      networking resources (networks, subnets, routers, ports, security groups and
+      floating IPs) into native Kubernetes custom resources, driven by oasgen-provider
+      + rest-dynamic-controller. '
+    digest: 06c436bdddc1f9074d32825acce098026959419f4343b4036cd70f3ade084f66
+    home: https://github.com/krateo-blueprints/openstack-neutron-operator-kog
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/f3ec1b9a1b91c76c58a4957a17c19a72c1e852f1/brand/logo.svg
+    keywords:
+    - krateo
+    - kog
+    - oasgen-provider
+    - openstack
+    - neutron
+    - network
+    - operator
+    maintainers:
+    - name: krateo
+    name: openstack-neutron-operator-kog
+    sources:
+    - https://github.com/krateo-blueprints/openstack-neutron-operator-kog
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/openstack-neutron-operator-kog-0.6.6/openstack-neutron-operator-kog-0.6.6.tgz
+    version: 0.6.6
+  - annotations:
+      krateo.io/category: network
+      krateo.io/display-name: OpenStack Neutron KOG
+      krateo.io/maturity: beta
+      krateoSupportedVersion: '>= 2.5.1'
       org.opencontainers.image.ref.name: 0.6.4
       org.opencontainers.image.revision: 90b23b9da91d57421ed956effd24833b76c38248
       org.opencontainers.image.source: https://github.com/krateo-blueprints/openstack-neutron-operator-kog
@@ -191991,4 +192027,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2027-01-02T05:38:47.697616425Z"
+generated: "2027-01-02T06:02:38.587768713Z"
