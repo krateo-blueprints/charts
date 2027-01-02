@@ -168786,6 +168786,40 @@ entries:
       krateo.io/category: storage
       krateo.io/display-name: OpenStack Cinder KOG
       krateo.io/maturity: alpha
+      org.opencontainers.image.ref.name: 0.3.0
+      org.opencontainers.image.revision: e6a978846debc3917b839ac94d7b907722de6aa0
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/openstack-cinder-provider-kog
+      org.opencontainers.image.version: 0.3.0
+    apiVersion: v2
+    appVersion: 0.3.0
+    created: "2027-01-02T10:42:05.031909086Z"
+    description: Krateo KOG provider that turns OpenStack Cinder (block storage v3)
+      volumes into Kubernetes custom resources. The chart ships a RestDefinition,
+      a curated OpenAPI 3.0 subset and a Keystone auth-bridge proxy. oasgen-provider
+      generates the CRD and runs one rest-dynamic-controller for it.
+    digest: d61b951baf75b702f268b6d468b3366a66e3ae9546dcbcb739a32c27cdb82823
+    home: https://github.com/krateo-blueprints/openstack-cinder-provider-kog
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/f3ec1b9a1b91c76c58a4957a17c19a72c1e852f1/brand/logo.svg
+    keywords:
+    - openstack
+    - cinder
+    - block-storage
+    - volume
+    - storage
+    - kog
+    maintainers:
+    - name: krateo
+    name: openstack-cinder-provider-kog
+    sources:
+    - https://github.com/krateo-blueprints/openstack-cinder-provider-kog
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/openstack-cinder-provider-kog-0.3.0/openstack-cinder-provider-kog-0.3.0.tgz
+    version: 0.3.0
+  - annotations:
+      krateo.io/category: storage
+      krateo.io/display-name: OpenStack Cinder KOG
+      krateo.io/maturity: alpha
       org.opencontainers.image.ref.name: 0.2.2
       org.opencontainers.image.revision: bc027095fea8e387180ace9d11f4acee7317145b
       org.opencontainers.image.source: https://github.com/krateo-blueprints/openstack-cinder-provider-kog
@@ -193310,4 +193344,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2027-01-02T10:29:45.075699873Z"
+generated: "2027-01-02T10:42:05.03109006Z"
