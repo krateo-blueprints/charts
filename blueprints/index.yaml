@@ -168146,6 +168146,42 @@ entries:
       krateo.io/display-name: OpenStack Glance KOG
       krateo.io/maturity: beta
       krateoSupportedVersion: '>= 2.5.1'
+      org.opencontainers.image.ref.name: 0.3.0
+      org.opencontainers.image.revision: f8614e00b86fdc85b6380e2c6d3638a6b8c47b44
+      org.opencontainers.image.source: https://github.com/krateo-blueprints/openstack-glance-operator-kog
+      org.opencontainers.image.version: 0.3.0
+    apiVersion: v2
+    appVersion: 0.3.0
+    created: "2027-01-02T07:05:52.772584411Z"
+    description: 'Krateo Operator Generator (KOG) packaging that turns OpenStack Glance
+      image resources (images, web-download imports and image members) into native
+      Kubernetes custom resources, driven by oasgen-provider + rest-dynamic-controller. '
+    digest: e8ad53904d66085be8af97a3a98739ce218315a574f2c31ffa41aa08f9d9475f
+    home: https://github.com/krateo-blueprints/openstack-glance-operator-kog
+    icon: https://raw.githubusercontent.com/krateo-platformops/.github/f3ec1b9a1b91c76c58a4957a17c19a72c1e852f1/brand/logo.svg
+    keywords:
+    - krateo
+    - kog
+    - oasgen-provider
+    - openstack
+    - glance
+    - image
+    - storage
+    - operator
+    maintainers:
+    - name: krateo
+    name: openstack-glance-operator-kog
+    sources:
+    - https://github.com/krateo-blueprints/openstack-glance-operator-kog
+    type: application
+    urls:
+    - https://github.com/krateo-blueprints/charts/releases/download/openstack-glance-operator-kog-0.3.0/openstack-glance-operator-kog-0.3.0.tgz
+    version: 0.3.0
+  - annotations:
+      krateo.io/category: storage
+      krateo.io/display-name: OpenStack Glance KOG
+      krateo.io/maturity: beta
+      krateoSupportedVersion: '>= 2.5.1'
       org.opencontainers.image.ref.name: 0.2.0
       org.opencontainers.image.revision: b0e69a56417522b24d96ae31f19667890bc3b56b
       org.opencontainers.image.source: https://github.com/krateo-blueprints/openstack-glance-operator-kog
@@ -192027,4 +192063,4 @@ entries:
     urls:
     - https://krateo-blueprints.github.io/charts/blueprints/zaqar-0.2.0.tgz
     version: 0.2.0
-generated: "2027-01-02T06:02:38.587768713Z"
+generated: "2027-01-02T07:05:52.770834272Z"
